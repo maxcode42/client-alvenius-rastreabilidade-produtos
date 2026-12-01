@@ -3,6 +3,10 @@ import "@testing-library/jest-dom";
 import { webcrypto } from "crypto";
 import { TextDecoder, TextEncoder } from "util";
 
+/* Load environment variables from next.config.js for Jest workers */
+const nextConfig = require("./next.config");
+Object.assign(process.env, nextConfig.env || {});
+
 Object.assign(globalThis, {
   TextEncoder,
   TextDecoder,

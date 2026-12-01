@@ -159,4 +159,34 @@ describe("Login (Page)", () => {
       expect(signInMock).toHaveBeenCalledTimes(1);
     });
   });
+
+  describe("Version Display", () => {
+    test("should display application version on login page", () => {
+      renderLogin();
+
+      const appVersion = process.env.NEXT_PUBLIC_APP_VERSION;
+      expect(appVersion).toBeDefined();
+      expect(appVersion).toMatch(/^v\d+\.\d+\.\d+/);
+
+      const versionElements = screen.getAllByText(new RegExp(appVersion, "i"));
+      expect(versionElements.length).toBeGreaterThanOrEqual(1);
+      expect(versionElements[0]).toBeVisible();
+    });
+
+    test("should display version in the correct format", () => {
+      renderLogin();
+
+      expect(process.env.NEXT_PUBLIC_APP_VERSION).toBeDefined();
+
+      const versionElements = screen.getAllByText(
+        new RegExp(process.env.NEXT_PUBLIC_APP_VERSION, "i"),
+      );
+
+      expect(versionElements.length).toBeGreaterThanOrEqual(1);
+      expect(versionElements[0]).toBeInTheDocument();
+      expect(versionElements[0].textContent).toContain(
+        process.env.NEXT_PUBLIC_APP_VERSION,
+      );
+    });
+  });
 });
