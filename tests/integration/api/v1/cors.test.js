@@ -1,12 +1,12 @@
 import orchestrator from "tests/orchestrator";
 
 import { STATUS_CODE } from "types/status-code";
+import webserver from "infra/webserver";
 
-const BASE_URL = process.env.API_BASE_URL || "http://localhost:3000";
 const PATH_URL = "/api/v1/status";
-const TARGET_URL = `${BASE_URL}${PATH_URL}`;
+const TARGET_URL = `${webserver.origin}${PATH_URL}`;
 
-const ALLOWED_ORIGIN = "http://localhost:3000";
+const ALLOWED_ORIGIN = webserver.origin;
 const DISALLOWED_ORIGIN = "https://evil.example.com";
 
 beforeAll(async () => {

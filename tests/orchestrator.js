@@ -8,11 +8,12 @@ import session from "models/session";
 import user from "models/user";
 
 import { STATUS_CODE } from "types/status-code";
+import webserver from "infra/webserver";
 
 const COOKIE_NAME = process.env.COOKIE_NAME;
 
 function getBaseURL() {
-  return process.env.API_BASE_URL;
+  return webserver.origin;
 }
 
 async function waitForAllServices() {
