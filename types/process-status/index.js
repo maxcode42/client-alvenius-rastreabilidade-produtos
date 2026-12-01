@@ -14,6 +14,8 @@ const PROCESS_STATUS = {
     PU: ["CO"],
     EX: ["PU", "FI"],
     FI: ["RO", "RV", "SU"],
+    SU: ["RE"],
+    // FI: ["RO", "RV", "SU"],
   },
   acronym_next_card: {
     RE: ["EX", "FI", "RO"],
@@ -21,6 +23,7 @@ const PROCESS_STATUS = {
     EX: ["PU", "FI", "RO"],
     FI: ["EX", "FI", "RO"],
     RO: ["EX", "FI", "RO"],
+    SU: ["RE"],
   },
   name: {
     RE: "reservado",

@@ -1,5 +1,5 @@
 import userEvent from "@testing-library/user-event";
-import { render, screen } from "libs/test-utils";
+import { render, screen, act } from "libs/test-utils";
 
 import { mockedUseAuth } from "tests/mocks/index.js";
 
@@ -118,8 +118,10 @@ describe("Login (Page)", () => {
 
       expect(signInMock).toHaveBeenCalledTimes(1);
 
-      resolveSignIn({
-        status_code: STATUS_CODE.SUCCESS,
+      await act(async () => {
+        resolveSignIn({
+          status_code: STATUS_CODE.SUCCESS,
+        });
       });
     });
 

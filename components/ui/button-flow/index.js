@@ -30,6 +30,17 @@ export default function ButtonFlow({
   }
 
   const buttonAttribute = {
+    RE: {
+      name: "Reservar",
+      title: "Reservar processo produção",
+      disabled:
+        buttonDisabled ||
+        PROCESS_STATUS.acronym.sucata !== item?.status_acronym,
+      process_next: PROCESS_STATUS.acronym.reservado,
+      class_name: `disabled:text-amber-100/50 bg-amber-500 text-amber-100 
+                  hover:bg-amber-800 hover:text-amber-100 hover:shadow-amber-600`,
+      icon: "PackageCheck",
+    },
     EX: {
       name: "Iniciar",
       title: "Incia processo produção",

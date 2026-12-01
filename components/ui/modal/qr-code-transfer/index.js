@@ -9,7 +9,8 @@ import Separator from "components/ui/separator";
 import { useQRCode } from "hooks/qr-code-context";
 
 export default function QRCodeTransfer({ data, setData, suppliers }) {
-  const { setCurrentSpool, setSpool, spool } = useQRCode();
+  const { setCurrentSpool, setSpool, spool, setMessage, setOpenAlert } =
+    useQRCode();
 
   function removeItem(e, index) {
     e.preventDefault();
@@ -22,12 +23,21 @@ export default function QRCodeTransfer({ data, setData, suppliers }) {
   useEffect(() => {
     if (!spool) return;
 
+    if (data?.spools?.includes(spool.codigo)) {
+      setMessage(
+        "SPOOL já está na lista de transfêrencia, escanei outro SPOOL!",
+      );
+      setOpenAlert(true);
+      return;
+    }
+
     setData((prev) => ({
       ...prev,
       spools: [...(prev?.spools || []), spool?.codigo],
     }));
     setCurrentSpool(null);
     setSpool(null);
+
     // }, [spool, currentSpool]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [spool]);
@@ -48,7 +58,6 @@ export default function QRCodeTransfer({ data, setData, suppliers }) {
         <p className="text-sm font-semibold ">
           3 - Ler o QRCode do Spool para serviço.
         </p>
-        {/* SC - AET - */}
       </div>
 
       <Separator />

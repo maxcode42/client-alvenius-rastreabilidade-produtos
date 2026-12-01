@@ -73,54 +73,48 @@ function httpSetup({ on }) {
   });
 
   /* MOCK: FIND REGISTER */
-  on("GET", "/wsrastreio/id", async (req, res, { rawQuery }) => {
+  on("GET", "/wsrastreio/id", async (req, res, { query }) => {
+    const { spool } = query || {};
+
     const objectResponse = {
-      objects: [
-        {
-          COD: "SP041500345003 ",
-          SEQ: "    ",
-          DTENTR: "20260416",
-          DTINIC: "20260416",
-          HRINIC: "16:09",
-          DTSAID: "        ",
-          HRSAID: "     ",
-          USER: "lucas.penha                   ",
-          PROCES: "CA",
-          STATUS: "EX",
-          DESCRI: "Carretel FS+FF 14pol x 6,35 x 3000mm 150 PSI",
-        },
-      ],
+      COD: "SP041500345003 ",
+      SEQ: "    ",
+      DTENTR: "20260416",
+      DTINIC: "20260416",
+      HRINIC: "16:09",
+      DTSAID: "        ",
+      HRSAID: "     ",
+      USER: "lucas.penha                   ",
+      PROCES: "CA",
+      STATUS: "EX",
+      DESCRI: "Carretel FS+FF 14pol x 6,35 x 3000mm 150 PSI",
     };
 
-    if (
-      String(rawQuery).trim() === String(objectResponse.objects[0].COD).trim()
-    ) {
+    if (String(spool).trim() === String(objectResponse.COD).trim()) {
       addHead(req, res, STATUS_CODE.SUCCESS);
 
-      res.end(
+      return res.end(
         JSON.stringify({
-          objects: [
-            {
-              COD: "SP041500345003 ",
-              SEQ: "    ",
-              DTENTR: "20260416",
-              DTINIC: "20260416",
-              HRINIC: "16:09",
-              DTSAID: "        ",
-              HRSAID: "     ",
-              USER: "lucas.penha                   ",
-              PROCES: "CA",
-              STATUS: "EX",
-              DESCRI: "Carretel FS+FF 14pol x 6,35 x 3000mm 150 PSI",
-            },
-          ],
+          objects: [objectResponse],
         }),
       );
     }
+
+    addHead(req, res, STATUS_CODE.NOT_FOUND);
+
+    return res.end(
+      JSON.stringify({
+        status: "NotFound",
+        status_code: STATUS_CODE.NOT_FOUND,
+        message: "ERROR ao buscar registro",
+      }),
+    );
   });
 
   /* MOCK PROCESS FLOW */
-  on("GET", "/wsrastreio/process", async (req, res, { rawQuery }) => {
+  on("GET", "/wsrastreio/lista", async (req, res, { query }) => {
+    const { sigla } = query || {};
+
     const result = {
       CA: {
         data: {
@@ -192,7 +186,7 @@ function httpSetup({ on }) {
       },
     };
 
-    const response = result[rawQuery] || result["default"];
+    const response = result[sigla] || result["default"];
 
     addHead(req, res, response.status);
 
@@ -381,17 +375,20 @@ function httpSetup({ on }) {
           STATUS_LIST,
           objects: [
             {
-              STATUS: [
-                {
-                  SIGLA: "SC",
-                  STATUS: "Aguardando SC",
-                },
-              ],
+              SIGLA: "NF",
+              STATUS: "Aguardando NF",
+              DTINI: "2026-08-21",
+              HRINI: "00:00",
+              DTFIM: "",
+              HRFIM: "",
               SPOOLS: ["SP041500345003 ", "SP041500345004 "],
               CODIGO: "000001",
-              COD_FORNEC: "005436",
-              LOJA_FORNEC: "01",
-              NOME_FORNEC: "GRUPO – FLANJACO    ",
+              COD_FORNEC1: "005436",
+              LOJA_FORNEC1: "01",
+              NOME_FORNEC1: "GRUPO – FLANJACO    ",
+              COD_FORNEC2: "003295",
+              LOJA_FORNEC2: "01",
+              NOME_FORNEC2: "SO JATO",
               NUM_SC: "      ",
               PEDIDO: "      ",
               ROMANEIO: "      ",
@@ -400,17 +397,20 @@ function httpSetup({ on }) {
               PROCESSO: "CA",
             },
             {
-              STATUS: [
-                {
-                  SIGLA: "SC",
-                  STATUS: "Aguardando SC",
-                },
-              ],
+              SIGLA: "PV",
+              STATUS: "Aguardando PV",
+              DTINI: "2026-09-01",
+              HRINI: "00:00",
+              DTFIM: "",
+              HRFIM: "",
               SPOOLS: ["SP041500302009 ", "SP041500426020 "],
               CODIGO: "000002",
-              COD_FORNEC: "005436",
-              LOJA_FORNEC: "01",
-              NOME_FORNEC: "GRUPO – FLANJACO    ",
+              COD_FORNEC1: "005436",
+              LOJA_FORNEC1: "01",
+              NOME_FORNEC1: "GRUPO – FLANJACO    ",
+              COD_FORNEC2: "005436",
+              LOJA_FORNEC2: "01",
+              NOME_FORNEC2: "GRUPO – FLANJACO    ",
               NUM_SC: "      ",
               PEDIDO: "      ",
               ROMANEIO: "      ",
@@ -419,17 +419,20 @@ function httpSetup({ on }) {
               PROCESSO: "CA",
             },
             {
-              STATUS: [
-                {
-                  SIGLA: "SC",
-                  STATUS: "Aguardando SC",
-                },
-              ],
+              SIGLA: "SC",
+              STATUS: "Aguardando SC",
+              DTINI: "2026-08-03",
+              HRINI: "00:00",
+              DTFIM: "",
+              HRFIM: "",
               SPOOLS: ["SP041500230006 ", "SP041500232006 "],
               CODIGO: "000003",
-              COD_FORNEC: "005436",
-              LOJA_FORNEC: "01",
-              NOME_FORNEC: "GRUPO – FLANJACO    ",
+              COD_FORNEC1: "005436",
+              LOJA_FORNEC1: "01",
+              NOME_FORNEC1: "GRUPO – FLANJACO    ",
+              COD_FORNEC2: "005455",
+              LOJA_FORNEC2: "01",
+              NOME_FORNEC2: "PROJATO JATEAMENTO E",
               NUM_SC: "      ",
               PEDIDO: "      ",
               ROMANEIO: "      ",
@@ -501,6 +504,171 @@ function httpSetup({ on }) {
     res.end(JSON.stringify(response.data));
   });
 
+  /* MOCK PROCESS COMPONENT TRANSFER */
+  on("GET", "/wsrastreio/componente", async (req, res, { query }) => {
+    const { process } = query || {};
+    const STATUS_LIST = [
+      {
+        SIGLA: "SC",
+        ORDEM: 1,
+        STATUS: "Aguardando SC",
+      },
+      {
+        SIGLA: "PV",
+        ORDEM: 2,
+        STATUS: "Aguardando PV",
+      },
+      {
+        SIGLA: "RO",
+        ORDEM: 3,
+        STATUS: "Aguardando ROM",
+      },
+      {
+        SIGLA: "NF",
+        ORDEM: 4,
+        STATUS: "Aguardando NF",
+      },
+      {
+        SIGLA: "EM",
+        ORDEM: 5,
+        STATUS: "Nota Emitida",
+      },
+    ];
+
+    const result = {
+      CA: {
+        data: {
+          STATUS_LIST,
+          objects: [
+            {
+              SIGLA: "SC",
+              STATUS: "Aguardando SC",
+              DTINI: "2026-08-15",
+              HRINI: "00:00",
+              DTFIM: "",
+              HRFIM: "",
+              SPOOLS: ["TJPLPL50K000311 ", "FLW21224113Z211 "],
+              CODIGO: "000001",
+              COD_FORNEC1: "005436",
+              LOJA_FORNEC1: "01",
+              NOME_FORNEC1: "GRUPO – FLANJACO    ",
+              COD_FORNEC2: "003295",
+              LOJA_FORNEC2: "01",
+              NOME_FORNEC2: "SO JATO",
+              NUM_SC: "      ",
+              PEDIDO: "      ",
+              ROMANEIO: "      ",
+              REVISAO: "  ",
+              AET: "S",
+              PROCESSO: "CA",
+            },
+            {
+              SIGLA: "PV",
+              STATUS: "Aguardando PV",
+              DTINI: "2026-08-21",
+              HRINI: "00:00",
+              DTFIM: "",
+              HRFIM: "",
+              SPOOLS: ["FLW21224113Z211 ", "TJPLPL50K000311 "],
+              CODIGO: "000002",
+              COD_FORNEC1: "005436",
+              LOJA_FORNEC1: "01",
+              NOME_FORNEC1: "GRUPO – FLANJACO    ",
+              COD_FORNEC2: "005436",
+              LOJA_FORNEC2: "01",
+              NOME_FORNEC2: "GRUPO – FLANJACO    ",
+              NUM_SC: "      ",
+              PEDIDO: "      ",
+              ROMANEIO: "      ",
+              REVISAO: "  ",
+              AET: "S",
+              PROCESSO: "CA",
+            },
+            {
+              SIGLA: "NF",
+              STATUS: "Aguardando NF",
+              SPOOLS: ["TJPLPL50K000311 ", "FLW21224113Z211 "],
+              DTINI: "2026-09-01",
+              HRINI: "00:00",
+              DTFIM: "",
+              HRFIM: "",
+              CODIGO: "000003",
+              COD_FORNEC1: "005436",
+              LOJA_FORNEC1: "01",
+              NOME_FORNEC1: "GRUPO – FLANJACO    ",
+              COD_FORNEC2: "005455",
+              LOJA_FORNEC2: "01",
+              NOME_FORNEC2: "PROJATO JATEAMENTO E",
+              NUM_SC: "      ",
+              PEDIDO: "      ",
+              ROMANEIO: "      ",
+              REVISAO: "  ",
+              AET: "S",
+              PROCESSO: "CA",
+            },
+          ],
+        },
+        status: STATUS_CODE.CREATE,
+      },
+      RR: {
+        data: {
+          STATUS_LIST,
+          objects: [],
+        },
+        status: STATUS_CODE.CREATE,
+      },
+      PI: {
+        data: {
+          STATUS_LIST,
+          objects: [],
+        },
+        status: STATUS_CODE.CREATE,
+      },
+      default: {
+        data: {
+          status: "NotFound",
+          status_code: STATUS_CODE.NOT_FOUND,
+          message: "ERROR ao criar registro",
+        },
+        status: STATUS_CODE.NOT_FOUND,
+      },
+    };
+
+    const response = result[process] || result["default"];
+    addHead(req, res, response.status);
+
+    res.end(JSON.stringify(response.data));
+  });
+
+  on("POST", "/wsrastreio/componente", async (req, res) => {
+    const { processo } = req.body || {};
+
+    const responseCreate = {
+      status: "Created",
+      status_code: STATUS_CODE.CREATE,
+      message: "Registro importado com sucesso",
+    };
+    const result = {
+      CA: { data: responseCreate, status: STATUS_CODE.CREATE },
+      RR: { data: responseCreate, status: STATUS_CODE.CREATE },
+      PI: { data: responseCreate, status: STATUS_CODE.CREATE },
+      default: {
+        data: {
+          status: "NotFound",
+          status_code: STATUS_CODE.NOT_FOUND,
+          message: "ERROR ao criar registro",
+        },
+        status: STATUS_CODE.NOT_FOUND,
+      },
+    };
+
+    const response = result[processo] || result["default"];
+
+    addHead(req, res, response.status);
+
+    res.end(JSON.stringify(response.data));
+  });
+
   /* MOCK: COMPONENT */
   on("GET", "/wsrastreio/product", async (req, res, { query }) => {
     const { ccodpro } = query;
@@ -515,8 +683,18 @@ function httpSetup({ on }) {
     if (String(ccodpro).trim() === String(objectResponse.codigo).trim()) {
       addHead(req, res, STATUS_CODE.SUCCESS);
 
-      res.end(JSON.stringify(objectResponse));
+      return res.end(JSON.stringify(objectResponse));
     }
+
+    addHead(req, res, STATUS_CODE.NOT_FOUND);
+
+    return res.end(
+      JSON.stringify({
+        status: "NotFound",
+        status_code: STATUS_CODE.NOT_FOUND,
+        message: "Produto não encontrado",
+      }),
+    );
   });
 }
 

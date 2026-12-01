@@ -15,8 +15,9 @@ import background from "../../assets/imagens/background_01.png";
 export default function Login() {
   const { signIn } = useAuth();
 
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
+  const isDev = process.env.NODE_ENV === "development";
+  const [username, setUsername] = useState(isDev ? "user_name" : "");
+  const [password, setPassword] = useState(isDev ? "password" : "");
 
   const [usernameMessage, setUsernameMessage] = useState("");
   const [passwordMessage, setPasswordMessage] = useState("");
@@ -53,15 +54,29 @@ export default function Login() {
       setIsSubmitting(true);
 
       const response = await signIn({ username, password });
-      if (response.status_code === STATUS_CODE.UNAUTHORIZED) {
-        await setUsernameMessage(response?.message || "Usuário inválido");
-        await setPasswordMessage(response?.action || "Senha inválida");
+
+      if (response?.status_code === STATUS_CODE.UNAUTHORIZED) {
+        setUsernameMessage(response?.message || "Usuário inválido");
+        setPasswordMessage(response?.action || "Senha inválida");
+        setIsSubmitting(false);
+
+        return;
+      }
+
+      if (
+        response &&
+        response.status_code !== STATUS_CODE.CREATE &&
+        !response.token
+      ) {
+        setUsernameMessage(response?.message || "Erro ao realizar login.");
+        setPasswordMessage(response?.action || "");
         setIsSubmitting(false);
 
         return;
       }
     } catch (error) {
       setUsernameMessage("Erro ao realizar login.");
+      setPasswordMessage("");
       setIsSubmitting(false);
     }
   }

@@ -27,7 +27,7 @@ jest.mock("next/navigation", () => ({
 }));
 
 /* Camera API (global) */
-if (!global.navigator.mediaDevices) {
+if (typeof global.navigator !== "undefined" && !global.navigator.mediaDevices) {
   Object.defineProperty(global.navigator, "mediaDevices", {
     value: {
       getUserMedia: jest.fn().mockResolvedValue({

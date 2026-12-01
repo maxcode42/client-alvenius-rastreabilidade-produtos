@@ -14,7 +14,9 @@ export default function TextSpool({ spool }) {
           <span className="font-semibold">Descrição</span>
           <span>:</span>
         </span>
-        <span className="font-normal w-full">{spool?.descricao}</span>
+        <span className="font-normal w-full">
+          {spool?.descricao || spool?.description}
+        </span>
       </p>
     </section>
   );
