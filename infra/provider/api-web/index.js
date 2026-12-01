@@ -17,15 +17,19 @@ async function handleSend(path, method, dataObject) {
 }
 
 async function handlerResponse(response) {
-  // if (
-  //   response.status === STATUS_CODE.UNAUTHORIZED ||
-  //   response.status === STATUS_CODE.NOT_FOUND
-  // ) {
+  let responseBody = {};
+
+  try {
+    responseBody = await response.json();
+  } catch {
+    responseBody = {};
+  }
+
   if (response.status === STATUS_CODE.UNAUTHORIZED) {
     dispatchUnauthorized();
   }
 
-  return await response.json();
+  return responseBody;
 }
 
 const execute = {

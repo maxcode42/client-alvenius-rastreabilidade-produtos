@@ -2,12 +2,13 @@ import retry from "async-retry";
 import {
   InternalServerError,
   NotFoundError,
+  ServiceError,
   UnauthorizedError,
 } from "infra/errors";
 import { PROCESS_FLOW } from "types/process-flow";
 import { STATUS_CODE } from "types/status-code";
 
-import { getProtheusBaseURL, isTestEnvironment } from "infra/config/env";
+import { getProtheusBaseURLs, isTestEnvironment } from "infra/config/env";
 
 const getIsTestEnvironment = isTestEnvironment();
 
@@ -21,34 +22,71 @@ function fetchWithTimeout(url, options = {}, timeout = 3000) {
   }).finally(() => clearTimeout(id));
 }
 
+function isApplicationResponseError(error) {
+  return (
+    error instanceof UnauthorizedError ||
+    error instanceof NotFoundError ||
+    error instanceof InternalServerError
+  );
+}
+
 async function handleSend(path, method, dataObject, token) {
-  const getBaseURL = getProtheusBaseURL();
+  const baseURLs = getProtheusBaseURLs();
   const protheusStatusAPI = path === "status";
 
-  try {
-    return await retry(fetchExternalAPI, {
-      retries: getIsTestEnvironment ? 1 : 10,
-      minTimeout: getIsTestEnvironment ? 50 : 100,
-      maxTimeout: getIsTestEnvironment ? 100 : 1000,
+  if (!baseURLs.length) {
+    throw new ServiceError({
+      message:
+        "Não foi possível conectar ao servidor Protheus. Entre em contato com suporte.",
+      action:
+        "Verifique se o serviço está disponível ou contate o suporte técnico.",
     });
-  } catch (error) {
-    console.error("[PROTHEUS FINAL ERROR]", error.message);
-
-    await handlerResponse(error, protheusStatusAPI);
-    // throw new ServiceError({
-    //   cause: error,
-    //   message: "Falha na comunicação com API externa.",
-    // });
   }
 
-  // async function fetchExternalAPI(attempt) {
-  async function fetchExternalAPI() {
+  let lastConnectionError = null;
+
+  for (const baseURL of baseURLs) {
+    try {
+      return await retry(
+        async (bail) => {
+          return await fetchExternalAPI(baseURL, bail);
+        },
+        {
+          retries: getIsTestEnvironment ? 1 : 2,
+          minTimeout: getIsTestEnvironment ? 50 : 100,
+          maxTimeout: getIsTestEnvironment ? 100 : 300,
+        },
+      );
+    } catch (error) {
+      if (isApplicationResponseError(error)) {
+        throw error;
+      }
+
+      lastConnectionError = error;
+      console.warn(
+        `[PROTHEUS FAILOVER] Falha ao comunicar com ${baseURL}:`,
+        error.message,
+      );
+    }
+  }
+
+  console.error("[PROTHEUS FINAL ERROR]", lastConnectionError?.message);
+
+  throw new ServiceError({
+    cause: lastConnectionError,
+    message:
+      "Não foi possível conectar ao servidor Protheus. Entre em contato com suporte.",
+    action:
+      "Verifique se o serviço está disponível ou contate o suporte técnico.",
+  });
+
+  async function fetchExternalAPI(baseURL, bail) {
     const normalizedPath = protheusStatusAPI ? "" : path;
     const requestTimeout = getIsTestEnvironment ? 1_000 : 3_000;
 
     try {
       const response = await fetchWithTimeout(
-        `${getBaseURL}/${normalizedPath}`,
+        `${baseURL}/${normalizedPath}`,
         {
           method,
           headers: {
@@ -62,8 +100,12 @@ async function handleSend(path, method, dataObject, token) {
 
       return await handlerResponse(response, protheusStatusAPI);
     } catch (error) {
-      // console.log(`[RETRY] tentativa ${attempt} falhou`);
-      console.log(`[RETRY] tentativa falhou`);
+      if (isApplicationResponseError(error)) {
+        bail(error);
+        return;
+      }
+
+      console.log(`[RETRY] tentativa falhou (${baseURL})`);
       throw error;
     }
   }

@@ -7,6 +7,7 @@ import {
   UnauthorizedError,
   ValidationError,
   NotFoundError,
+  ServiceError,
 } from "infra/errors";
 
 function onNoMatchHandler(_, res) {
@@ -16,7 +17,11 @@ function onNoMatchHandler(_, res) {
 }
 
 function onErrorHandler(error, _, res) {
-  if (error instanceof ValidationError || error instanceof NotFoundError) {
+  if (
+    error instanceof ValidationError ||
+    error instanceof NotFoundError ||
+    error instanceof ServiceError
+  ) {
     return res.status(error.statusCode).json(error);
   }
 

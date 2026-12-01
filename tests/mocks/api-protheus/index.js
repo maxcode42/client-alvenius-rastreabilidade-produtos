@@ -8,7 +8,6 @@ require("dotenv").config({
 const { getProtheusBaseURL } = require("../../../infra/config/env");
 const { createRouteRegistry } = require("../server/route-registry");
 const { createHttpServer } = require("../server/http-server");
-const { httpSetup } = require("./http-setup");
 
 /* extrai porta da BASE_URL */
 function extractPortFromURL(url) {
@@ -22,9 +21,10 @@ function extractPortFromURL(url) {
 
 function createProtheusMockServer({ port } = {}) {
   const baseURL = getProtheusBaseURL();
+  const envPort = Number(process.env.PORT || process.env.MOCK_PORT);
 
-  // prioridade: env → param → fallback
-  const resolvedPort = port || extractPortFromURL(baseURL) || 4001;
+  // prioridade: param → env → baseURL → fallback
+  const resolvedPort = port || envPort || extractPortFromURL(baseURL) || 4001;
 
   const registry = createRouteRegistry();
 
@@ -41,8 +41,42 @@ function createProtheusMockServer({ port } = {}) {
     registry.reset();
   }
 
+  function registerInternalRoutes() {
+    on("GET", "/__mock/status", async (_req, res) => {
+      const routes = registry.list();
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(
+        JSON.stringify({
+          status: "ok",
+          routesCount: routes.length,
+          routes,
+        }),
+      );
+    });
+
+    on("POST", "/__mock/sync", async (_req, res) => {
+      setup();
+      const routes = registry.list();
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(
+        JSON.stringify({
+          status: "synced",
+          routesCount: routes.length,
+          routes,
+        }),
+      );
+    });
+  }
+
   function setup() {
-    httpSetup({ on });
+    registry.reset();
+    registerInternalRoutes();
+
+    const httpSetupPath = require.resolve("./http-setup");
+    delete require.cache[httpSetupPath];
+    const { httpSetup: freshHttpSetup } = require("./http-setup");
+
+    freshHttpSetup({ on });
   }
 
   return {
@@ -51,6 +85,7 @@ function createProtheusMockServer({ port } = {}) {
     on,
     reset,
     httpSetup: setup,
+    sync: setup,
   };
 }
 

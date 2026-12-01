@@ -3,17 +3,33 @@ function isTestEnvironment() {
   return process.env.JEST_WORKER_ID || process.env.NODE_ENV === "test";
 }
 
-function getProtheusBaseURL() {
-  const isTest = isTestEnvironment();
-
-  if (isTest) {
-    return process.env.API_TEST_PROTHEUS_BASE_URL;
+function parseBaseURLs(rawValue) {
+  if (!rawValue) {
+    return [];
   }
 
-  return process.env.API_PROTHEUS_BASE_URL;
+  return String(rawValue)
+    .split(",")
+    .map((url) => url.trim().replace(/\/+$/, ""))
+    .filter(Boolean);
+}
+
+function getProtheusBaseURLs() {
+  const isTest = isTestEnvironment();
+  const rawURLs = isTest
+    ? process.env.API_TEST_PROTHEUS_BASE_URL ||
+      process.env.API_PROTHEUS_BASE_URL
+    : process.env.API_PROTHEUS_BASE_URL;
+
+  return parseBaseURLs(rawURLs);
+}
+
+function getProtheusBaseURL() {
+  return getProtheusBaseURLs()[0];
 }
 
 module.exports = {
   getProtheusBaseURL,
+  getProtheusBaseURLs,
   isTestEnvironment,
 };
