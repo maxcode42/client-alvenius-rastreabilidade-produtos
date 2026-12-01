@@ -192,8 +192,6 @@ const execute = {
   boilermaking: {
     read: async ({ tokenProtheus }) => {
       return await handleSend(
-        //`wsrastreio/process?${PROCESS_FLOW.route.boilermaking.acronym}`,
-        //http://187.108.39.242:8085/rest/index/wsrastreio
         `wsrastreio/lista?sigla=${PROCESS_FLOW.route.boilermaking.acronym}`,
         "GET",
         null,
@@ -307,7 +305,6 @@ const execute = {
         );
       },
       create: async ({ data, tokenProtheus }) => {
-        console.log(data);
         return await handleSend(
           `wsrastreio/componente`,
           "POST",

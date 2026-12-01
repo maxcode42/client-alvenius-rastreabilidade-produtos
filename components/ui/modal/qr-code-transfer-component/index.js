@@ -27,6 +27,14 @@ export default function QRCodeTransferComponent({
   useEffect(() => {
     if (!itens || itens.length === 0) return;
 
+    // if (data?.itens?.includes(itens[itens.length - 1]?.codigo)) {
+    //   setMessage(
+    //     "COMPONENTE já está na lista de transfêrencia, escanei outro COMPONENTE!",
+    //   );
+    //   setOpenAlert(true);
+    //   return;
+    // }
+
     setData((prev) => ({
       ...prev,
       itens: [...(prev?.itens || []), itens[itens.length - 1]?.codigo],

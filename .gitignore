@@ -138,3 +138,18 @@ dist
 # Vite logs files
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
+
+# directory custom
+
+docs/
+_docs/
+specs/
+memory/
+coverage/
+
+# Custom files 
+AGENTS.md
+
+# GitHub configuration files
+.github/
+!.github/workflows

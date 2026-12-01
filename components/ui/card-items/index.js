@@ -21,7 +21,10 @@ export default function CardItems({ items, enabled, children }) {
   function openModalQRCode(e, item) {
     e.preventDefault();
 
-    if (PROCESS_STATUS?.acronym_next?.FI?.includes(item?.status_acronym)) {
+    if (
+      PROCESS_STATUS?.acronym_next?.FI?.includes(item?.status_acronym) &&
+      item?.status_acronym !== PROCESS_STATUS.acronym.sucata
+    ) {
       setMessage(
         `Processo produção encerrado para esse SPOOL, selecione outro card.`,
       );

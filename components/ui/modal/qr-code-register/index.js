@@ -45,13 +45,23 @@ export default function QRCodeRegister() {
     if (!pendingItem) return;
 
     if (!isValidAmount(amount)) {
-      setAmountMessage("Formato inválido. Ex: 123,456");
+      setAmountMessage("Formato inválido. Ex: 12,000");
       return;
     }
 
     setItens((prev) => [...prev, { ...pendingItem, quantidade: amount }]);
 
     resetAmountForm();
+  };
+
+  const validAmount = (e) => {
+    setAmount(handleChangeAmount(e));
+    if (!isValidAmount(amount) || !handleChangeAmount(e)) {
+      setAmountMessage("Formato inválido. Máximo Ex: 12,000");
+      return;
+    }
+
+    setAmountMessage("");
   };
 
   const handleCancelAmount = (e) => {
@@ -177,9 +187,9 @@ export default function QRCodeRegister() {
                   id="qtd"
                   type="text"
                   value={amount}
-                  placeholder="000,000"
+                  placeholder="00,000"
                   label="Medida do tubo em metros:"
-                  onChange={(e) => setAmount(handleChangeAmount(e))}
+                  onChange={(e) => validAmount(e)}
                 >
                   <RulerDimensionLineIcon
                     className="text-stone-400 mr-2"
