@@ -34,7 +34,8 @@ describe("POST '/api/v1/transfer/process/[params]'", () => {
       expect(typeof responseBody).toBe("object");
       expect(responseBody).toEqual({
         name: "NotFoundError",
-        message: "Um error interno inesperado ocorreu na request externa.",
+        message:
+          "Ocorreu error interno na API Protheus. Entre em contato com suporte.",
         action: "Contate suporte tecnico.",
         status_code: 404,
       });

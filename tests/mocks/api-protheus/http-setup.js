@@ -73,53 +73,48 @@ function httpSetup({ on }) {
   });
 
   /* MOCK: FIND REGISTER */
-  on("GET", "/wsrastreio/id", async (req, res, { rawQuery }) => {
+  on("GET", "/wsrastreio/id", async (req, res, { query }) => {
+    const { spool } = query || {};
+
     const objectResponse = {
-      objects: [
-        {
-          COD: "SP041500345003 ",
-          SEQ: "    ",
-          DTENTR: "20260416",
-          DTINIC: "20260416",
-          HRINIC: "16:09",
-          DTSAID: "        ",
-          HRSAID: "     ",
-          USER: "lucas.penha                   ",
-          PROCES: "CA",
-          STATUS: "EX",
-          DESCRI: "Carretel FS+FF 14pol x 6,35 x 3000mm 150 PSI",
-        },
-      ],
+      COD: "SP041500345003 ",
+      SEQ: "    ",
+      DTENTR: "20260416",
+      DTINIC: "20260416",
+      HRINIC: "16:09",
+      DTSAID: "        ",
+      HRSAID: "     ",
+      USER: "lucas.penha                   ",
+      PROCES: "CA",
+      STATUS: "EX",
+      DESCRI: "Carretel FS+FF 14pol x 6,35 x 3000mm 150 PSI",
     };
-    if (
-      String(rawQuery).trim() === String(objectResponse.objects[0].COD).trim()
-    ) {
+
+    if (String(spool).trim() === String(objectResponse.COD).trim()) {
       addHead(req, res, STATUS_CODE.SUCCESS);
 
-      res.end(
+      return res.end(
         JSON.stringify({
-          objects: [
-            {
-              COD: "SP041500345003 ",
-              SEQ: "    ",
-              DTENTR: "20260416",
-              DTINIC: "20260416",
-              HRINIC: "16:09",
-              DTSAID: "        ",
-              HRSAID: "     ",
-              USER: "lucas.penha                   ",
-              PROCES: "CA",
-              STATUS: "EX",
-              DESCRI: "Carretel FS+FF 14pol x 6,35 x 3000mm 150 PSI",
-            },
-          ],
+          objects: [objectResponse],
         }),
       );
     }
+
+    addHead(req, res, STATUS_CODE.NOT_FOUND);
+
+    return res.end(
+      JSON.stringify({
+        status: "NotFound",
+        status_code: STATUS_CODE.NOT_FOUND,
+        message: "ERROR ao buscar registro",
+      }),
+    );
   });
 
   /* MOCK PROCESS FLOW */
-  on("GET", "/wsrastreio/process", async (req, res, { rawQuery }) => {
+  on("GET", "/wsrastreio/lista", async (req, res, { query }) => {
+    const { sigla } = query || {};
+
     const result = {
       CA: {
         data: {
@@ -191,7 +186,7 @@ function httpSetup({ on }) {
       },
     };
 
-    const response = result[rawQuery] || result["default"];
+    const response = result[sigla] || result["default"];
 
     addHead(req, res, response.status);
 
@@ -386,7 +381,7 @@ function httpSetup({ on }) {
               HRINI: "00:00",
               DTFIM: "",
               HRFIM: "",
-              ITENS: ["SP041500345003 ", "SP041500345004 "],
+              SPOOLS: ["SP041500345003 ", "SP041500345004 "],
               CODIGO: "000001",
               COD_FORNEC1: "005436",
               LOJA_FORNEC1: "01",
@@ -408,7 +403,7 @@ function httpSetup({ on }) {
               HRINI: "00:00",
               DTFIM: "",
               HRFIM: "",
-              ITENS: ["SP041500302009 ", "SP041500426020 "],
+              SPOOLS: ["SP041500302009 ", "SP041500426020 "],
               CODIGO: "000002",
               COD_FORNEC1: "005436",
               LOJA_FORNEC1: "01",
@@ -430,7 +425,7 @@ function httpSetup({ on }) {
               HRINI: "00:00",
               DTFIM: "",
               HRFIM: "",
-              ITENS: ["SP041500230006 ", "SP041500232006 "],
+              SPOOLS: ["SP041500230006 ", "SP041500232006 "],
               CODIGO: "000003",
               COD_FORNEC1: "005436",
               LOJA_FORNEC1: "01",
@@ -510,8 +505,8 @@ function httpSetup({ on }) {
   });
 
   /* MOCK PROCESS COMPONENT TRANSFER */
-  on("GET", "/wsrastreio/transfer/component", async (req, res) => {
-    // const { process } = query;
+  on("GET", "/wsrastreio/componente", async (req, res, { query }) => {
+    const { process } = query || {};
     const STATUS_LIST = [
       {
         SIGLA: "SC",
@@ -552,7 +547,7 @@ function httpSetup({ on }) {
               HRINI: "00:00",
               DTFIM: "",
               HRFIM: "",
-              ITENS: ["TJPLPL50K000311 ", "FLW21224113Z211 "],
+              SPOOLS: ["TJPLPL50K000311 ", "FLW21224113Z211 "],
               CODIGO: "000001",
               COD_FORNEC1: "005436",
               LOJA_FORNEC1: "01",
@@ -574,7 +569,7 @@ function httpSetup({ on }) {
               HRINI: "00:00",
               DTFIM: "",
               HRFIM: "",
-              ITENS: ["FLW21224113Z211 ", "TJPLPL50K000311 "],
+              SPOOLS: ["FLW21224113Z211 ", "TJPLPL50K000311 "],
               CODIGO: "000002",
               COD_FORNEC1: "005436",
               LOJA_FORNEC1: "01",
@@ -592,7 +587,7 @@ function httpSetup({ on }) {
             {
               SIGLA: "NF",
               STATUS: "Aguardando NF",
-              ITENS: ["TJPLPL50K000311 ", "FLW21224113Z211 "],
+              SPOOLS: ["TJPLPL50K000311 ", "FLW21224113Z211 "],
               DTINI: "2026-09-01",
               HRINI: "00:00",
               DTFIM: "",
@@ -639,16 +634,14 @@ function httpSetup({ on }) {
       },
     };
 
-    // const response = result[process] || result["default"];
-    const response = result["CA"] || result["default"];
+    const response = result[process] || result["default"];
     addHead(req, res, response.status);
 
     res.end(JSON.stringify(response.data));
   });
 
-  on("POST", "/wsrastreio/transfer/component", async (req, res) => {
-    //const { processo } = req.body;
-    const processo = "CA";
+  on("POST", "/wsrastreio/componente", async (req, res) => {
+    const { processo } = req.body || {};
 
     const responseCreate = {
       status: "Created",
@@ -690,8 +683,18 @@ function httpSetup({ on }) {
     if (String(ccodpro).trim() === String(objectResponse.codigo).trim()) {
       addHead(req, res, STATUS_CODE.SUCCESS);
 
-      res.end(JSON.stringify(objectResponse));
+      return res.end(JSON.stringify(objectResponse));
     }
+
+    addHead(req, res, STATUS_CODE.NOT_FOUND);
+
+    return res.end(
+      JSON.stringify({
+        status: "NotFound",
+        status_code: STATUS_CODE.NOT_FOUND,
+        message: "Produto não encontrado",
+      }),
+    );
   });
 }
 

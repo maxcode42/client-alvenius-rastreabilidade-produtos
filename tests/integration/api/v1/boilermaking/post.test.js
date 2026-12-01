@@ -114,7 +114,8 @@ describe("POST '/api/v1/boilermaking'", () => {
         name: "NotFoundError",
         action: "Contate suporte tecnico.",
         status_code: STATUS_CODE.NOT_FOUND,
-        message: "Um error interno inesperado ocorreu na request externa.",
+        message:
+          "Ocorreu error interno na API Protheus. Entre em contato com suporte.",
       });
     });
   });

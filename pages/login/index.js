@@ -63,7 +63,11 @@ export default function Login() {
         return;
       }
 
-      if (response && response.status_code !== STATUS_CODE.CREATE && !response.token) {
+      if (
+        response &&
+        response.status_code !== STATUS_CODE.CREATE &&
+        !response.token
+      ) {
         setUsernameMessage(response?.message || "Erro ao realizar login.");
         setPasswordMessage(response?.action || "");
         setIsSubmitting(false);

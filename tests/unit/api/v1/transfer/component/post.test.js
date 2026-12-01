@@ -7,7 +7,7 @@ import { setupTest } from "tests/mocks/jest/setup-test";
 import { createHttpMock } from "tests/mocks/api-web/helpers/http/create-http-mock";
 import { createRequest } from "tests/mocks/api-web/helpers/http/create-request";
 
-const PATH_URL = "/api/v1/component";
+const PATH_URL = "/api/v1/transfer/component";
 
 afterEach(() => {
   jest.clearAllMocks();
@@ -16,7 +16,7 @@ afterEach(() => {
 const { session, component } = setupTest({
   models: {
     "models/session": ["findOneValidByToken"],
-    "models/component": ["create"],
+    "models/transfer/component": ["create"],
   },
   spy: ["controller.setSessionCookie"],
 });
@@ -28,7 +28,7 @@ afterEach(() => {
 describe("POST '/api/v1/transfer/component' (controller unit)", () => {
   describe("Default user", () => {
     test("With valid session and create registration", async () => {
-      const handler = require("pages/api/v1/transfer/component/create").default;
+      const handler = require("pages/api/v1/transfer/component").default;
 
       const objectComponent = {
         itens: [
@@ -80,8 +80,8 @@ describe("POST '/api/v1/transfer/component' (controller unit)", () => {
       );
 
       expect(component.create).toHaveBeenCalledWith(
-        objectComponent,
         mockSession.token_protheus,
+        objectComponent,
       );
 
       expect(response.status).toEqual(STATUS_CODE.CREATE);
