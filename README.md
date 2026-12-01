@@ -379,6 +379,8 @@ npm run build
 
 ---
 
+- A versão é centralizada em `package.json` e automaticamente injetada como `NEXT_PUBLIC_APP_VERSION` via `next.config.js` para toda a aplicação.
+
 - Padronização da estrutura de versionamento
 
   - Semantic Versioning:
@@ -396,7 +398,7 @@ npm run build
 
 major.minor.patch
 
-1.3.5
+1.3.6
 ```
 
 <br/>

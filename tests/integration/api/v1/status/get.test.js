@@ -50,5 +50,15 @@ describe("GET '/api/v1/status'", () => {
         responseBody.dependencies.integration.api_external.erp.message,
       ).toBe("Status comunicação realizado com api externa.");
     });
+
+    test("should not include x-powered-by header when poweredByHeader is false", async () => {
+      const response = await await orchestrator.fetchToExecute({
+        path: PATH_URL,
+        method: "GET",
+      });
+
+      expect(response.status).toBe(STATUS_CODE.SUCCESS);
+      expect(response.headers.get("x-powered-by")).toBeNull();
+    });
   });
 });

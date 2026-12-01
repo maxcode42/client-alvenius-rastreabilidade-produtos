@@ -2,6 +2,7 @@ const path = require("path");
 const dotenv = require("dotenv");
 const nextJest = require("next/jest");
 const dotenvExpand = require("dotenv-expand");
+const nextConfig = require("./next.config");
 
 const envPath = path.resolve(process.cwd(), ".env.development");
 
@@ -16,6 +17,9 @@ dotenvExpand.expand({
     ...process.env,
   },
 });
+
+// Apply Next.js config env variables to process.env for Jest tests
+Object.assign(process.env, nextConfig.env || {});
 
 const createJestConfig = nextJest({
   dir: "./",
