@@ -41,6 +41,21 @@ module.exports = async () => {
     // ],
   })();
 
+  // `node-pg-migrate@9` é publicado apenas como ESM (dist/bundle/index.js),
+  // então o Jest precisa transformá-lo em vez de ignorá-lo como o restante
+  // de `node_modules` (`next/jest` define um `transformIgnorePatterns`
+  // padrão que ignora tudo em `node_modules`). O transform específico abaixo
+  // também neutraliza o uso de `import.meta.dirname` do pacote, que o
+  // parser do SWC rejeita fora de um módulo ES real.
+  const transformIgnorePatterns = ["/node_modules/(?!(node-pg-migrate)/)"];
+
+  const transform = {
+    "node-pg-migrate/.*\\.(js|jsx|ts|tsx|mjs)$": [
+      "<rootDir>/jest.node-pg-migrate-transform.js",
+    ],
+    ...baseConfig.transform,
+  };
+
   return {
     testTimeout: 60000,
 
@@ -54,6 +69,8 @@ module.exports = async () => {
         ...baseConfig,
         // displayName: "api",
         testEnvironment: "node",
+        transformIgnorePatterns,
+        transform,
         testMatch: [
           "<rootDir>/tests/**/api/**/*.test.js",
           "<rootDir>/tests/**/api/**/*.test.ts",
@@ -63,6 +80,8 @@ module.exports = async () => {
         ...baseConfig,
         // displayName: "web",
         testEnvironment: "jsdom",
+        transformIgnorePatterns,
+        transform,
         testMatch: [
           "<rootDir>/tests/**/web/**/*.test.js",
           "<rootDir>/tests/**/web/**/*.test.ts",
