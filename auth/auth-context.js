@@ -68,6 +68,7 @@ export function AuthProvider({ children }) {
 
     // if (result?.status_code === STATUS_CODE.SERVER_ERROR) {
     if (
+      result?.status_code !== STATUS_CODE.SERVICE_UNAVAILABLE &&
       result?.status_code !== STATUS_CODE.UNAUTHORIZED &&
       result?.status_code !== STATUS_CODE.CREATE &&
       !result?.token
@@ -132,10 +133,35 @@ export function AuthProvider({ children }) {
       });
       //}
     }
+
+    function handleServiceUnavailable(event) {
+      const actionMessage = event?.detail?.action;
+      const detailMessage = event?.detail?.message;
+
+      const message =
+        actionMessage || detailMessage
+          ? `${actionMessage ? actionMessage + " " : ""}${detailMessage || ""}`
+          : "Não foi possível conectar ao servidor Protheus. Entre em contato com suporte.";
+
+      showAlert({
+        title: "Servidor indisponível",
+        message,
+        type: "alert",
+      });
+    }
+
     window.addEventListener(AUTH_EVENTS.UNAUTHORIZED, handleUnauthorized);
+    window.addEventListener(
+      AUTH_EVENTS.SERVICE_UNAVAILABLE,
+      handleServiceUnavailable,
+    );
 
     return () => {
       window.removeEventListener(AUTH_EVENTS.UNAUTHORIZED, handleUnauthorized);
+      window.removeEventListener(
+        AUTH_EVENTS.SERVICE_UNAVAILABLE,
+        handleServiceUnavailable,
+      );
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [error, shouldFetch, hasAuthenticated, currentRoute]);
