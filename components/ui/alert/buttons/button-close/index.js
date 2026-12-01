@@ -1,15 +1,23 @@
-import { XCircleIcon } from "lucide-react";
+import * as Icons from "lucide-react";
 import Button from "components/ui/button";
+import {
+  getAlertButtonClasses,
+  getAlertButtonLabel,
+  getAlertButtonIcon,
+} from "../button-variants";
 
 export default function ButtonAlertClose({ actionClose }) {
+  const variant = "close";
+  const IconComponent = Icons[getAlertButtonIcon(variant)];
+
   return (
-    <div className=" w-full h-full flex flex-row gap-4 py-4">
+    <div className="w-full h-full flex flex-row gap-4 py-4">
       <Button
         onClick={(e) => actionClose(e)}
-        className="w-full flex flex-row justify-center items-center gap-2 text-sm bg-red-600 px-3 py-1 rounded-md text-stone-100 h-16"
+        className={`w-full ${getAlertButtonClasses(variant)}`}
       >
-        <XCircleIcon className="size-4" />
-        Fechar
+        {IconComponent && <IconComponent className="size-4" />}
+        {getAlertButtonLabel(variant)}
       </Button>
     </div>
   );

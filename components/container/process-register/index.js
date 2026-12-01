@@ -5,7 +5,6 @@ import { SaveIcon, QrCodeIcon, Trash2Icon } from "lucide-react";
 import LayoutPage from "components/layout-page";
 import Table from "components/ui/table";
 import Button from "components/ui/button";
-import AlertCustom from "components/ui/alert";
 import Separator from "components/ui/separator";
 import TextSpool from "components/ui/text-spool";
 import PanelDefault from "components/ui/panel-default";
@@ -18,6 +17,7 @@ import { QRCODE_TYPES } from "types/qr-code-reading";
 import { STATUS_CODE } from "types/status-code";
 
 import { useQRCode } from "hooks/qr-code-context";
+import { useAlert } from "hooks/alert-context";
 
 import api from "infra/provider/api-web";
 
@@ -30,11 +30,9 @@ export default function ProcessRegister({ title = "", info = "", route }) {
     setCurrentSpool,
     setOpenQRCode,
     setNewStatus,
-    setOpenAlert,
     currentSpool,
     setOnClose,
     openQRCode,
-    setMessage,
     setAction,
     setResult,
     setSpool,
@@ -44,8 +42,8 @@ export default function ProcessRegister({ title = "", info = "", route }) {
     itens,
   } = useQRCode();
 
-  const [openAlertQuestion, setOpenAlertQuestion] = useState(false);
-  const [openAlertInfo, setOpenAlertInfo] = useState(false);
+  const { showAlert, setIsOpen: setOpenAlert } = useAlert();
+
   const [loading, setLoading] = useState(false);
   const currentRoute = usePathname();
 
@@ -86,12 +84,19 @@ export default function ProcessRegister({ title = "", info = "", route }) {
   function handleConfirmClear(e) {
     e.preventDefault();
 
-    setMessage(`Deseja limpar todos as informações escaneadas?`);
-    setOpenAlertQuestion(true);
-    setOpenAlert(true);
+    showAlert({
+      title: "Questão",
+      type: "confirm",
+      message: `Deseja limpar todos as informações escaneadas?`,
+      action: () => {
+        clearData();
+      },
+    });
   }
 
   async function handleCreateRegister(e) {
+    let resultMessage = "";
+
     try {
       e.preventDefault();
       setLoading(true);
@@ -100,20 +105,23 @@ export default function ProcessRegister({ title = "", info = "", route }) {
         data: { spool: currentSpool, itens },
       });
 
+      resultMessage = results?.message;
+
       if (results?.status_code !== STATUS_CODE.CREATE) {
-        setMessage(results?.message);
         return;
       }
 
-      setMessage(results?.message);
       clearData();
     } catch (error) {
-      setMessage("Error: Ocorreu uma falha ao gravar dados!");
+      resultMessage = "Error: Ocorreu uma falha ao gravar dados!";
       console.error(error);
     } finally {
       setLoading(false);
-      setOpenAlert(true);
-      setOpenAlertInfo(true);
+      showAlert({
+        title: "Informação",
+        type: "info",
+        message: resultMessage,
+      });
     }
   }
 
@@ -194,28 +202,6 @@ export default function ProcessRegister({ title = "", info = "", route }) {
       {/* </Body> */}
 
       {openQRCode && <QRCodeRegister />}
-
-      {openAlertQuestion && (
-        <AlertCustom
-          action={() => {
-            clearData(), setOpenAlertQuestion(false);
-          }}
-          actionClose={() => {
-            setOpenAlertQuestion(false);
-          }}
-          title="Questão"
-          type="confirm"
-        />
-      )}
-      {openAlertInfo && (
-        <AlertCustom
-          actionClose={() => {
-            setOpenAlertInfo(false);
-          }}
-          title="Informação"
-          type="info"
-        />
-      )}
     </LayoutPage>
   );
 }

@@ -9,7 +9,6 @@ import {
 
 import LayoutPage from "components/layout-page";
 import Button from "components/ui/button";
-import AlertCustom from "components/ui/alert";
 import Separator from "components/ui/separator";
 import PanelDefault from "components/ui/panel-default";
 import PanelPrimary from "components/ui/panel-primary";
@@ -24,6 +23,7 @@ import { PROCESS_FLOW } from "types/process-flow";
 import { STATUS_CODE } from "types/status-code";
 
 import { useQRCode } from "hooks/qr-code-context";
+import { useAlert } from "hooks/alert-context";
 
 import api from "infra/provider/api-web";
 
@@ -40,17 +40,15 @@ export default function ProcessTransferCreate({
     setCurrentSpool,
     setOpenQRCode,
     setNewStatus,
-    setOpenAlert,
     setOnClose,
     openQRCode,
-    setMessage,
     setAction,
     setResult,
     setSpool,
   } = useQRCode();
 
-  const [openAlertQuestion, setOpenAlertQuestion] = useState(false);
-  const [openAlertInfo, setOpenAlertInfo] = useState(false);
+  const { showAlert, setIsOpen: setOpenAlert } = useAlert();
+
   const [loading, setLoading] = useState(false);
 
   const router = useRouter();
@@ -105,9 +103,14 @@ export default function ProcessTransferCreate({
   function handleConfirmClear(e) {
     e.preventDefault();
 
-    setMessage(`Deseja limpar todos as informações escaneadas?`);
-    setOpenAlertQuestion(true);
-    setOpenAlert(true);
+    showAlert({
+      title: "Questão",
+      type: "confirm",
+      message: `Deseja limpar todos as informações escaneadas?`,
+      action: () => {
+        clearData();
+      },
+    });
   }
 
   async function findOnByCode({ code }) {
@@ -121,6 +124,8 @@ export default function ProcessTransferCreate({
 
   async function handlerData(e) {
     if (!data) return;
+
+    let resultMessage = "";
 
     try {
       e.preventDefault();
@@ -140,19 +145,22 @@ export default function ProcessTransferCreate({
         params: routeAcronym,
       });
 
-      setMessage(results?.message);
+      resultMessage = results?.message;
 
       if (results?.status_code !== STATUS_CODE.CREATE) return;
 
       clearData();
     } catch (error) {
-      setMessage("Error: Ocorreu uma falha ao gravar dados!");
+      resultMessage = "Error: Ocorreu uma falha ao gravar dados!";
 
       console.error(error);
     } finally {
       setLoading(false);
-      setOpenAlert(true);
-      setOpenAlertInfo(true);
+      showAlert({
+        title: "Informação",
+        type: "info",
+        message: resultMessage,
+      });
     }
   }
 
@@ -270,30 +278,6 @@ export default function ProcessTransferCreate({
 
       {openQRCode && (
         <QRCodeTransfer data={data} setData={setData} suppliers={suppliers} />
-      )}
-
-      {openAlertQuestion && (
-        <AlertCustom
-          action={clearData}
-          actionClose={() => {
-            setOpenAlertQuestion(false);
-          }}
-          title="Questão"
-          type="confirm"
-        />
-      )}
-
-      {openAlertInfo && (
-        <AlertCustom
-          // actionClose={() => {
-          //   setOpenAlertInfo(false), clearData();
-          // }}
-          actionClose={() => {
-            setOpenAlertInfo(false);
-          }}
-          title="Informação"
-          type="info"
-        />
       )}
     </LayoutPage>
   );

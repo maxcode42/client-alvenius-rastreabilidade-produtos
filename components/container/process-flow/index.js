@@ -5,7 +5,6 @@ import { ArchiveXIcon } from "lucide-react";
 import LayoutPage from "components/layout-page";
 import Toggle from "components/ui/toggle";
 import Loading from "components/ui/loading";
-import AlertCustom from "components/ui/alert";
 import Separator from "components/ui/separator";
 import CardItems from "components/ui/card-items";
 import PanelDefault from "components/ui/panel-default";
@@ -23,6 +22,7 @@ import { QRCODE_TYPES } from "types/qr-code-reading";
 import { PROCESS_FLOW } from "types/process-flow";
 
 import { useQRCode } from "hooks/qr-code-context";
+import { useAlert } from "hooks/alert-context";
 
 import api from "infra/provider/api-web";
 
@@ -36,7 +36,6 @@ export default function ProcessFlow({ info = "", route }) {
     setOpenQRCode,
     currentSpool,
     setNewStatus,
-    setOpenAlert,
     setOnClose,
     openQRCode,
     setAction,
@@ -47,7 +46,8 @@ export default function ProcessFlow({ info = "", route }) {
     data,
   } = useQRCode();
 
-  const [openAlertInfo, setOpenAlertInfo] = useState(false);
+  const { setIsOpen: setOpenAlert } = useAlert();
+
   const [itensFiltered, setItensFiltered] = useState(null);
   const [quantities, setQuantities] = useState(null);
   const [searchText, setSearchText] = useState("");
@@ -295,17 +295,6 @@ export default function ProcessFlow({ info = "", route }) {
       </PanelDefault>
 
       {openQRCode && <QRCodeFlow />}
-
-      {openAlertInfo && (
-        <AlertCustom
-          action={null}
-          actionClose={() => {
-            setOpenAlertInfo(false);
-          }}
-          title="Informação"
-          type="info"
-        />
-      )}
     </LayoutPage>
   );
 }

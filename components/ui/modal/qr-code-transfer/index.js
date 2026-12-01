@@ -7,10 +7,11 @@ import Button from "components/ui/button";
 import Separator from "components/ui/separator";
 
 import { useQRCode } from "hooks/qr-code-context";
+import { useAlert } from "hooks/alert-context";
 
 export default function QRCodeTransfer({ data, setData, suppliers }) {
-  const { setCurrentSpool, setSpool, spool, setMessage, setOpenAlert } =
-    useQRCode();
+  const { setCurrentSpool, setScannerLocked, setSpool, spool } = useQRCode();
+  const { showAlert } = useAlert();
 
   function removeItem(e, index) {
     e.preventDefault();
@@ -24,10 +25,15 @@ export default function QRCodeTransfer({ data, setData, suppliers }) {
     if (!spool) return;
 
     if (data?.spools?.includes(spool.codigo)) {
-      setMessage(
-        "SPOOL já está na lista de transfêrencia, escanei outro SPOOL!",
-      );
-      setOpenAlert(true);
+      showAlert({
+        title: "Informação",
+        message:
+          "SPOOL já está na lista de transfêrencia, escanei outro SPOOL!",
+        type: "info",
+        actionClose: () => setScannerLocked(false),
+      });
+      setCurrentSpool(null);
+      setSpool(null);
       return;
     }
 

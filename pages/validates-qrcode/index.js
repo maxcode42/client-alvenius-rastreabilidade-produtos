@@ -1,8 +1,9 @@
-import { Fragment, useCallback, useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef } from "react";
 import { AsteriskIcon, QrCodeIcon } from "lucide-react";
 
 // import { PRODUCTS_TYPES } from "types/acronyms-tubes";
 import { useQRCode } from "hooks/qr-code-context";
+import { useAlert } from "hooks/alert-context";
 import QRCode from "components/ui/qr-code";
 
 import withAuth from "../../auth/auth-with";
@@ -12,7 +13,6 @@ import {
   formatObjectComponent,
   formatObjectSpool,
 } from "util/formatters/parseQRCode";
-import AlertCustom from "components/ui/alert";
 import { QRCODE_TYPES } from "types/qr-code-reading";
 import { validateFieldsComponent } from "util/validate";
 // import { formatCodeDefault } from "util/formatters/code";
@@ -25,22 +25,24 @@ function ValidatesQRcode() {
     setQrCodeReadingType,
     setScannerLocked,
     setCurrentSpool,
-    setOpenAlert,
-    setMessage,
     setOpenQRCode,
-    openAlert,
     result,
     setResult,
     setCheckCodeExists,
     setCurrentProcess,
     setOnClose,
     setAction,
-    message,
   } = useQRCode();
 
-  const [openQRCodeBase, setOpenQRCodeBase] = useState(false);
-  const [alertTitle, setAlertTitle] = useState("Error");
-  const [alertType, setAlertType] = useState("error");
+  const {
+    isOpen: openAlert,
+    setIsOpen: setOpenAlert,
+    message,
+    setMessage,
+    setTitle,
+    setType,
+    setActionClose,
+  } = useAlert();
 
   const processingRef = useRef(false);
   const currentRoute = usePathname();
@@ -214,7 +216,7 @@ function ValidatesQRcode() {
 
       setOpenAlert(true);
       setScannerLocked(true);
-      setOpenQRCodeBase(true);
+      setActionClose(() => closeAlertQRCodeBase);
       if (result.trim().length === 0) {
         setMessage(`O QRCode é inválido, ou
         está fora do padrão definido. 
@@ -263,8 +265,8 @@ function ValidatesQRcode() {
         
         Gere um novo QRCode padronizado.`);
 
-        setAlertTitle("Alert");
-        setAlertType("alert");
+        setTitle("Alert");
+        setType("alert");
       }
 
       //  if(dataIsNotValid.includes('spool')){
@@ -275,8 +277,8 @@ function ValidatesQRcode() {
 
       if (!resultExtract) return;
 
-      setAlertTitle("Sucesso");
-      setAlertType("success");
+      setTitle("Sucesso");
+      setType("success");
       setMessage(resultExtract);
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -285,10 +287,10 @@ function ValidatesQRcode() {
 
   function closeAlertQRCodeBase() {
     processingRef.current = false;
-    setOpenQRCodeBase(false);
     setOpenAlert(false);
-    setAlertTitle("Error");
-    setAlertType("error");
+    setScannerLocked(false);
+    setTitle("Error");
+    setType("error");
     setMessage(null);
   }
 
@@ -314,7 +316,6 @@ function ValidatesQRcode() {
     //setResult(null);
     setOpenQRCode(true);
     setOpenAlert(false);
-    setOpenQRCodeBase(false);
     setCurrentSpool(null);
     setCheckCodeExists(false);
     setScannerLocked(false);
@@ -347,7 +348,6 @@ function ValidatesQRcode() {
     assignDefaultStandards();
 
     setCheckCodeExists(false);
-    setOpenQRCodeBase(false);
     setOpenAlert(false);
     setResult(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -393,16 +393,6 @@ function ValidatesQRcode() {
           </div>
         </div>
       </QRCode>
-
-      {openQRCodeBase && openAlert && message !== null && (
-        <AlertCustom
-          actionClose={() => {
-            closeAlertQRCodeBase();
-          }}
-          title={alertTitle}
-          type={alertType}
-        />
-      )}
     </Fragment>
   );
 }

@@ -1,4 +1,4 @@
-import { useQRCode } from "hooks/qr-code-context";
+import { useAlert } from "hooks/alert-context";
 import * as Icons from "lucide-react";
 import { twMerge } from "tailwind-merge";
 
@@ -11,13 +11,27 @@ import ButtonAlertClose from "./buttons/button-close";
 import ButtonAlertConfirm from "./buttons/button-confirm";
 
 export default function AlertCustom({
-  title,
-  type,
-  action,
-  actionClose,
+  title: titleProp,
+  type: typeProp,
+  action: actionProp,
+  actionClose: actionCloseProp,
   children,
 }) {
-  const { setScannerLocked, setOpenAlert, openAlert, message } = useQRCode();
+  const {
+    isOpen,
+    closeAlert,
+    title: titleState,
+    message,
+    type: typeState,
+    action: actionState,
+    actionClose: actionCloseState,
+    content,
+  } = useAlert();
+
+  const title = titleProp ?? titleState;
+  const type = typeProp ?? typeState;
+  const action = actionProp ?? actionState;
+  const actionClose = actionCloseProp ?? actionCloseState;
 
   const alertButtonTypes = {
     success: <ButtonAlertClose actionClose={handlerActionAlertClose} />,
@@ -76,8 +90,7 @@ export default function AlertCustom({
       action(e);
     }
 
-    setScannerLocked(false);
-    setOpenAlert(false);
+    closeAlert();
   }
 
   function handlerActionAlertClose(e) {
@@ -87,25 +100,25 @@ export default function AlertCustom({
       actionClose(e);
     }
 
-    setScannerLocked(false);
-    setOpenAlert(false);
+    closeAlert();
   }
 
   return (
-    <AlertPanel openAlert={openAlert}>
-      <AlertHeader title={title} setOpenAlert={setOpenAlert}>
+    <AlertPanel openAlert={isOpen}>
+      <AlertHeader title={title} setOpenAlert={closeAlert}>
         {Icon && (
           <Icon
             size={64}
             className={twMerge(
-              `text-blue-950/50 animate-pulse`,
+              `text-blue-950/50`,
+              isOpen ? "animate-alertElastic" : "animate-pulse",
               attribute.class_name,
             )}
           />
         )}
       </AlertHeader>
 
-      <AlertBody message={message}>{children}</AlertBody>
+      <AlertBody message={message}>{content || children}</AlertBody>
 
       <AlertFooter>{buttonFooter}</AlertFooter>
     </AlertPanel>

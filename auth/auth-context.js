@@ -4,12 +4,10 @@ import useSWR from "swr";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 
-import AlertCustom from "components/ui/alert";
-
 import { STATUS_CODE } from "types/status-code";
 import { AUTH_EVENTS } from "./auth-events";
 
-import { useQRCode } from "hooks/qr-code-context";
+import { useAlert } from "hooks/alert-context";
 
 import api from "infra/provider/api-web";
 
@@ -29,11 +27,9 @@ const fetchUser = async () => {
 
 export function AuthProvider({ children }) {
   const currentRoute = usePathname();
-  const { setMessage, setOpenAlert } = useQRCode();
+  const { showAlert } = useAlert();
   const router = useRouter();
 
-  const [openAlertAuth, setOpenAlertAuth] = useState(false);
-  const [openAlertError, setOpenAlertError] = useState(false);
   const [refreshInterval, setRefreshInterval] = useState(0);
   const [hasAuthenticated, setHasAuthenticated] = useState(false);
 
@@ -76,9 +72,11 @@ export function AuthProvider({ children }) {
       result?.status_code !== STATUS_CODE.CREATE &&
       !result?.token
     ) {
-      setMessage(`${result.action} ${result.message}`);
-      setOpenAlertError(true);
-      setOpenAlert(true);
+      showAlert({
+        title: "Informação",
+        message: `${result.action} ${result.message}`,
+        type: "info",
+      });
       return result;
     }
 
@@ -124,9 +122,14 @@ export function AuthProvider({ children }) {
         return;
       }
 
-      setMessage("Sessão expirou. Faça login novamente.");
-      setOpenAlertAuth(true);
-      setOpenAlert(true);
+      showAlert({
+        title: "Informação",
+        message: "Sessão expirou. Faça login novamente.",
+        type: "info",
+        actionClose: () => {
+          clearLogout();
+        },
+      });
       //}
     }
     window.addEventListener(AUTH_EVENTS.UNAUTHORIZED, handleUnauthorized);
@@ -136,31 +139,6 @@ export function AuthProvider({ children }) {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [error, shouldFetch, hasAuthenticated, currentRoute]);
-
-  if (openAlertAuth && !pagesPublic.includes(currentRoute)) {
-    return (
-      <AlertCustom
-        action={null}
-        actionClose={() => {
-          clearLogout();
-          setOpenAlertAuth(false);
-        }}
-        title="Informação"
-        type="info"
-      />
-    );
-  }
-
-  if (openAlertError && currentRoute === "/login") {
-    return (
-      <AlertCustom
-        action={null}
-        actionClose={() => setOpenAlertError(false)}
-        title="Informação"
-        type="info"
-      />
-    );
-  }
 
   return (
     <AuthContext.Provider
