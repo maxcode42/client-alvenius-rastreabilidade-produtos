@@ -1,4 +1,7 @@
-import { dispatchUnauthorized } from "auth/auth-events";
+import {
+  dispatchUnauthorized,
+  dispatchServiceUnavailable,
+} from "auth/auth-events";
 import { PROCESS_FLOW } from "types/process-flow";
 import { STATUS_CODE } from "types/status-code";
 
@@ -27,6 +30,10 @@ async function handlerResponse(response) {
 
   if (response.status === STATUS_CODE.UNAUTHORIZED) {
     dispatchUnauthorized();
+  }
+
+  if (response.status === STATUS_CODE.SERVICE_UNAVAILABLE) {
+    dispatchServiceUnavailable(responseBody);
   }
 
   return responseBody;
