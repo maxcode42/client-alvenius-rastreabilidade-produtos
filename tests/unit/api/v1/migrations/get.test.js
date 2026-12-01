@@ -1,6 +1,6 @@
 import migrator from "models/migrator";
 import database from "infra/database";
-import migrationRunner from "node-pg-migrate";
+import { runner as migrationRunner } from "node-pg-migrate";
 import handler from "pages/api/v1/migrations";
 
 import { STATUS_CODE } from "types/status-code";
@@ -10,7 +10,7 @@ import { createRequest } from "tests/mocks/api-web/helpers/http/create-request";
 
 jest.mock("node-pg-migrate", () => ({
   __esModule: true,
-  default: jest.fn(),
+  runner: jest.fn(),
 }));
 
 jest.mock("infra/database", () => ({
