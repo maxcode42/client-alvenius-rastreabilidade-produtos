@@ -1,7 +1,11 @@
 import userEvent from "@testing-library/user-event";
 import { render, screen, within } from "libs/test-utils";
 
-import { mockedUseAuth, mockQRCodeBase } from "tests/mocks/index.js";
+import {
+  mockedUseAuth,
+  mockQRCodeBase,
+  mockAlertBase,
+} from "tests/mocks/index.js";
 
 import Home from "pages/index";
 import { ITENS_MENU } from "types/menu-itens";
@@ -26,6 +30,7 @@ describe("Home (Page)", () => {
     });
 
     mockQRCodeBase();
+    mockAlertBase();
   });
   describe("Default user", () => {
     test("should render home with menu for valid session", async () => {
@@ -46,7 +51,9 @@ describe("Home (Page)", () => {
       mockQRCodeBase({
         openQRCodeBase: false,
         openQRCode: false,
-        openAlert: false,
+      });
+      mockAlertBase({
+        isOpen: false,
         message: null,
       });
 

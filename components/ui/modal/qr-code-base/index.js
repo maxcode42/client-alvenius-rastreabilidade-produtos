@@ -1,14 +1,6 @@
-import {
-  Fragment,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 
 import QRCode from "components/ui/qr-code";
-import AlertCustom from "components/ui/alert";
 
 import {
   formatObjectComponent,
@@ -17,6 +9,7 @@ import {
 import { validateFieldsComponent } from "util/validate";
 
 import { useQRCode } from "hooks/qr-code-context";
+import { useAlert } from "hooks/alert-context";
 
 import { PRODUCTS_TYPES } from "types/acronyms-tubes";
 import { QRCODE_TYPES } from "types/qr-code-reading";
@@ -36,24 +29,34 @@ export default function QRCodeBase({ children }) {
     currentProcess,
     setPendingItem,
     currentSpool,
-    setOpenAlert,
     pendingItem,
-    setMessage,
     openQRCode,
-    openAlert,
     setSpool,
     setItens,
     result,
+    setResult,
     action,
     spool,
   } = useQRCode();
 
-  const [openQRCodeBase, setOpenQRCodeBase] = useState(false);
+  const {
+    isOpen: openAlert,
+    setIsOpen: setOpenAlert,
+    setMessage,
+    setTitle,
+    setType,
+    setActionClose,
+  } = useAlert();
 
   const productsTypes = useMemo(() => PRODUCTS_TYPES, []);
   const processingRef = useRef(false);
+  const openAlertRef = useRef(openAlert);
 
   const audioRef = useRef(null);
+
+  useEffect(() => {
+    openAlertRef.current = openAlert;
+  }, [openAlert]);
 
   const checkIfCodeExists = useCallback(
     async (code) => {
@@ -85,10 +88,15 @@ export default function QRCodeBase({ children }) {
 
       return results;
     },
-
-    // [currentSpool, checkCodeExists],
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [],
+    [
+      action,
+      checkCodeExists,
+      currentSpool,
+      qrCodeReadingType,
+      setCurrentSpool,
+      setMessage,
+      setSpool,
+    ],
   );
 
   const parseQrSpoolToJson = () => {
@@ -232,17 +240,45 @@ export default function QRCodeBase({ children }) {
 
   const handleQrDecoded = useCallback(
     async () => {
-      if (!result || openAlert || processingRef.current) return;
+      if (!result || openAlertRef.current || processingRef.current) return;
 
       setScannerLocked(true);
       processingRef.current = true;
+      setResult(null);
 
-      const resultExtract = await extractQRCodeData();
+      let resultExtract = null;
+
+      try {
+        resultExtract = await extractQRCodeData();
+      } catch (error) {
+        console.error("[QR-CODE] Erro ao processar leitura do QRCode:", error);
+
+        setTitle("Informação");
+        setType("info");
+        setActionClose(() => closeAlertQRCodeBase);
+        setMessage(
+          "Ocorreu uma falha ao processar o QRCode lido. Tente novamente.",
+        );
+        setOpenAlert(true);
+
+        audioRef.current = new Audio(beepError);
+
+        audioRef.current.currentTime = 0;
+        audioRef.current.play().catch((audioError) => {
+          console.error("Erro ao reproduzir áudio:", audioError);
+        });
+
+        return;
+      }
 
       const isOpenQRCodeBase = !pendingItem ? true : false;
 
-      setOpenQRCodeBase(isOpenQRCodeBase);
-      setOpenAlert(true);
+      if (isOpenQRCodeBase) {
+        setTitle("Informação");
+        setType("info");
+        setActionClose(() => closeAlertQRCodeBase);
+        setOpenAlert(true);
+      }
 
       // if (!resultExtract) return;
       if (!resultExtract) {
@@ -264,12 +300,13 @@ export default function QRCodeBase({ children }) {
       setMessage(resultExtract);
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [result],
+    [result, pendingItem, checkIfCodeExists],
   );
 
   function closeAlertQRCodeBase() {
     processingRef.current = false;
-    setOpenQRCodeBase(false);
+    setScannerLocked(false);
+    setResult(null);
   }
 
   useEffect(() => {
@@ -279,19 +316,5 @@ export default function QRCodeBase({ children }) {
 
   if (!openQRCode) return null;
 
-  return (
-    <Fragment>
-      <QRCode>{children}</QRCode>
-
-      {openQRCodeBase && openAlert && (
-        <AlertCustom
-          actionClose={() => {
-            closeAlertQRCodeBase();
-          }}
-          title="Informação"
-          type="info"
-        />
-      )}
-    </Fragment>
-  );
+  return <QRCode>{children}</QRCode>;
 }

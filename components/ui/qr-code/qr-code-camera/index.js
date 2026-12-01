@@ -1,16 +1,17 @@
 import { useCallback, useEffect, useRef } from "react";
-import { Html5Qrcode } from "html5-qrcode";
+import { Html5Qrcode, Html5QrcodeScannerState } from "html5-qrcode";
 import { useQRCode } from "hooks/qr-code-context";
+import { useAlert } from "hooks/alert-context";
 
 export default function QRCodeCamera() {
   const {
     openQRCode,
-    openAlert,
-    setOpenAlert,
     setResult,
     //setSpool,
     scannerLocked,
   } = useQRCode();
+
+  const { isOpen: openAlert } = useAlert();
 
   const qrRegionId = "qr-reader";
 
@@ -18,6 +19,7 @@ export default function QRCodeCamera() {
   const isStartingRef = useRef(false);
   const lastReadRef = useRef(null);
   const scanLockRef = useRef(false);
+  const isPausedRef = useRef(false);
 
   /* =========================
      STOP CAMERA
@@ -29,6 +31,7 @@ export default function QRCodeCamera() {
     qrCodeRef.current = null;
     scanLockRef.current = false;
     lastReadRef.current = null;
+    isPausedRef.current = false;
 
     try {
       await instance.stop();
@@ -49,7 +52,14 @@ export default function QRCodeCamera() {
     if (!instance) return;
 
     try {
+      const state = instance.getState?.();
+
+      if (state !== undefined && state !== Html5QrcodeScannerState.SCANNING) {
+        return;
+      }
+
       instance.pause(true);
+      isPausedRef.current = true;
     } catch (error) {
       console.error("[QR-CODE] Erro ao pausar scanner:", {
         error,
@@ -66,10 +76,19 @@ export default function QRCodeCamera() {
     if (!instance) return;
 
     try {
+      const state = instance.getState?.();
+      const isPaused =
+        state !== undefined
+          ? state === Html5QrcodeScannerState.PAUSED
+          : isPausedRef.current;
+
+      if (!isPaused) return;
+
       scanLockRef.current = false;
       lastReadRef.current = null;
 
       instance.resume();
+      isPausedRef.current = false;
     } catch (error) {
       console.error("[QR-CODE] Erro ao retomar scanner:", {
         error,
@@ -135,26 +154,16 @@ export default function QRCodeCamera() {
       isStartingRef.current = false;
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pauseScanner, setOpenAlert, setResult]);
+  }, [pauseScanner, setResult]);
 
   /* =========================
      ALERT CONTROL
      ========================= */
   useEffect(() => {
-    if (!openAlert || !scannerLocked) {
+    if (!openAlert && !scannerLocked) {
       resumeScanner();
     }
   }, [openAlert, resumeScanner, scannerLocked]);
-  // useEffect(() => {
-  //   console.log(">>resumeScanner");
-  //   console.log({
-  //     openAlert,
-  //     scannerLocked,
-  //   });
-  //   if (!openAlert && !scannerLocked) {
-  //     resumeScanner();
-  //   }
-  // }, [openAlert, resumeScanner, scannerLocked]);
 
   /* =========================
      MODAL CONTROL

@@ -15,8 +15,6 @@ export const mockQRCodeBase = (overrides = {}) => {
     setQrCodeReadingType: jest.fn(),
     setScannerLocked: jest.fn(),
     setCurrentSpool: jest.fn(),
-    setOpenAlert: jest.fn(),
-    setMessage: jest.fn(),
     setOpenQRCode: jest.fn(),
     setResult: jest.fn(),
     setCheckCodeExists: jest.fn(),
@@ -26,8 +24,35 @@ export const mockQRCodeBase = (overrides = {}) => {
 
     openQRCodeBase: false,
     openQRCode: false,
-    openAlert: false,
+
+    ...overrides,
+  });
+};
+
+export const mockedUseAlert = jest.fn();
+
+jest.mock("hooks/alert-context", () => ({
+  useAlert: mockedUseAlert,
+}));
+
+export const mockAlertBase = (overrides = {}) => {
+  return mockedUseAlert.mockReturnValue({
+    isOpen: false,
+    setIsOpen: jest.fn(),
+    title: "",
+    setTitle: jest.fn(),
     message: null,
+    setMessage: jest.fn(),
+    type: "info",
+    setType: jest.fn(),
+    action: jest.fn(),
+    setAction: jest.fn(),
+    actionClose: jest.fn(),
+    setActionClose: jest.fn(),
+    content: null,
+    setContent: jest.fn(),
+    showAlert: jest.fn(),
+    closeAlert: jest.fn(),
 
     ...overrides,
   });

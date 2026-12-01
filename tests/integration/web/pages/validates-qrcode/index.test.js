@@ -1,7 +1,12 @@
 import userEvent from "@testing-library/user-event";
 import { render, screen, waitFor } from "libs/test-utils";
 
-import { mockedUseAuth, mockQRCodeBase, startMock } from "tests/mocks/index.js";
+import {
+  mockedUseAuth,
+  mockQRCodeBase,
+  mockAlertBase,
+  startMock,
+} from "tests/mocks/index.js";
 
 jest.mock("next/navigation", () => ({
   useRouter: () => ({
@@ -39,6 +44,7 @@ describe("QRCode page rendering and functionalities (Page)", () => {
     });
 
     mockQRCodeBase();
+    mockAlertBase();
   });
 
   describe("Authenticated user", () => {
@@ -46,7 +52,9 @@ describe("QRCode page rendering and functionalities (Page)", () => {
       mockQRCodeBase({
         openQRCodeBase: false,
         openQRCode: false,
-        openAlert: false,
+      });
+      mockAlertBase({
+        isOpen: false,
         message: null,
       });
 

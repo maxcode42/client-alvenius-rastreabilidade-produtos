@@ -2,6 +2,7 @@ import CardItemsButton from "../card-items-button";
 import CardItem from "../card-item";
 
 import { useQRCode } from "hooks/qr-code-context";
+import { useAlert } from "hooks/alert-context";
 
 import { formatDateCustom } from "util/formatters/date";
 import { PROCESS_STATUS } from "types/process-status";
@@ -12,11 +13,11 @@ export default function CardItems({ items, enabled, children }) {
     setScannerLocked,
     setCurrentSpool,
     setOpenQRCode,
-    setOpenAlert,
-    setMessage,
     setResult,
     setSpool,
   } = useQRCode();
+
+  const { setMessage, setIsOpen: setOpenAlert } = useAlert();
 
   function openModalQRCode(e, item) {
     e.preventDefault();

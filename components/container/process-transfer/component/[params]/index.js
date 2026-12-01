@@ -5,7 +5,6 @@ import { ArchiveXIcon, PlusCircleIcon } from "lucide-react";
 import LayoutPage from "components/layout-page";
 import Search from "components/ui/search";
 import Loading from "components/ui/loading";
-import AlertCustom from "components/ui/alert";
 import Separator from "components/ui/separator";
 import PanelDefault from "components/ui/panel-default";
 import PanelPrimary from "components/ui/panel-primary";
@@ -24,7 +23,6 @@ export default function ProcessTransferComponentFlow({
 }) {
   const { currentSpool } = useQRCode();
 
-  const [openAlertInfo, setOpenAlertInfo] = useState(false);
   const [itensFiltered, setItensFiltered] = useState(null);
   const [searchText, setSearchText] = useState("");
   const [loading, setLoading] = useState(true);
@@ -195,17 +193,6 @@ export default function ProcessTransferComponentFlow({
           )}
         </PanelPrimary>
       </PanelDefault>
-
-      {openAlertInfo && (
-        <AlertCustom
-          action={null}
-          actionClose={() => {
-            setOpenAlertInfo(false);
-          }}
-          title="Informação"
-          type="info"
-        />
-      )}
     </LayoutPage>
   );
 }

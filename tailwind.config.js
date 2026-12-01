@@ -50,6 +50,17 @@ module.exports = {
           "0%": { opacity: "0", transform: "scale(0.7)" },
           "100%": { opacity: "1", transform: "scale(1)" },
         },
+        alertElastic: {
+          "0%": { transform: "scale(1) rotate(0deg)" },
+          "12.5%": { transform: "scale(1) rotate(90deg)" },
+          "25%": { transform: "scale(1) rotate(180deg)" },
+          "37.5%": { transform: "scale(1) rotate(270deg)" },
+          "50%": { transform: "scale(1) rotate(360deg)" },
+          "62.5%": { transform: "scale(0.75) rotate(360deg)" },
+          "75%": { transform: "scale(0.9) rotate(360deg)" },
+          "87.5%": { transform: "scale(1.06) rotate(360deg)" },
+          "100%": { transform: "scale(1) rotate(360deg)" },
+        },
       },
       animation: {
         scan: "scan 2s linear infinite",
@@ -57,6 +68,7 @@ module.exports = {
         fadeInDown: "fadeInDown 0.5s ease-out forwards",
         scaleInCenter:
           "scaleInCenter 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards",
+        alertElastic: "alertElastic 1000ms ease-in-out forwards",
       },
     },
   },

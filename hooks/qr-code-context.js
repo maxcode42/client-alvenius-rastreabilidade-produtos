@@ -12,7 +12,6 @@ export function QRCodeProvider({ children }) {
   const [currentProcess, setCurrentProcess] = useState(null);
   const [currentSpool, setCurrentSpool] = useState(null);
   const [openQRCode, setOpenQRCode] = useState(false);
-  const [openAlert, setOpenAlert] = useState(false);
 
   // 👇 Estados que armazenam funções
   const [onClose, setOnClose] = useState(() => () => {});
@@ -22,7 +21,6 @@ export function QRCodeProvider({ children }) {
   const [pendingItem, setPendingItem] = useState(null);
   const [newStatus, setNewStatus] = useState("");
   const [isOpen, setIsOpen] = useState(false);
-  const [message, setMessage] = useState("");
   const [result, setResult] = useState(null);
   const [spool, setSpool] = useState(null);
   const [itens, setItens] = useState([]);
@@ -41,16 +39,12 @@ export function QRCodeProvider({ children }) {
       setData,
       item,
       setItem,
-      message,
-      setMessage,
       scannerLocked,
       setScannerLocked,
       qrCodeReadingType,
       setQrCodeReadingType,
       setPendingItem,
       pendingItem,
-      openAlert,
-      setOpenAlert,
       result,
       setResult,
       onClose,
@@ -80,11 +74,9 @@ export function QRCodeProvider({ children }) {
       data,
       item,
       itens,
-      message,
       scannerLocked,
       qrCodeReadingType,
       pendingItem,
-      openAlert,
       result,
       onClose,
       spool,
