@@ -42,6 +42,7 @@ Aplicação web para rastreio de produtos industriais, gerenciamento e cadastro 
 - [📦 Pacotes](#-pacotes)
 - [🧰 Dependências](#-dependências)
 - [♻️ Variáveis de Ambiente](#-variáveis-de-ambiente)
+- [🔒 CORS (APIs)](#-cors-apis)
 - [🔥 Como executar](#-como-executar)
 - [📑 Padronização](#-padronização)
 - [🧪 Testes](#-testes)
@@ -212,6 +213,34 @@ npm run migrations:up
 
 <br/>
 
+#### 🔒 CORS (APIs)
+
+---
+
+- **Como funciona**:
+
+  - O `middleware.js` (`matcher: ["/api/:path*"]`) intercepta todas as requisições para `/api/*` e utiliza `infra/cors.js` para validar o header `Origin` contra a variável `CORS_ALLOWED_ORIGINS` (origens separadas por vírgula, sem `*`).
+  - Requisições preflight `OPTIONS` são respondidas diretamente com status `204` (`No Content`).
+  - Para origens autorizadas, são adicionados os headers:
+    - `Access-Control-Allow-Origin` (origem exata da requisição)
+    - `Access-Control-Allow-Methods` (`GET,POST,PUT,PATCH,DELETE,OPTIONS`)
+    - `Access-Control-Allow-Headers` (`Content-Type, Authorization, X-Requested-With`)
+    - `Access-Control-Allow-Credentials: true`
+    - `Vary: Origin`
+  - Para origens não autorizadas (quando o header `Origin` está presente e não consta em `CORS_ALLOWED_ORIGINS`), a requisição é rejeitada com status `403` (`Forbidden`), omitindo `Access-Control-Allow-Origin` e mantendo apenas `Vary: Origin`. Requisições sem header `Origin` seguem normalmente.
+
+- **Ajustes para deploy em produção**:
+
+  - Configurar `CORS_ALLOWED_ORIGINS` nas variáveis de ambiente de produção (`.env.production`, container ou provedor de hospedagem) com as URLs exatas em `https://`, separadas por vírgula e sem barra final:
+
+  ```env
+  CORS_ALLOWED_ORIGINS=https://app.seudominio.com.br,https://admin.seudominio.com.br
+  ```
+
+  - Caso o frontend e a API sejam hospedados em domínios distintos (cross-site com envio de cookies/credenciais), ajustar `sameSite: "none"` (mantendo `secure: true` em HTTPS) nos métodos `setSessionCookie` e `clearSessionCookie` em `infra/controller.js`.
+
+<br/>
+
 #### 🔥 Como executar
 
 ---
@@ -367,7 +396,7 @@ npm run build
 
 major.minor.patch
 
-1.3.4
+1.3.5
 ```
 
 <br/>
