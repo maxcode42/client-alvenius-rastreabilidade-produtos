@@ -102,12 +102,14 @@ export class NotFoundError extends Error {
 }
 
 export class ServiceError extends Error {
-  constructor({ cause, message }) {
+  constructor({ cause, message, action }) {
     super(message || "Serviço indisponível no momento.", {
       cause,
     });
 
-    this.action = "Verifique se o serviço está disponível.";
+    this.action =
+      action ||
+      "Verifique se o serviço está disponível ou contate o suporte técnico.";
     this.statusCode = STATUS_CODE.SERVICE_UNAVAILABLE;
   }
 

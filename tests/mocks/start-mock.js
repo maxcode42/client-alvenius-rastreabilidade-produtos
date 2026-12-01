@@ -16,8 +16,12 @@ if (result.error) {
 // }
 
 async function start() {
+  const port =
+    Number(process.env.PORT || process.env.MOCK_PORT || process.argv[2]) ||
+    undefined;
+
   const server = createProtheusMockServer({
-    port: 4001,
+    port,
   });
 
   // carrega mocks padrão
@@ -27,11 +31,14 @@ async function start() {
   await server.start();
 
   // opcional: graceful shutdown
-  process.on("SIGINT", async () => {
+  const shutdown = async () => {
     console.log("\n[MOCK] Encerrando...");
     await server.stop();
     process.exit(0);
-  });
+  };
+
+  process.on("SIGINT", shutdown);
+  process.on("SIGTERM", shutdown);
 }
 
 start();

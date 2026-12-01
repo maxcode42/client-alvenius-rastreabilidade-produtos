@@ -9,6 +9,62 @@ services:
     ports:
       - "5432:5432"
 
+  protheus-mock-1:
+    container_name: protheus-mock-1-rastreabilidade-dev
+    image: "node:26-alpine"
+    working_dir: /app
+    volumes:
+      - "..:/app"
+    env_file:
+      - "../.env.development"
+    environment:
+      - PORT=4001
+    command: ["node", "--watch", "tests/mocks/start-mock.js"]
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://localhost:4001/').then((res) => process.exit(res.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+    networks:
+      - rastreabilidade-dev-network
+    ports:
+      - "4001:4001"
+
+  protheus-mock-2:
+    container_name: protheus-mock-2-rastreabilidade-dev
+    image: "node:26-alpine"
+    working_dir: /app
+    volumes:
+      - "..:/app"
+    env_file:
+      - "../.env.development"
+    environment:
+      - PORT=4002
+    command: ["node", "--watch", "tests/mocks/start-mock.js"]
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://localhost:4002/').then((res) => process.exit(res.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+    networks:
+      - rastreabilidade-dev-network
+    ports:
+      - "4002:4002"
+
 networks:
   rastreabilidade-dev-network:
     name: rastreabilidade-dev-network
