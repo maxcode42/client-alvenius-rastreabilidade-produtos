@@ -89,7 +89,7 @@ export function MenuProvider({ children }) {
       setLoading,
       loading,
     }),
-    [itens, currentButton],
+    [itensMenu, loading, currentButton],
   );
 
   return (
