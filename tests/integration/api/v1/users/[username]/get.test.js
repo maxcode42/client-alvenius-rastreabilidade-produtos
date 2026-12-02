@@ -49,10 +49,10 @@ describe("GET '/api/v1/users/[username]'", () => {
       expect(responseBody).toEqual({
         id: createUser.id,
         username: createUser.username,
-        password: createUser.password,
         created_at: createUser.created_at.toISOString(),
         updated_at: createUser.updated_at.toISOString(),
       });
+      expect(responseBody).not.toHaveProperty("password");
 
       const parsedSetCookie = setCookieParser(response, {
         map: true,
@@ -100,10 +100,10 @@ describe("GET '/api/v1/users/[username]'", () => {
       expect(responseBody).toEqual({
         id: createUser.id,
         username: createUser.username,
-        password: createUser.password,
         created_at: createUser.created_at.toISOString(),
         updated_at: createUser.updated_at.toISOString(),
       });
+      expect(responseBody).not.toHaveProperty("password");
 
       const parsedSetCookie = setCookieParser(response, {
         map: true,

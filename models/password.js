@@ -2,20 +2,42 @@ import bcryptjs from "bcryptjs";
 
 function getNumberOfRounds() {
   const MIN_ROUNDS = 1;
-  const MAX_ROUNDS = Number(process.env.HASH_ROUNDS);
   const ENVIRONMENT = process.env.NODE_ENV;
 
-  const result = ENVIRONMENT === "production" ? MAX_ROUNDS : MIN_ROUNDS;
+  if (ENVIRONMENT === "production") {
+    const MAX_ROUNDS = Number(process.env.HASH_ROUNDS);
 
-  return result;
+    if (
+      !process.env.HASH_ROUNDS ||
+      !Number.isInteger(MAX_ROUNDS) ||
+      MAX_ROUNDS < 1
+    ) {
+      throw new Error(
+        "HASH_ROUNDS inválido ou não configurado em ambiente de produção.",
+      );
+    }
+
+    return MAX_ROUNDS;
+  }
+
+  return MIN_ROUNDS;
 }
 
 function addPepperPassword(password) {
-  const pepper = process.env.HASH_PEPPER || "";
+  const pepper = process.env.HASH_PEPPER;
 
-  const result = password.concat(pepper);
+  if (
+    process.env.NODE_ENV === "production" &&
+    (!pepper || pepper.trim() === "")
+  ) {
+    throw new Error("HASH_PEPPER não configurado em ambiente de produção.");
+  }
 
-  return result;
+  if (!pepper) {
+    return password;
+  }
+
+  return password.concat(pepper);
 }
 
 async function hash(password) {

@@ -90,10 +90,10 @@ describe("POST '/api/v1/users' (controller unit)", () => {
       expect(responseBody).toEqual({
         id: mockResponse.id,
         username: mockResponse.username,
-        password: mockResponse.password,
         created_at: mockResponse.created_at,
         updated_at: mockResponse.updated_at,
       });
+      expect(responseBody).not.toHaveProperty("password");
 
       const parsedSetCookie = setCookieParser(
         response.getHeader("set-cookie"),

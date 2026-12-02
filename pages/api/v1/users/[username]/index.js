@@ -7,6 +7,7 @@ import { STATUS_CODE } from "types/status-code";
 
 const router = createRouter();
 
+router.use(controller.filterResponseFields(["password"]));
 router.get(getHandler);
 
 export default router.handler(controller.errorHandlers);

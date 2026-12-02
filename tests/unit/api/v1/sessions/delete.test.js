@@ -123,10 +123,10 @@ describe("DELETE '/api/v1/sessions' (controller unit)", () => {
       expect(responseBody.expires_at < mockValidSession.expires_at).toBe(true);
       expect(responseBody.updated_at > mockValidSession.updated_at).toBe(true);
 
+      expect(responseBody).not.toHaveProperty("token");
+      expect(responseBody).not.toHaveProperty("token_protheus");
       expect(responseBody).toEqual({
         id: mockValidSession.id,
-        token: mockValidSession.token,
-        token_protheus: mockValidSession.token_protheus,
         user_id: mockValidSession.user_id,
         expires_at: responseBody.expires_at,
         created_at: responseBody.created_at,

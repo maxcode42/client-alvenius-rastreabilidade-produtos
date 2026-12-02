@@ -196,10 +196,10 @@ describe("POST '/api/v1/sessions' (controller unit)", () => {
         Number(process.env.UUID_VERSION),
       );
 
+      expect(responseBody).not.toHaveProperty("token");
+      expect(responseBody).not.toHaveProperty("token_protheus");
       expect(responseBody).toEqual({
         id: responseBody.id,
-        token: responseBody.token,
-        token_protheus: responseBody.token_protheus,
         user_id: responseBody.user_id,
         created_at: responseBody.created_at,
         updated_at: responseBody.updated_at,
@@ -220,7 +220,7 @@ describe("POST '/api/v1/sessions' (controller unit)", () => {
       expect(parsedSetCookie[COOKIE_NAME]).toEqual({
         maxAge: session.EXPIRATION_IN_MILLISECONDS / 1000,
         name: COOKIE_NAME,
-        value: responseBody.token,
+        value: mockResponseCreated.token,
         httpOnly: true,
         path: "/",
       });

@@ -23,6 +23,28 @@ export function middleware(request) {
     });
   }
 
+  const isMaintenanceMode =
+    process.env.NEXT_PUBLIC_APP_ENVIRONMENT?.trim().toLowerCase() === "true";
+
+  if (isMaintenanceMode) {
+    const pathname = request.nextUrl?.pathname ?? new URL(request.url).pathname;
+
+    if (pathname !== "/api/v1/status") {
+      return NextResponse.json(
+        {
+          name: "ServiceError",
+          message: "Sistema em manutenção. Tente novamente mais tarde.",
+          action: "Aguarde a conclusão da manutenção e tente novamente.",
+          status_code: 503,
+        },
+        {
+          status: 503,
+          headers: corsHeaders,
+        },
+      );
+    }
+  }
+
   const response = NextResponse.next();
 
   Object.entries(corsHeaders).forEach(([key, value]) => {

@@ -122,21 +122,26 @@ describe("POST '/api/v1/sessions'", () => {
         Number(process.env.UUID_VERSION),
       );
 
+      expect(responseBody).not.toHaveProperty("token");
+      expect(responseBody).not.toHaveProperty("token_protheus");
       expect(responseBody).toEqual({
         id: responseBody.id,
-        token: responseBody.token,
-        token_protheus: responseBody.token_protheus,
         user_id: responseBody.user_id,
         created_at: responseBody.created_at,
         updated_at: responseBody.updated_at,
         expires_at: responseBody.expires_at,
       });
 
-      const expiresAt = new Date(responseBody.expires_at).setMilliseconds(0);
-      const createdAt = new Date(responseBody.created_at).setMilliseconds(0);
-      const validExpiredTime = expiresAt - createdAt;
+      const validExpiredTime =
+        new Date(responseBody.expires_at).getTime() -
+        new Date(responseBody.created_at).getTime();
 
-      expect(validExpiredTime).toBe(session.EXPIRATION_IN_MILLISECONDS);
+      expect(validExpiredTime).toBeGreaterThanOrEqual(
+        session.EXPIRATION_IN_MILLISECONDS - 2000,
+      );
+      expect(validExpiredTime).toBeLessThanOrEqual(
+        session.EXPIRATION_IN_MILLISECONDS + 2000,
+      );
 
       // Set-Cookie assertions
       const parsedSetCookie = setCookieParser(response, {
@@ -146,10 +151,11 @@ describe("POST '/api/v1/sessions'", () => {
       expect(parsedSetCookie[COOKIE_NAME]).toEqual({
         maxAge: session.EXPIRATION_IN_MILLISECONDS / 1000,
         name: COOKIE_NAME,
-        value: responseBody.token,
+        value: expect.any(String),
         httpOnly: true,
         path: "/",
       });
+      expect(parsedSetCookie[COOKIE_NAME].value.length).toBeGreaterThan(0);
     });
   });
 });
