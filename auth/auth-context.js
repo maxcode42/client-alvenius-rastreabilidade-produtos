@@ -71,7 +71,8 @@ export function AuthProvider({ children }) {
       result?.status_code !== STATUS_CODE.SERVICE_UNAVAILABLE &&
       result?.status_code !== STATUS_CODE.UNAUTHORIZED &&
       result?.status_code !== STATUS_CODE.CREATE &&
-      !result?.token
+      !result?.token &&
+      !result?.expires_at
     ) {
       showAlert({
         title: "Informação",
