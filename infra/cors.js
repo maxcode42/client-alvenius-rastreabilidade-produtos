@@ -34,6 +34,13 @@ export function parseAllowedOrigins(rawValue = webserver.origin) {
     }
   }
 
+  // Extra origins (e.g. server IPs), comma separated: CORS_ALLOWED_ORIGINS
+  String(process.env.CORS_ALLOWED_ORIGINS || "")
+    .split(",")
+    .map((origin) => normalizeOrigin(origin))
+    .filter((origin) => origin && origin !== "*")
+    .forEach((origin) => origins.add(origin));
+
   // In preview environment, also include VERCEL_BRANCH_URL if defined
   if (process.env.VERCEL_ENV === "preview" && process.env.VERCEL_BRANCH_URL) {
     const branchUrl = normalizeOrigin(

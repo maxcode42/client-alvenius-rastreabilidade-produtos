@@ -75,7 +75,9 @@ export function AuthProvider({ children }) {
     ) {
       showAlert({
         title: "Informação",
-        message: `${result.action} ${result.message}`,
+        message:
+          [result?.action, result?.message].filter(Boolean).join(" ") ||
+          "Não foi possível concluir o login. Tente novamente.",
         type: "info",
       });
       return result;
