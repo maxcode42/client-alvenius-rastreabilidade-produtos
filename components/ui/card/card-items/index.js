@@ -86,7 +86,7 @@ export default function CardItems({ items, enabled, children }) {
                     <small>
                       <span className="bg-stone-200 px-1 mr-1 rounded-full">
                         {" "}
-                        {String(item?.history.length).padStart(2, "0")}
+                        {String(item?.history?.length ?? 0).padStart(2, "0")}
                       </span>
                       <strong>Histórico de sucata: </strong>
                     </small>
