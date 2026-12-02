@@ -9,6 +9,7 @@ import session from "models/session";
 
 const router = createRouter();
 
+router.use(controller.filterResponseFields(["token", "token_protheus"]));
 router.post(postHandler);
 router.delete(deleteHandler);
 export default router.handler(controller.errorHandlers);

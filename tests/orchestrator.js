@@ -1,5 +1,6 @@
 import retry from "async-retry";
 import crypto from "node:crypto";
+import setCookieParser from "set-cookie-parser";
 
 import database from "infra/database";
 import migrator from "models/migrator";
@@ -141,8 +142,12 @@ async function createAuth(username, password) {
     },
   });
   const responseBody = await response.json();
+  const parsedSetCookie = setCookieParser(response, { map: true });
 
-  return responseBody;
+  return {
+    ...responseBody,
+    token: parsedSetCookie[COOKIE_NAME]?.value,
+  };
 }
 
 async function createUser(objectUser) {

@@ -58,10 +58,10 @@ describe("POST '/api/v1/users'", () => {
       expect(responseBody).toEqual({
         id: responseBody.id,
         username: objectUser.username,
-        password: responseBody.password,
         created_at: responseBody.created_at,
         updated_at: responseBody.updated_at,
       });
+      expect(responseBody).not.toHaveProperty("password");
 
       const parsedSetCookie = setCookieParser(response, {
         map: true,

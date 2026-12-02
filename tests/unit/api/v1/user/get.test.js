@@ -81,10 +81,10 @@ describe("GET '/api/v1/user' (controller unit)", () => {
       expect(responseBody).toEqual({
         id: mockResponse.id,
         username: mockResponse.username,
-        password: mockResponse.password,
         created_at: mockResponse.created_at,
         updated_at: mockResponse.updated_at,
       });
+      expect(responseBody).not.toHaveProperty("password");
 
       // Set-Cookie assertions
       const parsedSetCookie = setCookieParser(
@@ -250,10 +250,10 @@ describe("GET '/api/v1/user' (controller unit)", () => {
       expect(responseBody).toEqual({
         id: mockUser.id,
         username: mockUser.username,
-        password: mockUser.password,
         created_at: mockUser.created_at,
         updated_at: mockUser.updated_at,
       });
+      expect(responseBody).not.toHaveProperty("password");
 
       // Set-Cookie assertions (refresh da sessão)
       const parsedSetCookie = setCookieParser(

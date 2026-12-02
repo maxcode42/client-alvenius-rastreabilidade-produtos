@@ -31,14 +31,16 @@ describe("GET '/api/v1/boilermaking'", () => {
       });
       expect(responseSession.status).toBe(STATUS_CODE.CREATE);
 
-      const responseSessionBody = await responseSession.json();
+      const sessionToken = setCookieParser(responseSession, {
+        map: true,
+      })[process.env.COOKIE_NAME]?.value;
 
       PATH_URL = "/api/v1/boilermaking";
 
       const response = await orchestrator.fetchToExecute({
         path: PATH_URL,
         method: "GET",
-        token: responseSessionBody.token,
+        token: sessionToken,
       });
       const responseBody = await response.json();
 
@@ -68,7 +70,7 @@ describe("GET '/api/v1/boilermaking'", () => {
       expect(parsedSetCookie[process.env.COOKIE_NAME]).toEqual({
         maxAge: session.EXPIRATION_IN_MILLISECONDS / 1000,
         name: process.env.COOKIE_NAME,
-        value: responseSessionBody.token,
+        value: sessionToken,
         httpOnly: true,
         path: "/",
       });

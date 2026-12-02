@@ -61,8 +61,53 @@ async function clearSessionCookie(res) {
   res.setHeader("Set-Cookie", setCookie);
 }
 
+function filterResponseFields(fields = []) {
+  const fieldsToOmit = new Set(fields);
+
+  function sanitizeObject(item) {
+    if (
+      !item ||
+      typeof item !== "object" ||
+      item instanceof Date ||
+      Array.isArray(item)
+    ) {
+      return item;
+    }
+
+    const source = typeof item.toJSON === "function" ? item.toJSON() : item;
+    if (!source || typeof source !== "object" || Array.isArray(source)) {
+      return source;
+    }
+
+    const sanitized = { ...source };
+    for (const field of fieldsToOmit) {
+      delete sanitized[field];
+    }
+    return sanitized;
+  }
+
+  return (_, res, next) => {
+    const originalJson = res.json.bind(res);
+
+    res.json = (body) => {
+      if (Array.isArray(body)) {
+        return originalJson(body.map(sanitizeObject));
+      }
+
+      if (body && typeof body === "object" && !(body instanceof Date)) {
+        return originalJson(sanitizeObject(body));
+      }
+
+      return originalJson(body);
+    };
+
+    return next();
+  };
+}
+
 const controller = {
   clearSessionCookie,
+  filterResponseFields,
   setSessionCookie,
   errorHandlers: {
     onNoMatch: onNoMatchHandler,

@@ -111,10 +111,10 @@ describe("DELETE '/api/v1/sessions'", () => {
         responseBody.updated_at > objectSession.updated_at.toISOString(),
       ).toBe(true);
 
+      expect(responseBody).not.toHaveProperty("token");
+      expect(responseBody).not.toHaveProperty("token_protheus");
       expect(responseBody).toEqual({
         id: objectSession.id,
-        token: objectSession.token,
-        token_protheus: objectSession.token_protheus,
         user_id: objectSession.user_id,
         expires_at: responseBody.expires_at,
         created_at: responseBody.created_at,
@@ -190,10 +190,10 @@ describe("DELETE '/api/v1/sessions'", () => {
         responseBody.updated_at > objectSession.updated_at.toISOString(),
       ).toBe(true);
 
+      expect(responseBody).not.toHaveProperty("token");
+      expect(responseBody).not.toHaveProperty("token_protheus");
       expect(responseBody).toEqual({
         id: objectSession.id,
-        token: objectSession.token,
-        token_protheus: objectSession.token_protheus,
         user_id: objectSession.user_id,
         expires_at: responseBody.expires_at,
         created_at: responseBody.created_at,
