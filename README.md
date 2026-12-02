@@ -201,6 +201,8 @@ npm run migrations:create
 npm run migrations:up
 ```
 
+> **Atenção (banco de dados vazio / bootstrap):** As rotas `GET` e `POST /api/v1/migrations` exigem sessão autenticada via cookie. Quando o banco de dados ainda estiver vazio (sem as tabelas `users` e `sessions`), execute as migrations iniciais diretamente via CLI (`npm run migrations:up` em desenvolvimento ou `node-pg-migrate` no deploy/container) antes de acessar a API HTTP.
+
 <br/>
 
 #### ♻️ Variáveis de Ambiente

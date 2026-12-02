@@ -33,7 +33,7 @@ function getMockServiceName(baseUrl, index) {
 
 function startContainers() {
   console.log("\n🐳 Subindo containers via docker compose...");
-  execSync(`docker compose -f ${COMPOSE_FILE} up -d`, {
+  execSync(`docker compose --progress=plain -f ${COMPOSE_FILE} up -d`, {
     stdio: "inherit",
   });
 }
@@ -42,9 +42,12 @@ function restartMockService(serviceName) {
   console.log(
     `🔄 Reiniciando container ${serviceName} para recarregar mock...`,
   );
-  execSync(`docker compose -f ${COMPOSE_FILE} restart ${serviceName}`, {
-    stdio: "inherit",
-  });
+  execSync(
+    `docker compose --progress=plain -f ${COMPOSE_FILE} restart ${serviceName}`,
+    {
+      stdio: "inherit",
+    },
+  );
 }
 
 async function waitForMockResponse(baseUrl) {
