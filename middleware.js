@@ -8,7 +8,12 @@ export function middleware(request) {
 
   if (origin && !isOriginAllowed(origin)) {
     return NextResponse.json(
-      { message: "Origem não autorizada." },
+      {
+        name: "ForbiddenError",
+        message: "Origem não autorizada.",
+        action: "Verifique a configuração de CORS do servidor.",
+        status_code: 403,
+      },
       {
         status: 403,
         headers: corsHeaders,
