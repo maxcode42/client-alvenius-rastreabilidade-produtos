@@ -1,34 +1,42 @@
-//import AlertInfo from "../alert/info";
 import QRCodeBody from "./qr-code-body";
 import QRCodePanel from "./qr-code-panel";
 import QRCodeHeader from "./qr-code-header";
 import QRCodeFooter from "./qr-code-footer";
 import QRCodeCamera from "./qr-code-camera";
 import QRCodeButton from "./qr-code-button";
-// import AlertInfo from "../alert/info";
 
-// import { useQRCode } from "hooks/qr-code-context";
-
-export default function QRCode({ children }) {
-  // const { message, openAlert, setOpenAlert } = useQRCode();
-
+export default function QRCode({
+  isOpen = true,
+  paused = false,
+  onScan,
+  onError,
+  onClose,
+  title = "Leitor de QRCode",
+  lastResult = null,
+  showFooter = true,
+  actions = null,
+  closeButtonClassName,
+  children,
+}) {
   return (
     <QRCodePanel>
-      <QRCodeHeader>
-        <QRCodeCamera />
+      <QRCodeHeader title={title}>
+        <QRCodeCamera
+          isOpen={isOpen}
+          paused={paused}
+          onScan={onScan}
+          onError={onError}
+        />
       </QRCodeHeader>
       <QRCodeBody>{children}</QRCodeBody>
-      <QRCodeFooter />
+      {showFooter && <QRCodeFooter lastResult={lastResult} />}
 
-      <QRCodeButton />
-
-      {/* Alert */}
-      {/* <AlertInfo
-        message={message}
-        openAlert={openAlert}
-        setOpenAlert={setOpenAlert}
-        setScannerLocked={() => {}}
-      /> */}
+      <QRCodeButton
+        onClose={onClose}
+        closeButtonClassName={closeButtonClassName}
+      >
+        {actions}
+      </QRCodeButton>
     </QRCodePanel>
   );
 }

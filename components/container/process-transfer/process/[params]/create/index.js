@@ -1,22 +1,8 @@
 import { useRouter } from "next/router";
 import { useEffect, useState, useCallback } from "react";
-import {
-  SaveIcon,
-  QrCodeIcon,
-  Trash2Icon,
-  CircleQuestionMarkIcon,
-} from "lucide-react";
 
-import LayoutPage from "components/layout-page";
-import Button from "components/ui/button";
-import Separator from "components/ui/separator";
-import PanelDefault from "components/ui/panel-default";
-import PanelPrimary from "components/ui/panel-primary";
-import HeaderPageTitle from "components/header-page-title";
-import HeaderPageText from "components/header-page-text";
-import TextSupplier from "components/ui/text-supplier";
-import TableTransfer from "components/ui/table-transfer";
-import QRCodeTransfer from "components/ui/modal/qr-code-transfer";
+import ProcessTransferCreateLayout from "components/container/process-transfer/shared/create-layout";
+import QRCodeTransfer from "components/ui/modal/qr-code-modal/qr-code-transfer";
 
 import { QRCODE_TYPES } from "types/qr-code-reading";
 import { PROCESS_FLOW } from "types/process-flow";
@@ -54,8 +40,9 @@ export default function ProcessTransferCreate({
   const router = useRouter();
   const { params } = router.query;
 
-  const routeAcronym = PROCESS_FLOW.route[params].acronym;
-  const routeName = PROCESS_FLOW.name[routeAcronym];
+  const routeConfig = params ? PROCESS_FLOW.route[params] : undefined;
+  const routeAcronym = routeConfig?.acronym ?? "";
+  const routeName = routeAcronym ? PROCESS_FLOW.name[routeAcronym] : "";
   const [suppliers, setSuppliers] = useState(null);
   const [data, setData] = useState({
     supplier_destination: null,
@@ -165,6 +152,8 @@ export default function ProcessTransferCreate({
   }
 
   const fetchData = useCallback(async () => {
+    if (!params || !PROCESS_FLOW.route[params]) return;
+
     const route_supplier = PROCESS_FLOW.route.supplier.name;
     const acronym = {
       current: PROCESS_FLOW.route[params].acronym,
@@ -182,13 +171,13 @@ export default function ProcessTransferCreate({
       origin: supplier_origin,
       destination: supplier_destination,
     });
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [params]);
 
   const assignDefaultStandards = useCallback(() => {
+    if (!params || !routeAcronym) return;
+
     setQrCodeReadingType([QRCODE_TYPES.spool]);
-    setData({ ...data, process: routeAcronym });
+    setData((prev) => ({ ...prev, process: routeAcronym }));
     fetchData();
 
     setOnClose(() => {
@@ -199,86 +188,33 @@ export default function ProcessTransferCreate({
 
     setAction(() => findOnByCode);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [fetchData, params, routeAcronym]);
 
   useEffect(() => {
+    if (!params || !routeAcronym) return;
     assignDefaultStandards();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [route]);
+  }, [route, params, routeAcronym]);
 
   // VERIFICAR A NECESSIDADE DE USAR ESSE EFFECT
   useEffect(() => {}, [data]);
 
   return (
-    <LayoutPage title={true} subTitle={routeName}>
-      <PanelDefault>
-        <HeaderPageTitle title={title} text={info} />
-
-        <Separator />
-
-        <HeaderPageText>
-          <h2 className="text-md sm:text-lg break-all font-bold pb-2">
-            FORNECEDOR
-          </h2>
-          <TextSupplier title="Origem" supplier={data?.supplier_origin} />
-          <br />
-          <TextSupplier title="Destino" supplier={data?.supplier_destination} />
-        </HeaderPageText>
-
-        <div className={`flex flex-col justify-center gap-1 py-4`}>
-          <label className="w-full flex flex-row item-center gap-2 font-semibold">
-            <CircleQuestionMarkIcon
-              className="text-stone-400 mr-2 mt-0.5"
-              size={18}
-            />
-            Serviço realizado por terceiro?
-          </label>
-          <p className="px-8">{!data?.third ? "SIM" : "NÃO"}</p>
-        </div>
-
-        <PanelPrimary className="mt-2">
-          <TableTransfer items={data?.spools} />
-        </PanelPrimary>
-
-        <section className="w-full sm:w-full h-16 flex gap-2 flex-row">
-          <Button type="button" onClick={(e) => openModalQRCode(e)}>
-            <QrCodeIcon className="size-6 sm:size-8" />
-            <span className="text-xs sm:text-base truncate">Ler QRCode</span>
-          </Button>
-
-          <Button
-            onClick={(e) => handleConfirmClear(e)}
-            disabled={!data?.spools && !data?.supplier}
-            className={
-              "bg-red-500 text-red-100  hover:bg-red-700 hover:text-stone-100 hover:shadow-red-600 disabled:bg-stone-300 disabled:shadow-none"
-            }
-          >
-            <Trash2Icon className="size-6 sm:size-8" />
-            <span className="text-xs sm:text-base truncate"> Limpar</span>
-          </Button>
-
-          <Button
-            disabled={(!data?.spools && !data?.supplier) || loading}
-            onClick={(e) => handlerData(e)}
-            className={
-              "bg-green-500 text-green-100  hover:bg-green-700 hover:text-stone-100 hover:shadow-green-600 disabled:bg-stone-300 disabled:shadow-none"
-            }
-          >
-            {loading ? (
-              <span className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-            ) : (
-              <span className="fel flex row gap-2 justify-center items-center">
-                <SaveIcon className="size-6 sm:size-8" />
-                <span className="text-xs sm:text-base truncate">Gravar</span>
-              </span>
-            )}
-          </Button>
-        </section>
-      </PanelDefault>
-
-      {openQRCode && (
-        <QRCodeTransfer data={data} setData={setData} suppliers={suppliers} />
-      )}
-    </LayoutPage>
+    <ProcessTransferCreateLayout
+      subTitle={routeName}
+      title={title}
+      info={info}
+      data={data}
+      tableItems={data?.spools}
+      onReadQRCode={(e) => openModalQRCode(e)}
+      onClear={(e) => handleConfirmClear(e)}
+      onSave={(e) => handlerData(e)}
+      clearDisabled={!data?.spools && !data?.supplier}
+      saveDisabled={!data?.spools && !data?.supplier}
+      loading={loading}
+      openQRCode={openQRCode}
+    >
+      <QRCodeTransfer data={data} setData={setData} suppliers={suppliers} />
+    </ProcessTransferCreateLayout>
   );
 }

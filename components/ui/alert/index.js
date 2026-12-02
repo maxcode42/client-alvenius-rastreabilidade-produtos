@@ -94,7 +94,7 @@ export default function AlertCustom({
   }
 
   function handlerActionAlertClose(e) {
-    e.preventDefault();
+    e?.preventDefault?.();
 
     if (actionClose) {
       actionClose(e);
@@ -105,7 +105,7 @@ export default function AlertCustom({
 
   return (
     <AlertPanel openAlert={isOpen}>
-      <AlertHeader title={title} setOpenAlert={closeAlert}>
+      <AlertHeader title={title} setOpenAlert={handlerActionAlertClose}>
         {Icon && (
           <Icon
             size={64}

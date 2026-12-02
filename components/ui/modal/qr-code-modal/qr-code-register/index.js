@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Trash2Icon, RulerDimensionLineIcon } from "lucide-react";
+import { RulerDimensionLineIcon } from "lucide-react";
 
 import QRCodeBase from "../qr-code-base";
+import QRCodeItemsTable from "../qr-code-items-table";
 import Input from "components/ui/input";
-import Button from "components/ui/button";
 import Separator from "components/ui/separator";
 import TextSpool from "components/ui/text-spool";
 
@@ -12,6 +12,7 @@ import { handleChangeAmount } from "util/formatters/amount";
 
 import { useQRCode } from "hooks/qr-code-context";
 import { useAlert } from "hooks/alert-context";
+import { useQRCodeScanner } from "hooks/use-qr-code-scanner";
 
 function AmountFormContent({ amountRef }) {
   const [localAmount, setLocalAmount] = useState(amountRef.current.value);
@@ -72,9 +73,10 @@ export default function QRCodeRegister() {
   } = useQRCode();
 
   const { showAlert } = useAlert();
+  const { isOpen, isPaused, lastResult, handleScan, handleClose } =
+    useQRCodeScanner();
 
   const amountRef = useRef({ value: 1.0, message: "" });
-  const processingRef = useRef(false);
   const pendingItemRef = useRef(null);
 
   useEffect(() => {
@@ -83,7 +85,6 @@ export default function QRCodeRegister() {
 
   const resetAmountForm = () => {
     setPendingItem(null);
-    processingRef.current = false;
     setScannerLocked(false);
   };
 
@@ -121,7 +122,6 @@ export default function QRCodeRegister() {
   }
 
   const fnOpenAmountForm = useCallback(() => {
-    processingRef.current = true;
     amountRef.current = { value: 1.0, message: "" };
 
     showAlert({
@@ -135,18 +135,19 @@ export default function QRCodeRegister() {
   }, []);
 
   useEffect(() => {
-    if (!spool) return;
-    // }, [spool, currentSpool]);
-  }, [spool]);
-
-  useEffect(() => {
     if (!pendingItem) return;
 
     fnOpenAmountForm();
   }, [pendingItem, fnOpenAmountForm]);
 
   return (
-    <QRCodeBase>
+    <QRCodeBase
+      isOpen={isOpen}
+      paused={isPaused}
+      onScan={handleScan}
+      onClose={handleClose}
+      lastResult={lastResult}
+    >
       <div className="flex flex-col gap-2">
         <h2 className="text-sm font-semibold text-center">
           Ler o QRCode do Spool e Componentes.
@@ -163,56 +164,18 @@ export default function QRCodeRegister() {
         <div className="flex flex-col py-5">
           <TextSpool spool={spool} />
 
-          <div className="flex flex-col py-4 mb-4">
-            <p className="text-md sm:text-lg break-all font-bold">
-              Componentes
-            </p>
-            <div className="flex flex-col ">
-              <table className="text-sm w-full min-w-full border border-zinc-200 bg-white rounded-lg">
-                <thead>
-                  <tr className="bg-stone-200">
-                    <th className="px-1 py-1 text-center text-xs font-bold uppercase tracking-wider text-stone-600">
-                      Item
-                    </th>
-                    <th className="px-1 py-1 text-center text-xs font-bold uppercase tracking-wider text-stone-600">
-                      Código
-                    </th>
-                    <th className="px-1 py-1 text-center text-xs font-bold uppercase tracking-wider text-stone-600">
-                      Descrição
-                    </th>
-                    <th className="px-1 py-1 text-center text-xs font-bold uppercase tracking-wider text-stone-600"></th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-zinc-200">
-                  {itens?.map((item, index) => (
-                    <tr
-                      key={item?.codigo + index}
-                      className="hover:bg-zinc-50 transition odd:bg-white"
-                    >
-                      <td className="px-1 py-1 text-xs sm:text-sm md:text-base text-center text-zinc-800">
-                        {index + 1}
-                      </td>
-                      <td className="px-1 py-1 text-xs sm:text-sm md:text-base text-zinc-800">
-                        {item?.codigo}
-                      </td>
-                      <td className="px-1 py-1 text-xs sm:text-sm md:text-base text-zinc-800">
-                        {item?.descricao}
-                      </td>
-                      <td className="px-1 py-1 text-xs sm:text-sm md:text-base text-zinc-800">
-                        <Button
-                          type="button"
-                          onClick={(e) => removeItem(e, item?.codigo + index)}
-                          className="bg-transparent px-4 py-1 w-4 h-full flex flex-col items-center justify-center"
-                        >
-                          <Trash2Icon className="size-4 text-red-600/50" />
-                        </Button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
+          <QRCodeItemsTable
+            title="Componentes"
+            items={itens}
+            indexHeaderLabel="Item"
+            showDescription={true}
+            getRowKey={(item, index) => item?.codigo + index}
+            getCode={(item) => item?.codigo}
+            getDescription={(item) => item?.descricao}
+            onRemoveItem={(e, item) =>
+              removeItem(e, item?.codigo + itens.indexOf(item))
+            }
+          />
         </div>
       )}
     </QRCodeBase>

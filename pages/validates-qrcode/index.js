@@ -1,24 +1,46 @@
-import { Fragment, useCallback, useEffect, useRef } from "react";
-import { AsteriskIcon, QrCodeIcon } from "lucide-react";
+import { Fragment, useCallback, useEffect } from "react";
+import { AsteriskIcon } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
 
-// import { PRODUCTS_TYPES } from "types/acronyms-tubes";
 import { useQRCode } from "hooks/qr-code-context";
 import { useAlert } from "hooks/alert-context";
+import { useQRCodeScanner } from "hooks/use-qr-code-scanner";
 import QRCode from "components/ui/qr-code";
+import QRCodeTriggerButton from "components/ui/qr-code/qr-code-trigger-button";
 
 import withAuth from "../../auth/auth-with";
-import Button from "components/ui/button";
-import { usePathname, useRouter } from "next/navigation";
 import {
   formatObjectComponent,
   formatObjectSpool,
 } from "util/formatters/parseQRCode";
 import { QRCODE_TYPES } from "types/qr-code-reading";
 import { validateFieldsComponent } from "util/validate";
-// import { formatCodeDefault } from "util/formatters/code";
-
 import { PROCESS_FLOW } from "types/process-flow";
 import api from "infra/provider/api-web";
+
+async function findOnByCode({ code, route }) {
+  const results = await api.execute[route].find({ params: code });
+
+  return results?.data?.[0] ?? {};
+}
+
+async function checkIfCodeExists(route, code) {
+  if (!code || code.length === 0) return true;
+
+  const response = await findOnByCode({ route, code });
+  const results = response?.codigo === code ? response : null;
+
+  if (!results || results?.codigo?.trim().length === 0) {
+    return {
+      error: "invalid",
+      message: `código: ${code},
+          
+          O código escaneado sem cadastrado ou não foi encontrado no sistema`,
+    };
+  }
+
+  return results;
+}
 
 function ValidatesQRcode() {
   const {
@@ -26,7 +48,6 @@ function ValidatesQRcode() {
     setScannerLocked,
     setCurrentSpool,
     setOpenQRCode,
-    result,
     setResult,
     setCheckCodeExists,
     setCurrentProcess,
@@ -34,265 +55,134 @@ function ValidatesQRcode() {
     setAction,
   } = useQRCode();
 
-  const {
-    isOpen: openAlert,
-    setIsOpen: setOpenAlert,
-    message,
-    setMessage,
-    setTitle,
-    setType,
-    setActionClose,
-  } = useAlert();
+  const { setIsOpen: setOpenAlert, setMessage, setTitle, setType } = useAlert();
 
-  const processingRef = useRef(false);
   const currentRoute = usePathname();
   const router = useRouter();
-  const dataIsNotValid = [];
 
-  async function findOnByCode({ code, route }) {
-    const results = await api.execute[route].find({ params: code });
+  const validateQRCode = useCallback(
+    async (rawText) => {
+      if (rawText.trim().length === 0) {
+        return {
+          text: null,
+          title: "Error",
+          type: "error",
+          errorMessage: `O QRCode é inválido, ou
+        está fora do padrão definido. 
+        
+        Gere um novo QRCode padronizado.`,
+        };
+      }
 
-    return results?.data?.[0] ?? {};
-  }
+      const dataIsNotValid = [];
 
-  const checkIfCodeExists = async function (route, code) {
-    if (!code || code.length === 0) return true;
+      const parsedSpool = formatObjectSpool(rawText);
+      if (parsedSpool) {
+        setCheckCodeExists(true);
+        const isEqualCode = await checkIfCodeExists(
+          PROCESS_FLOW.route.boilermaking.name,
+          parsedSpool?.codigo,
+        );
 
-    let results = null;
+        await setQrCodeReadingType([QRCODE_TYPES.component]);
 
-    //const response = await action({ code });
-    const response = await findOnByCode({ route, code });
+        if (!isEqualCode || isEqualCode?.error) {
+          return {
+            text: null,
+            title: "Error",
+            type: "error",
+            errorMessage: isEqualCode?.message,
+          };
+        }
 
-    results = (await response?.codigo) === code ? response : null;
+        return {
+          title: "Sucesso",
+          type: "success",
+          text: `O QRCode está conforme e Válido. 
 
-    if (!results || results?.codigo?.trim().length === 0) {
-      return {
-        error: "invalid",
-        message: `código: ${code},
-          
-          O código escaneado sem cadastrado ou não foi encontrado no sistema`,
-      };
-    }
+        Spool: ${parsedSpool.codigo} - ${parsedSpool.descricao}`,
+        };
+      }
 
-    return results;
-  };
+      await setQrCodeReadingType([QRCODE_TYPES.component]);
+      dataIsNotValid.push("spool");
 
-  const parseQrSpoolToJson = () => {
-    // if (!result || currentSpool !== null) {
-    //   return;
-    // }
-    if (!result) {
-      return;
-    }
+      const parsedComponent = formatObjectComponent(rawText);
+      const hasComponentKeys = Object.keys(parsedComponent).length > 0;
 
-    const parsedSpool = formatObjectSpool(result);
+      if (hasComponentKeys) {
+        const validation = validateFieldsComponent(parsedComponent);
 
-    if (!parsedSpool) {
-      //  setMessage(
-      //    "Ler um QRCode de SPOOL! Este QRCODE está danificado ou é inválido!",
-      //  );
-
-      //  setSpool(null);
-
-      //  if (checkCodeExists) setCurrentSpool(null);
-
-      return null;
-    }
-
-    return parsedSpool;
-  };
-
-  const parseQrTextToJson = () => {
-    if (!result) {
-      return;
-    }
-    const parsedComponent = formatObjectComponent(result); //getResult)//
-
-    const validation = validateFieldsComponent(parsedComponent);
-
-    if (Object.keys(parsedComponent).length === 0) {
-      return null;
-    }
-
-    if (!validation.valid) {
-      setMessage(`O QRCode "COMPONENTE" é inválido, está fora do padrão definido. 
+        if (!validation.valid) {
+          dataIsNotValid.push("component");
+          return {
+            text: null,
+            title: "Error",
+            type: "error",
+            errorMessage: `O QRCode "COMPONENTE" é inválido, está fora do padrão definido. 
       Gere um novo QRCode padronizado.
         
       CAMPO INVÁLIDO: ${validation.missingFields}
-    `);
-
-      //  setMessage(
-      //    `CAMPO INVALIDO: ${validation.missingFields}. O QRCode deste COMPONENTE está fora do padrão e modelo definido, gerar um novo QRCode.`,
-      //  );
-      dataIsNotValid.push("component");
-      return null;
-    }
-
-    // if (
-    //   Object.keys(parsedComponent).length > 4 ||
-    //   Object.keys(parsedComponent).length < 4
-    // ) {
-    //   setMessage(`O QRCode "COMPONENTE" é inválido, está fora do padrão definido.
-    //   Gere um novo QRCode padronizado.
-
-    //   CAMPO INVÁLIDO: QRCode não pode conter ${Object.keys(parsedComponent).length} campo(s).
-    // `);
-
-    //   dataIsNotValid.length === 1 && dataIsNotValid.push("component");
-    //   return null;
-    // }
-
-    return parsedComponent;
-  };
-
-  async function extractQRCodeData(readingType) {
-    const fnReadingType = {
-      spool: async () => {
-        const parsed = await parseQrSpoolToJson();
-
-        if (!parsed) return null;
-
-        setCheckCodeExists(true);
-        const route = PROCESS_FLOW.route.boilermaking.name;
-        const isEqualCode = await checkIfCodeExists(route, parsed?.codigo);
-
-        if (!isEqualCode || isEqualCode?.error) {
-          return isEqualCode;
+    `,
+          };
         }
 
-        return `O QRCode está conforme e Válido. 
-
-        Spool: ${parsed.codigo} - ${parsed.descricao}`;
-      },
-      component: async () => {
-        //  console.log('COMPONENT')
-        //  console.log(parsed)
-
-        const parsed = await parseQrTextToJson();
-        if (!parsed) return null;
-
         setCheckCodeExists(true);
-        const route = "component";
-        const isEqualCode = await checkIfCodeExists(route, parsed?.COD_PRODUTO);
+        const isEqualCode = await checkIfCodeExists(
+          "component",
+          parsedComponent?.COD_PRODUTO,
+        );
 
         if (!isEqualCode || isEqualCode?.error) {
-          return isEqualCode;
+          return {
+            text: null,
+            title: "Error",
+            type: "error",
+            errorMessage: isEqualCode?.message,
+          };
         }
 
-        const objectItem = {
-          codigo: parsed?.COD_PRODUTO,
-          fornecedor: parsed?.COD_FORNEC,
-          fluxo: parsed?.CORRIDA,
-          descricao: parsed?.DESC,
-          quantidade: 1,
+        return {
+          title: "Sucesso",
+          type: "success",
+          text: `O QRCode está conforme e Válido. 
+
+        Componente: ${parsedComponent?.COD_PRODUTO} - ${parsedComponent?.DESC}`,
         };
-
-        //  if (checkIfItContainsProductType(parsed.COD_PRODUTO)) {
-        //    processingRef.current = false;
-        //    setPendingItem(objectItem);
-
-        //    return null;
-        //  }
-
-        //setItens((prev) => [...prev, objectItem]);
-
-        return `O QRCode está conforme e Válido. 
-
-        Componente: ${objectItem.codigo} - ${objectItem.descricao}`;
-      },
-    };
-
-    const ex = await fnReadingType[readingType];
-
-    return ex();
-  }
-
-  const handleQrDecoded = useCallback(
-    async () => {
-      if (!result || openAlert || processingRef.current) return;
-
-      //setScannerLocked(true);
-      processingRef.current = true;
-
-      setOpenAlert(true);
-      setScannerLocked(true);
-      setActionClose(() => closeAlertQRCodeBase);
-      if (result.trim().length === 0) {
-        setMessage(`O QRCode é inválido, ou
-        está fora do padrão definido. 
-        
-        Gere um novo QRCode padronizado.`);
-
-        return;
       }
-
-      let resultExtract = await extractQRCodeData(QRCODE_TYPES.spool);
-
-      await setQrCodeReadingType([QRCODE_TYPES.component]);
-
-      if (resultExtract?.error === "invalid") {
-        setMessage(resultExtract.message);
-        return;
-      }
-
-      if (!resultExtract && !resultExtract?.error) {
-        //  if (!resultExtract && qrCodeReadingType.length > 1) {
-        dataIsNotValid.push("spool");
-        resultExtract = await extractQRCodeData(QRCODE_TYPES.component);
-
-        if (resultExtract?.error === "invalid") {
-          setMessage(resultExtract.message);
-          return;
-        }
-      }
-
-      //const isOpenQRCodeBase = true;//!pendingItem ? true : false;
-
-      //setQrCodeReadingType([QRCODE_TYPES.spool, QRCODE_TYPES.component]);
-      //setOpenQRCodeBase(isOpenQRCodeBase);
-      //  setOpenAlert(true);
-      // setScannerLocked(true);
-      // setOpenQRCodeBase(true);
 
       if (
-        !message &&
-        !resultExtract &&
         dataIsNotValid.includes("spool") &&
         !dataIsNotValid.includes("component")
       ) {
-        setMessage(`O QRCode é inválido, ou
+        return {
+          text: null,
+          title: "Alert",
+          type: "alert",
+          errorMessage: `O QRCode é inválido, ou
         está fora do padrão definido. 
         
-        Gere um novo QRCode padronizado.`);
-
-        setTitle("Alert");
-        setType("alert");
+        Gere um novo QRCode padronizado.`,
+        };
       }
 
-      //  if(dataIsNotValid.includes('spool')){
-      //   setMessage(`Error:
-      //    O QRCode "SPOOL" é inválido, ou está fora do padrão definido.
-      //    Gere um novo QRCode padronizado.`);
-      //  }
-
-      if (!resultExtract) return;
-
-      setTitle("Sucesso");
-      setType("success");
-      setMessage(resultExtract);
+      return { text: null };
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [result],
+    [setCheckCodeExists, setQrCodeReadingType],
   );
 
-  function closeAlertQRCodeBase() {
-    processingRef.current = false;
+  const handleAlertClose = useCallback(() => {
     setOpenAlert(false);
-    setScannerLocked(false);
     setTitle("Error");
     setType("error");
     setMessage(null);
-  }
+  }, [setMessage, setOpenAlert, setTitle, setType]);
+
+  const { isOpen, isPaused, lastResult, handleScan, handleClose } =
+    useQRCodeScanner({
+      onExtract: validateQRCode,
+      onAlertClose: handleAlertClose,
+    });
 
   const assignDefaultStandards = useCallback(() => {
     setQrCodeReadingType([QRCODE_TYPES.spool, QRCODE_TYPES.component]);
@@ -300,10 +190,10 @@ function ValidatesQRcode() {
 
     setOnClose(() => {
       return () => {
-        setOpenQRCode(false),
-          setResult(null),
-          setScannerLocked(true),
-          router.replace("/");
+        setOpenQRCode(false);
+        setResult(null);
+        setScannerLocked(true);
+        router.replace("/");
       };
     });
 
@@ -313,35 +203,12 @@ function ValidatesQRcode() {
 
   function openModalQRCode(e) {
     e.preventDefault();
-    //setResult(null);
     setOpenQRCode(true);
     setOpenAlert(false);
     setCurrentSpool(null);
     setCheckCodeExists(false);
     setScannerLocked(false);
     setCurrentProcess(currentRoute.replace("/", ""));
-    //setResult("SP-0000-00340-016 Carretel FS+FF 10pol x 6,35 x 2500mm 150 PSI");
-
-    //setResult("SP-0415-00340-016 Carretel FS+FF 10pol x 6,35 x 2500mm 150 PSI");
-    //setResult("S-0415-00340-016 Carretel FS+FF 10pol x 6,35 x 2500mm 150 PSI");
-
-    //setResult(`QUERO SO TESTAR para definir parametor de validate. `)
-
-    // setResult(`COD_PRODUTO: FLW21224109Z211 I
-    //   COD_FORNEC: 005436 I
-    //   CORRIDA: 27125074 I
-    //   DESC: FL 323MM SOLTO PR AWWA C207 CLD
-    //   DES: AMR-1006916-06-ALV-CP0096-0410-PI-SD-00002`)
-
-    // setResult(`COD_PRODUTO: FLW21224109Z211 I
-    //       COD_FORNEC: 005436 I
-    //       CORRIDA: 27125074 I
-    //       DESC: FL 323MM SOLTO PR AWWA C207 CLD DES AMR-1006916-06-ALV-CP0096-0410-PI-SD-00002`);
-
-    // setResult(`COD_PRODUTO: FLW21224109ZRTTY I
-    //       COD_FORNEC: 005436 I
-    //       CORRIDA: 27125074 I
-    //       DESC: FL 323MM SOLTO PR AWWA C207 CLD DES AMR-1006916-06-ALV-CP0096-0410-PI-SD-00002`);
   }
 
   useEffect(() => {
@@ -353,23 +220,15 @@ function ValidatesQRcode() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  useEffect(() => {
-    if (!result) return;
-    handleQrDecoded();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [result, handleQrDecoded]);
-
-  //  if (!openQRCode) return null;
-
   return (
-    // <ProcessFlow
-    //   title={"Caldeiraria"}
-    //   route={PROCESS_FLOW.route.validatesqrcode.name}
-    //   textModal={"para buscar o SPOOL e seguir fluxo do"}
-    //   info={"Leitura Spool, iniciar, finalizar e executar processo produção."}
-    // />
     <Fragment>
-      <QRCode>
+      <QRCode
+        isOpen={isOpen}
+        paused={isPaused}
+        onScan={handleScan}
+        onClose={handleClose}
+        lastResult={lastResult}
+      >
         <div className="flex flex-col gap-2">
           <h2 className="text-sm font-semibold text-center">
             Ler o QRCode do Spool e Componentes.
@@ -382,14 +241,11 @@ function ValidatesQRcode() {
 
         <div className="w-full h-16 flex gap-4 flex-row items-center justify-center">
           <div className="w-1/2 md:w-1/4 sm:w-full h-16 flex gap-4 flex-row items-center justify-center">
-            <Button
-              type="button"
+            <QRCodeTriggerButton
               onClick={(e) => openModalQRCode(e)}
               title="Ler QRCode."
-            >
-              <QrCodeIcon className="size-6 sm:size-8" />
-              <span className="text-xs sm:text-base">Ler QRCode</span>
-            </Button>
+              labelClassName="text-xs sm:text-base"
+            />
           </div>
         </div>
       </QRCode>
