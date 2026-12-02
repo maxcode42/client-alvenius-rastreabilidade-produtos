@@ -29,6 +29,9 @@ module.exports = async () => {
   const baseConfig = await createJestConfig({
     moduleDirectories: ["node_modules", "<rootDir>"],
     setupFilesAfterEnv: ["<rootDir>/jest.setup.js"],
+    moduleNameMapper: {
+      "\\.(wav|mp3|ogg)$": "<rootDir>/tests/mocks/file-mock.js",
+    },
     // collectCoverageFrom: [
     //   "<rootDir>/**/*.{js,jsx,ts,tsx}",
     //   "!**/*.d.ts",

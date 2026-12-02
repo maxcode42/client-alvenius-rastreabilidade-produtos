@@ -1,17 +1,16 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useCallback } from "react";
-import { SaveIcon, QrCodeIcon, Trash2Icon } from "lucide-react";
 
 import LayoutPage from "components/layout-page";
 import Table from "components/ui/table";
-import Button from "components/ui/button";
 import Separator from "components/ui/separator";
 import TextSpool from "components/ui/text-spool";
 import PanelDefault from "components/ui/panel-default";
 import PanelPrimary from "components/ui/panel-primary";
 import HeaderPageTitle from "components/header-page-title";
 import HeaderPageText from "components/header-page-text";
-import QRCodeRegister from "components/ui/modal/qr-code-register";
+import ProcessActionBar from "components/ui/process-action-bar";
+import QRCodeRegister from "components/ui/modal/qr-code-modal/qr-code-register";
 
 import { QRCODE_TYPES } from "types/qr-code-reading";
 import { STATUS_CODE } from "types/status-code";
@@ -164,40 +163,14 @@ export default function ProcessRegister({ title = "", info = "", route }) {
           <Table items={itens} />
         </PanelPrimary>
 
-        <section className="w-full sm:w-full h-16 flex gap-2 flex-row">
-          <Button type="button" onClick={(e) => openModalQRCode(e)}>
-            <QrCodeIcon className="size-6 sm:size-8" />
-            <span className="text-xs sm:text-base truncate">Ler QRCode</span>
-          </Button>
-
-          <Button
-            onClick={(e) => handleConfirmClear(e)}
-            disabled={itens?.length === 0 && spool === null}
-            className={
-              "bg-red-500 text-red-100  hover:bg-red-700 hover:text-stone-100 hover:shadow-red-600 disabled:bg-stone-300 disabled:shadow-none"
-            }
-          >
-            <Trash2Icon className="size-6 sm:size-8" />
-            <span className="text-xs sm:text-base truncate"> Limpar</span>
-          </Button>
-
-          <Button
-            disabled={itens?.length === 0 || loading}
-            onClick={(e) => handleCreateRegister(e)}
-            className={
-              "bg-green-500 text-green-100  hover:bg-green-700 hover:text-stone-100 hover:shadow-green-600 disabled:bg-stone-300 disabled:shadow-none"
-            }
-          >
-            {loading ? (
-              <span className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-            ) : (
-              <span className="fel flex row gap-2 justify-center items-center">
-                <SaveIcon className="size-6 sm:size-8" />
-                <span className="text-xs sm:text-base truncate">Gravar</span>
-              </span>
-            )}
-          </Button>
-        </section>
+        <ProcessActionBar
+          onReadQRCode={(e) => openModalQRCode(e)}
+          onClear={(e) => handleConfirmClear(e)}
+          onSave={(e) => handleCreateRegister(e)}
+          clearDisabled={itens?.length === 0 && spool === null}
+          saveDisabled={itens?.length === 0}
+          loading={loading}
+        />
       </PanelDefault>
       {/* </Body> */}
 

@@ -10,7 +10,7 @@ import CardItems from "components/ui/card-items";
 import PanelDefault from "components/ui/panel-default";
 import PanelPrimary from "components/ui/panel-primary";
 import HeaderPageTitle from "components/header-page-title";
-import QRCodeFlow from "components/ui/modal/qr-code-flow";
+import QRCodeFlow from "components/ui/modal/qr-code-modal/qr-code-flow";
 import QuantitiesItens from "components/ui/quantities-itens";
 import HeaderPageButtons from "components/header-page-buttons";
 

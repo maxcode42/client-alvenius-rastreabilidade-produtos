@@ -1,27 +1,60 @@
-import { useEffect } from "react";
 import { twMerge } from "tailwind-merge";
 
 import QRCodeBase from "../qr-code-base";
 import Separator from "components/ui/separator";
 import TextSpool from "components/ui/text-spool";
+import ButtonFlow from "components/ui/button-flow";
 import QRCodeFormQuestion from "components/ui/qr-code/qr-code-form-question";
 
 import { PROCESS_STATUS } from "types/process-status";
 import { PROCESS_FLOW } from "types/process-flow";
+import { QRCODE_TYPES } from "types/qr-code-reading";
 import { useQRCode } from "hooks/qr-code-context";
+import { useQRCodeScanner } from "hooks/use-qr-code-scanner";
 
 import { styleColorStatus } from "types/styles-color-status";
 
 export default function QRCodeFlow() {
-  const { currentSpool, spool } = useQRCode();
+  const {
+    currentSpool,
+    spool,
+    setNewStatus,
+    setScannerLocked,
+    setOpenQRCode,
+    qrCodeReadingType,
+  } = useQRCode();
+  const { isOpen, isPaused, lastResult, handleScan, handleClose } =
+    useQRCodeScanner();
 
-  useEffect(() => {
-    if (!spool) return;
-    // }, [spool, currentSpool]);
-  }, [spool]);
+  async function executeFlowAction(e, item, status) {
+    setScannerLocked(true);
+    setNewStatus(status);
+    setOpenQRCode(false);
+  }
+
+  const hasFlowButtons = Boolean(
+    currentSpool && qrCodeReadingType.includes(QRCODE_TYPES.spool),
+  );
+
+  const flowActions = (
+    <ButtonFlow
+      item={currentSpool}
+      action={executeFlowAction}
+      displayButtonsOnCard={false}
+      statusAcronym={currentSpool?.status_acronym}
+    />
+  );
 
   return (
-    <QRCodeBase>
+    <QRCodeBase
+      isOpen={isOpen}
+      paused={isPaused}
+      onScan={handleScan}
+      onClose={handleClose}
+      lastResult={lastResult}
+      actions={flowActions}
+      closeButtonClassName={hasFlowButtons ? "w-1/2" : "w-full"}
+    >
       <div className="flex flex-col gap-2">
         <div className="flex flex-row justify-center item-center">
           <p className="z-50 capitalize text-center min-w-20 text-xs sm:text-sm md:text-base text-stone-800">

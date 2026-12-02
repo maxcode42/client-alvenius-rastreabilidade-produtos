@@ -1,12 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { CircleQuestionMarkIcon, FilePenLineIcon } from "lucide-react";
-
-import Input from "components/ui/input";
+import { FilePenLineIcon } from "lucide-react";
 
 import { PROCESS_STATUS } from "types/process-status";
 
 import { useQRCode } from "hooks/qr-code-context";
 import Separator from "components/ui/separator";
+import QRCodeRadioQuestion from "components/ui/qr-code/qr-code-radio-question";
 
 export default function QRCodeFormQuestion() {
   const textareaRef = useRef(null);
@@ -60,75 +59,57 @@ export default function QRCodeFormQuestion() {
     >
       <Separator className={"via-stone-300/50"} />
 
-      <div
-        className={`${data?.reversible ? "text-stone-300/50" : ""} flex flex-col justify-center gap-1 py-4`}
-      >
-        <label className="w-full flex flex-row item-center gap-1">
-          <CircleQuestionMarkIcon
-            className="text-stone-400 mr-2 mt-0.5"
-            size={18}
-          />
-          Produto está conforme?
-        </label>
-        <div className="flex flex-row justify-around">
-          <Input
-            label="Sim"
-            type="radio"
-            id="conforme"
-            name="conforme"
-            value={data?.accordance}
-            checked={data?.accordance}
-            disabled={data?.reversible}
-            onChange={() => setData({ ...data, accordance: !data?.accordance })}
-          />
-          <Input
-            label="Não"
-            type="radio"
-            id="conforme"
-            name="conforme"
-            value={!data?.accordance}
-            checked={!data?.accordance}
-            disabled={data?.reversible}
-            onChange={() => setData({ ...data, accordance: !data?.accordance })}
-          />
-        </div>
-      </div>
+      <QRCodeRadioQuestion
+        className={data?.reversible ? "text-stone-300/50" : ""}
+        question="Produto está conforme?"
+        options={[
+          {
+            label: "Sim",
+            id: "conforme",
+            name: "conforme",
+            value: data?.accordance,
+            checked: data?.accordance,
+            disabled: data?.reversible,
+            onChange: () => setData({ ...data, accordance: !data?.accordance }),
+          },
+          {
+            label: "Não",
+            id: "conforme",
+            name: "conforme",
+            value: !data?.accordance,
+            checked: !data?.accordance,
+            disabled: data?.reversible,
+            onChange: () => setData({ ...data, accordance: !data?.accordance }),
+          },
+        ]}
+      />
 
       <Separator className={"via-stone-300/50"} />
 
-      <div
-        className={`${data?.accordance ? "text-stone-300/50" : ""} flex flex-col justify-center gap-1 py-4`}
-      >
-        <label className="w-full flex flex-row item-center gap-1">
-          <CircleQuestionMarkIcon
-            className="text-stone-400 mr-2 mt-0.5"
-            size={18}
-          />
-          Produto é reversível?
-        </label>
-        <div className="flex flex-row justify-around">
-          <Input
-            type="radio"
-            id="reversible"
-            name="reversible"
-            value={data?.reversible}
-            checked={data?.reversible}
-            disabled={data?.accordance}
-            label="Sim"
-            onChange={() => setData({ ...data, reversible: !data?.reversible })}
-          />
-          <Input
-            label="Não"
-            id="reversible"
-            name="reversible"
-            type="radio"
-            value={!data?.reversible}
-            checked={!data?.reversible}
-            disabled={data?.accordance}
-            onChange={() => setData({ ...data, reversible: !data?.reversible })}
-          />
-        </div>
-      </div>
+      <QRCodeRadioQuestion
+        className={data?.accordance ? "text-stone-300/50" : ""}
+        question="Produto é reversível?"
+        options={[
+          {
+            label: "Sim",
+            id: "reversible",
+            name: "reversible",
+            value: data?.reversible,
+            checked: data?.reversible,
+            disabled: data?.accordance,
+            onChange: () => setData({ ...data, reversible: !data?.reversible }),
+          },
+          {
+            label: "Não",
+            id: "reversible",
+            name: "reversible",
+            value: !data?.reversible,
+            checked: !data?.reversible,
+            disabled: data?.accordance,
+            onChange: () => setData({ ...data, reversible: !data?.reversible }),
+          },
+        ]}
+      />
 
       <Separator className={"via-stone-300/50"} />
 
