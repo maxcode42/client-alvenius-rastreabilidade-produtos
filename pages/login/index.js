@@ -66,7 +66,8 @@ export default function Login() {
       if (
         response &&
         response.status_code !== STATUS_CODE.CREATE &&
-        !response.token
+        !response.token &&
+        !response.expires_at
       ) {
         setUsernameMessage(response?.message || "Erro ao realizar login.");
         setPasswordMessage(response?.action || "");
