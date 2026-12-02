@@ -1,18 +1,15 @@
-// import { v4 as uuidv4 } from "uuid";
+import { v4 as uuidv4 } from "uuid";
 import setCookieParser from "set-cookie-parser";
 
-// import { InternalServerError, UnauthorizedError } from "infra/errors";
+import { NotFoundError, UnauthorizedError } from "infra/errors";
 import { STATUS_CODE } from "types/status-code";
 
 import { setupTest } from "tests/mocks/jest/setup-test";
-// import { createRequest } from "tests/mocks/api-web/helpers/http/create-request";
-// import { createHttpMock } from "tests/mocks/api-web/helpers/http/create-http-mock";
-import orchestrator from "tests/orchestrator";
-import { PROCESS_FLOW } from "types/process-flow";
-import { PROCESS_STATUS } from "types/process-status";
+import { createRequest } from "tests/mocks/api-web/helpers/http/create-request";
+import { createHttpMock } from "tests/mocks/api-web/helpers/http/create-http-mock";
 
 const PATH_URL = "/api/v1/boilermaking";
-// const COOKIE_NAME = process.env.COOKIE_NAME;
+const COOKIE_NAME = process.env.COOKIE_NAME;
 
 jest.spyOn(console, "error").mockImplementation(() => {});
 
@@ -20,115 +17,153 @@ afterEach(() => {
   jest.clearAllMocks();
 });
 
-const { session } = setupTest({
+const { session, boilermaking } = setupTest({
   models: {
-    "models/boilermaking": ["findAll"],
+    "models/boilermaking": ["create"],
     "models/session": ["findOneValidByToken"],
   },
   spy: ["controller.setSessionCookie"],
 });
 
 describe("POST '/api/v1/boilermaking' (controller unit)", () => {
-  // let handler;
+  let handler;
 
-  // beforeAll(() => {
-  //   handler = require("pages/api/v1/boilermaking").default;
-  // });
+  beforeAll(() => {
+    handler = require("pages/api/v1/boilermaking").default;
+  });
 
   describe("Default user", () => {
-    // eslint-disable-next-line jest/no-disabled-tests
-    test.skip("With valid session and update status", async () => {
-      const createRegisterObject = await orchestrator.createRegisterObject();
-      const sessionAuth = await orchestrator.createAuth();
+    test("With valid session and successful creation", async () => {
+      const expiresAtMock = new Date(
+        Date.now() + session.EXPIRATION_IN_MILLISECONDS,
+      );
 
-      await orchestrator.createRegister({
-        token: sessionAuth.token,
-        data: createRegisterObject,
-      });
+      const mockSession = {
+        token_protheus: uuidv4(),
+        token: uuidv4(),
+        id: uuidv4(),
+      };
 
-      const findRegister = await orchestrator.findRegister({
-        route: PROCESS_FLOW.route.boilermaking.name,
-        token: sessionAuth.token,
-        params: createRegisterObject.spool.codigo,
-      });
+      const mockResponseSession = {
+        id: uuidv4(),
+        token: uuidv4(),
+        token_protheus: mockSession.token_protheus,
+        user_id: mockSession.id,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+        expires_at: expiresAtMock.toISOString(),
+      };
 
-      const objectRegister = {
-        codigo: findRegister.codigo,
-        status: PROCESS_STATUS.acronym.executando,
-        processo: PROCESS_FLOW.route.boilermaking.acronym,
+      const boilermakingData = {
+        codigo: uuidv4(),
+        status: "EXEC",
+        processo: "BM",
         conformidade: "N",
         reversivel: "N",
         disposicao_qualidade: "",
       };
 
-      const response = await orchestrator.fetchToExecute({
-        method: "POST",
-        path: PATH_URL,
-        token: sessionAuth?.token,
-        object: objectRegister,
-      });
-
-      expect(response.status).toEqual(STATUS_CODE.CREATE);
-      const responseBody = await response.json();
-
-      expect(responseBody).toEqual({
+      const mockResponseCreated = {
         status_code: STATUS_CODE.CREATE,
         message: "Registro importado com sucesso",
+      };
+
+      session.findOneValidByToken.mockResolvedValue(mockResponseSession);
+      boilermaking.create.mockResolvedValue(mockResponseCreated);
+
+      const request = createRequest({
+        path: PATH_URL,
+        method: "POST",
+        body: boilermakingData,
+        headers: {
+          Cookie: `${COOKIE_NAME}=${mockResponseSession.token}`,
+        },
       });
 
-      // VALIDA CACHE NAVEGADOR ESTÁ DESATIVADO
+      const response = createHttpMock();
+
+      await response.execute(handler, request);
+
+      expect(session.findOneValidByToken).toHaveBeenCalledWith(
+        mockResponseSession.token,
+      );
+      expect(boilermaking.create).toHaveBeenCalledWith(
+        boilermakingData,
+        mockResponseSession.token_protheus,
+      );
+
+      expect(response.status).toBe(STATUS_CODE.CREATE);
+
+      const responseBody = await response.json();
+
+      expect(responseBody).toEqual(mockResponseCreated);
+
       const cacheControl = response.headers.get("Cache-control");
 
       expect(cacheControl).toBe(
         "no-store, no-cache, max-age=0, must-revalidate",
       );
 
-      // Set-Cookie assertions
       const parsedSetCookie = setCookieParser(response, {
         map: true,
       });
 
-      expect(parsedSetCookie[process.env.COOKIE_NAME]).toEqual({
+      expect(parsedSetCookie[COOKIE_NAME]).toEqual({
         maxAge: session.EXPIRATION_IN_MILLISECONDS / 1000,
-        name: process.env.COOKIE_NAME,
-        value: sessionAuth.token,
+        name: COOKIE_NAME,
+        value: mockResponseSession.token,
         httpOnly: true,
         path: "/",
       });
     });
-    // eslint-disable-next-line jest/no-disabled-tests
-    test.skip("With valid session and does not update status", async () => {
-      const createRegisterObject = await orchestrator.createRegisterObject();
-      const sessionAuth = await orchestrator.createAuth();
 
-      await orchestrator.createRegister({
-        token: sessionAuth.token,
-        data: createRegisterObject,
-      });
+    test("With valid session but invalid process and returns NotFoundError", async () => {
+      const mockSession = {
+        id: uuidv4(),
+        token: uuidv4(),
+        token_protheus: uuidv4(),
+      };
 
-      const findRegister = await orchestrator.findRegister({
-        route: PROCESS_FLOW.route.boilermaking.name,
-        token: sessionAuth.token,
-        params: createRegisterObject.spool.codigo,
-      });
-
-      const objectRegister = {
-        codigo: findRegister.codigo,
-        status: PROCESS_STATUS.acronym.executando,
-        processo: "IV", // INVALID PROCESS
+      const boilermakingData = {
+        codigo: uuidv4(),
+        status: "EXEC",
+        processo: "IV",
         conformidade: "N",
         reversivel: "N",
         disposicao_qualidade: "",
       };
 
-      const response = await orchestrator.fetchToExecute({
-        method: "POST",
+      session.findOneValidByToken.mockResolvedValue(mockSession);
+      boilermaking.create.mockRejectedValue(
+        new NotFoundError({
+          action: "Contate suporte tecnico.",
+          message: "Um error interno inesperado ocorreu na request externa.",
+        }),
+      );
+
+      const request = createRequest({
         path: PATH_URL,
-        token: sessionAuth?.token,
-        object: objectRegister,
+        method: "POST",
+        body: boilermakingData,
+        headers: {
+          Cookie: `${COOKIE_NAME}=${mockSession.token}`,
+        },
       });
 
-      expect(response.status).toEqual(STATUS_CODE.NOT_FOUND);
+      const response = createHttpMock();
+
+      await response.execute(handler, request);
+
+      expect(session.findOneValidByToken).toHaveBeenCalledWith(
+        mockSession.token,
+      );
+      expect(boilermaking.create).toHaveBeenCalledWith(
+        boilermakingData,
+        mockSession.token_protheus,
+      );
+
+      expect(response.status).toBe(STATUS_CODE.NOT_FOUND);
+
       const responseBody = await response.json();
 
       expect(responseBody).toEqual({
@@ -136,6 +171,57 @@ describe("POST '/api/v1/boilermaking' (controller unit)", () => {
         action: "Contate suporte tecnico.",
         status_code: STATUS_CODE.NOT_FOUND,
         message: "Um error interno inesperado ocorreu na request externa.",
+      });
+    });
+
+    test("With nonexistent session", async () => {
+      const nonexistent = uuidv4();
+
+      const mockResponseUnauthorized = {
+        name: "UnauthorizedError",
+        action: "Verifique se esse usuário esta logado e tente novamente.",
+        message: "Usuário não possui uma sessão ativa.",
+        status_code: STATUS_CODE.UNAUTHORIZED,
+      };
+
+      session.findOneValidByToken.mockRejectedValue(
+        new UnauthorizedError(mockResponseUnauthorized),
+      );
+
+      const boilermakingData = {
+        codigo: uuidv4(),
+        status: "EXEC",
+        processo: "BM",
+        conformidade: "N",
+        reversivel: "N",
+        disposicao_qualidade: "",
+      };
+
+      const request = createRequest({
+        path: PATH_URL,
+        method: "POST",
+        body: boilermakingData,
+        headers: {
+          Cookie: `${COOKIE_NAME}=${nonexistent}`,
+        },
+      });
+
+      const response = createHttpMock();
+
+      await response.execute(handler, request);
+
+      expect(session.findOneValidByToken).toHaveBeenCalledWith(nonexistent);
+      expect(boilermaking.create).not.toHaveBeenCalled();
+
+      expect(response.status).toBe(STATUS_CODE.UNAUTHORIZED);
+
+      const responseBody = await response.json();
+
+      expect(responseBody).toEqual({
+        name: "UnauthorizedError",
+        message: "Usuário não possui uma sessão ativa.",
+        action: "Verifique se esse usuário esta logado e tente novamente.",
+        status_code: STATUS_CODE.UNAUTHORIZED,
       });
     });
   });
