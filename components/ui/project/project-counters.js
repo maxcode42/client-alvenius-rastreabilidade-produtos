@@ -1,0 +1,31 @@
+import { formatSixDigits } from "util/formatters/numeric";
+
+const ITEMS = [
+  { key: "inTransit", label: "Em Trânsito", color: "bg-amber-400" },
+  { key: "completed", label: "Concluído", color: "bg-green-500" },
+  { key: "total", label: "Total", color: "bg-blue-600" },
+];
+
+export default function ProjectCounters({ counters }) {
+  return (
+    <ul className="grid w-full grid-cols-3 gap-2">
+      {ITEMS.map(({ key, label, color }) => (
+        <li
+          key={key}
+          className="flex flex-col items-center gap-1 rounded-sm bg-stone-200/50 px-2 py-2 shadow-md shadow-stone-300"
+        >
+          <span className="flex flex-row items-center gap-1 text-xs text-stone-700">
+            <span
+              className={`size-2 rounded-full ${color}`}
+              aria-hidden="true"
+            />
+            <span>{label}</span>
+          </span>{" "}
+          <span className="text-lg font-semibold text-stone-900">
+            {formatSixDigits(counters?.[key] ?? 0)}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
