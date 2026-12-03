@@ -55,7 +55,7 @@ export default function ProjectCard({
           variant="solid"
           icon={CheckIcon}
           iconClassName="size-3.5"
-          className="absolute -top-2.5 right-3"
+          className="absolute -top-2.5 right-3 z-10 rounded-md"
         >
           Selecionado
         </Badge>
