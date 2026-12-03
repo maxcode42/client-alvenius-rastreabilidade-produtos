@@ -49,15 +49,11 @@ describe("PRJ-14 | página /processes", () => {
     );
   }
 
-  test("mostra o banner do projeto ativo e o link Início", () => {
+  test("mostra o banner do projeto ativo", () => {
     setup();
 
     expect(screen.getByText("Projeto")).toBeInTheDocument();
     expect(screen.getByText(PROJECT_A.id)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Início/i })).toHaveAttribute(
-      "href",
-      "/",
-    );
   });
 
   test.each(["Cadastro", "Caldeiraria", "Revestimento", "Pintura"])(

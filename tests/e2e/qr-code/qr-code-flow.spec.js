@@ -1,6 +1,7 @@
 const { test, expect } = require("playwright/test");
 const {
   installQrCameraMock,
+  openQrReader,
   setQrPayload,
   mockAuthenticatedUser,
 } = require("../helpers/qr-camera-mock");
@@ -19,40 +20,43 @@ test.describe("Fluxo de Processo via QRCode (/boilermaking)", () => {
     await mockAuthenticatedUser(page);
     await installQrCameraMock(page);
 
-    await page.route("**/api/v1/boilermaking", async (route) => {
-      if (route.request().method() === "POST") {
-        const body = route.request().postDataJSON();
-        postedPayloads.push(body);
+    await page.route(
+      (url) => url.pathname === "/api/v1/boilermaking",
+      async (route) => {
+        if (route.request().method() === "POST") {
+          const body = route.request().postDataJSON();
+          postedPayloads.push(body);
+          await route.fulfill({
+            status: 201,
+            contentType: "application/json",
+            body: JSON.stringify({
+              status_code: 201,
+              message: "Processo atualizado com sucesso",
+            }),
+          });
+          return;
+        }
+
         await route.fulfill({
-          status: 201,
+          status: 200,
           contentType: "application/json",
           body: JSON.stringify({
-            status_code: 201,
-            message: "Processo atualizado com sucesso",
+            data: [
+              {
+                codigo: SPOOL_VALID_CODE,
+                descricao: "TUBO ACO CARBONO 100MM",
+                process_acronym: "CA",
+                status_acronym: "RE",
+                status: "reservado",
+                history: [],
+              },
+            ],
+            quantities: { RE: 1 },
+            total: 1,
           }),
         });
-        return;
-      }
-
-      await route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({
-          data: [
-            {
-              codigo: SPOOL_VALID_CODE,
-              descricao: "TUBO ACO CARBONO 100MM",
-              process_acronym: "CA",
-              status_acronym: "RE",
-              status: "reservado",
-              history: [],
-            },
-          ],
-          quantities: { RE: 1 },
-          total: 1,
-        }),
-      });
-    });
+      },
+    );
 
     await page.route(
       `**/api/v1/boilermaking/${SPOOL_VALID_CODE}`,
@@ -97,8 +101,7 @@ test.describe("Fluxo de Processo via QRCode (/boilermaking)", () => {
     );
 
     await page.goto("/boilermaking");
-    await page.getByRole("button", { name: /ler qrcode/i }).click();
-    await expect(page.getByTestId("qr-reader")).toBeVisible();
+    await openQrReader(page);
   });
 
   test("bloqueia Spool pertencente a outro processo", async ({ page }) => {

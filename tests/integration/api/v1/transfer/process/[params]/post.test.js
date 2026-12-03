@@ -27,17 +27,16 @@ describe("POST '/api/v1/transfer/process/[params]'", () => {
         token: responseSessionBody.token,
       });
 
-      expect(response.status).toBe(STATUS_CODE.NOT_FOUND);
+      expect(response.status).toBe(STATUS_CODE.BAD_REQUEST);
 
       const responseBody = await response.json();
 
       expect(typeof responseBody).toBe("object");
       expect(responseBody).toEqual({
-        name: "NotFoundError",
-        message:
-          "Ocorreu error interno na API Protheus. Entre em contato com suporte.",
-        action: "Contate suporte tecnico.",
-        status_code: 404,
+        name: "ValidationError",
+        message: "Projeto ativo não informado ou inválido.",
+        action: "Selecione um projeto válido e tente novamente.",
+        status_code: 400,
       });
     });
     test("With valid session and create transfer", async () => {
@@ -49,8 +48,10 @@ describe("POST '/api/v1/transfer/process/[params]'", () => {
         method: "POST",
         token: responseSessionBody.token,
         object: {
+          projectId: "PRJ-2026-0414",
           spools: [objectData.spool.codigo],
-          supplier: objectData.itens[0].codigo,
+          supplier_origin: "005436",
+          supplier_destination: objectData.itens[0].fornecedor,
           process: PROCESS_FLOW.route.boilermaking.acronym,
           third: "S",
         },

@@ -32,27 +32,36 @@ describe("menu-select (caracterização do comportamento atual)", () => {
     expect(screen.getByText("conteúdo do modal")).toBeInTheDocument();
   });
 
-  test("tem dois botões: X de fechar e Fechar", () => {
+  test("tem dois botões chamados Fechar: X do cabeçalho e rodapé", () => {
     setup();
 
     const buttons = screen.getAllByRole("button");
 
     expect(buttons).toHaveLength(2);
-    expect(screen.getByRole("button", { name: "Fechar" })).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "Fechar" })).toHaveLength(2);
   });
 
   test("Fechar e X chamam actionClose", async () => {
     const { actionClose } = setup();
-    const [iconButton] = screen.getAllByRole("button");
+    const [iconButton, footerButton] = screen.getAllByRole("button", {
+      name: "Fechar",
+    });
 
     await userEvent.click(iconButton);
-    await userEvent.click(screen.getByRole("button", { name: "Fechar" }));
+    await userEvent.click(footerButton);
 
     expect(actionClose).toHaveBeenCalledTimes(2);
   });
 
-  test("openAlert controla a visibilidade do painel", () => {
-    const { container } = render(
+  test("renderiza como dialog modal acessível", () => {
+    setup();
+
+    expect(screen.getByRole("dialog")).toHaveAttribute("aria-modal", "true");
+    expect(screen.getByRole("dialog")).toHaveAccessibleName("Selecione");
+  });
+
+  test("openAlert é ignorado: o controle de exibição é de quem monta o componente", () => {
+    render(
       <MenuSelect
         title="t"
         message="m"
@@ -63,18 +72,6 @@ describe("menu-select (caracterização do comportamento atual)", () => {
       </MenuSelect>,
     );
 
-    expect(container.querySelector(".pointer-events-none")).not.toBeNull();
-    expect(container.querySelector(".opacity-100")).toBeNull();
-  });
-
-  test("openAlert true torna o painel visível", () => {
-    const { container } = render(
-      <MenuSelect title="t" message="m" openAlert actionClose={() => {}}>
-        <span>filho</span>
-      </MenuSelect>,
-    );
-
-    expect(container.querySelector(".opacity-100")).not.toBeNull();
-    expect(container.querySelector(".pointer-events-none")).toBeNull();
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
   });
 });

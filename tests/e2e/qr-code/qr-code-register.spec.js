@@ -1,6 +1,7 @@
 const { test, expect } = require("playwright/test");
 const {
   installQrCameraMock,
+  openQrReader,
   setQrPayload,
   mockAuthenticatedUser,
 } = require("../helpers/qr-camera-mock");
@@ -19,8 +20,7 @@ test.describe("Cadastro de Spool e Componentes via QRCode (/register)", () => {
     await installQrCameraMock(page);
 
     await page.goto("/register");
-    await page.getByRole("button", { name: /ler qrcode/i }).click();
-    await expect(page.getByTestId("qr-reader")).toBeVisible();
+    await openQrReader(page);
   });
 
   test("lê Spool, componente comum, componente tubo com medida e remove item", async ({

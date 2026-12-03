@@ -19,7 +19,7 @@ beforeAll(async () => {
 describe("GET '/api/v1/transfer/process/[params]'", () => {
   describe("Default user", () => {
     test("With valid session and return list boilermaking", async () => {
-      PATH_URL = `/api/v1/transfer/process/${PROCESS_FLOW.route.boilermaking.acronym}`;
+      PATH_URL = `/api/v1/transfer/process/${PROCESS_FLOW.route.boilermaking.acronym}?projectId=PRJ-2026-0414`;
 
       const response = await orchestrator.fetchToExecute({
         path: PATH_URL,
@@ -62,7 +62,7 @@ describe("GET '/api/v1/transfer/process/[params]'", () => {
       });
     });
     test("With valid session and return list coating", async () => {
-      PATH_URL = `/api/v1/transfer/process/${PROCESS_FLOW.route.coating.acronym}`;
+      PATH_URL = `/api/v1/transfer/process/${PROCESS_FLOW.route.coating.acronym}?projectId=PRJ-2026-0414`;
 
       const response = await orchestrator.fetchToExecute({
         path: PATH_URL,
@@ -105,7 +105,7 @@ describe("GET '/api/v1/transfer/process/[params]'", () => {
       });
     });
     test("With valid session and return list painting", async () => {
-      PATH_URL = `/api/v1/transfer/process/${PROCESS_FLOW.route.painting.acronym}`;
+      PATH_URL = `/api/v1/transfer/process/${PROCESS_FLOW.route.painting.acronym}?projectId=PRJ-2026-0414`;
 
       const response = await orchestrator.fetchToExecute({
         path: PATH_URL,

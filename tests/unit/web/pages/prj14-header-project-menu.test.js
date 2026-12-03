@@ -7,6 +7,7 @@ import { useProject } from "hooks/use-project";
 import { MenuProvider } from "hooks/menu-context";
 
 import Header from "components/header";
+import { mockMatchMedia } from "tests/helpers/match-media";
 
 jest.mock("auth/auth-context", () => ({ useAuth: jest.fn() }));
 jest.mock("hooks/use-project", () => ({
@@ -34,6 +35,7 @@ function setup() {
 describe("PRJ-14 | Header/drawer com projeto ativo", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockMatchMedia(false);
     usePathname.mockReturnValue("/register");
     signOut = jest.fn().mockResolvedValue(undefined);
     useAuth.mockReturnValue({ user: { id: 1, username: "user" }, signOut });
@@ -80,12 +82,15 @@ describe("PRJ-14 | Header/drawer com projeto ativo", () => {
     );
   });
 
-  test("na Home o menu não exibe Processos", () => {
+  test("na Home sem projeto ativo o menu não exibe Processos", () => {
     usePathname.mockReturnValue("/");
+    useProject.mockReturnValue({ ...project, activeProject: null });
 
     setup();
 
-    expect(screen.queryByText("Processos")).not.toBeInTheDocument();
+    expect(
+      screen.getByText("Processos").closest('[aria-hidden="true"]'),
+    ).not.toBeNull();
   });
 
   test("Sair limpa o projeto ativo (R5) e encerra a sessão", async () => {

@@ -19,7 +19,7 @@ beforeAll(async () => {
 describe("GET '/api/v1/transfer/component'", () => {
   describe("Default user", () => {
     test("With valid session and return list componets transfer", async () => {
-      PATH_URL = `/api/v1/transfer/component`;
+      PATH_URL = `/api/v1/transfer/component?projectId=PRJ-2026-0414`;
 
       const response = await orchestrator.fetchToExecute({
         path: PATH_URL,

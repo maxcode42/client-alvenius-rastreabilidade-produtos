@@ -10,6 +10,10 @@ jest.mock("auth/auth-with", () => ({
   __esModule: true,
   default: (Page) => Page,
 }));
+jest.mock("components/layout-page", () => ({
+  __esModule: true,
+  default: ({ children }) => <div>{children}</div>,
+}));
 jest.mock("components/ui/qr-code", () => ({
   __esModule: true,
   default: ({ children }) => <div>{children}</div>,

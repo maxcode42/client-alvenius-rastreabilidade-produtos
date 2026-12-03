@@ -516,7 +516,18 @@ async function setCameraError(page, errorName) {
 async function mockAuthenticatedUser(
   page,
   user = { id: 1, username: "e2e-operator" },
+  project = { id: "E2E-PRJ", name: "Projeto E2E" },
 ) {
+  // Rotas de processo exigem projeto ativo (sessionStorage); animações reduzidas
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  if (project) {
+    await page.addInitScript((value) => {
+      window.sessionStorage.setItem(
+        "rastreabilidade:active-project",
+        JSON.stringify(value),
+      );
+    }, project);
+  }
   await page.route("**/api/v1/user", async (route) => {
     await route.fulfill({
       status: 200,
@@ -526,7 +537,27 @@ async function mockAuthenticatedUser(
   });
 }
 
+/**
+ * Garante o leitor aberto: algumas páginas o abrem ao entrar,
+ * outras exigem clicar em "Ler QRCode".
+ */
+async function openQrReader(page) {
+  const { expect } = require("playwright/test");
+  const reader = page.getByTestId("qr-reader");
+  const opened = await reader
+    .waitFor({ state: "visible", timeout: 3000 })
+    .then(() => true)
+    .catch(() => false);
+
+  if (!opened) {
+    await page.getByRole("button", { name: /ler qrcode/i }).click();
+  }
+
+  await expect(reader).toBeVisible();
+}
+
 module.exports = {
+  openQrReader,
   installQrCameraMock,
   setQrPayload,
   setCameraError,

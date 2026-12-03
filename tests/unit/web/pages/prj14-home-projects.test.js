@@ -187,7 +187,7 @@ describe("PRJ-14 | Home pós-login (Listar Projetos)", () => {
       setup();
       await openModal();
 
-      expect(screen.getByText("Carregando projetos...")).toBeInTheDocument();
+      expect(screen.getByText(/Carregando projetos/)).toBeInTheDocument();
     });
 
     test("vazio", async () => {

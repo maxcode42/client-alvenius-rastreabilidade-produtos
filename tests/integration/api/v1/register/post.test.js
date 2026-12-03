@@ -14,6 +14,7 @@ beforeAll(async () => {
 });
 
 const objectDefaultRegister = {
+  projectId: "PRJ-2026-0414",
   spool: {
     codigo: "SP041500345003",
     descricao: "CARRETEL FS+FF 20POL X 6,35 X 2961MM 150 PSI",

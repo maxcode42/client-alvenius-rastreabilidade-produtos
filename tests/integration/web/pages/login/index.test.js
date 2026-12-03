@@ -5,6 +5,15 @@ import { mockedUseAuth } from "tests/mocks/index.js";
 
 import Login from "pages/login";
 import { STATUS_CODE } from "types/status-code";
+import { useProject, useActiveProject } from "hooks/use-project";
+import { mockMatchMedia } from "tests/helpers/match-media";
+import { buildProjectState } from "tests/helpers/project-state";
+
+jest.mock("hooks/use-project", () => ({
+  ...jest.requireActual("hooks/use-project"),
+  useProject: jest.fn(),
+  useActiveProject: jest.fn(),
+}));
 
 describe("Login (Page)", () => {
   const signInMock = jest.fn();
@@ -31,6 +40,9 @@ describe("Login (Page)", () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    mockMatchMedia(false);
+    useProject.mockReturnValue(buildProjectState());
+    useActiveProject.mockReturnValue(null);
 
     mockedUseAuth.mockReturnValue({
       user: null,
