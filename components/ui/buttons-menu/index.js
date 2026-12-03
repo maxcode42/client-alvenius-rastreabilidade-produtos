@@ -71,10 +71,10 @@ function ButtonMenuCustom({ item, props }) {
       disabled={isActive}
       onClick={(e) => props.handleButton(e, item?.key)}
       className={`
-        flex flex-col w-full h-auto min-h-28 py-4 px-2 rounded-sm text-lg text-center
-        gap-2 justify-center items-center text-blue-950 font-semibold uppercase
-        border-blue-950/50 border-2 bg-stone-100-700
-        hover:bg-blue-800 hover:text-blue-100 hover:shadow-blue-600/50 hover:shadow-md
+        flex flex-col w-full h-auto min-h-28 p-3 rounded-sm text-lg text-center
+        gap-2 justify-center items-center text-stone-900 font-semibold uppercase
+        border-blue-950/50 border-2 bg-white
+        hover:bg-stone-100 hover:text-stone-900
         transition mt-0
         ${disabledClass}`}
     >

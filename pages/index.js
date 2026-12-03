@@ -62,7 +62,7 @@ function Home() {
             <Button
               type="button"
               onClick={openProjects}
-              className="mt-0 h-auto min-h-28 flex-col gap-2 px-2 py-4 rounded-sm border-2 border-blue-950/50 bg-stone-100 text-lg font-semibold uppercase text-blue-950 hover:bg-blue-800 hover:text-blue-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+              className="h-auto min-h-28 flex-col gap-2 p-3 rounded-sm border-blue-950/50 bg-white text-lg uppercase text-stone-900 hover:bg-stone-100 hover:text-stone-900"
             >
               <ListIcon className="size-8" aria-hidden="true" />
               Listar projetos

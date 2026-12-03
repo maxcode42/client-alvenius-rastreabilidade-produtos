@@ -79,9 +79,9 @@ export default function MenuSelect({
                 onClick={(e) => {
                   actionClose(e);
                 }}
-                className="w-full flex flex-row justify-center items-center gap-2 text-sm bg-red-600 px-3 py-1 rounded-sm text-stone-100 h-16"
+                className="w-full gap-2 text-sm md:text-base"
               >
-                <XCircleIcon className="size-4" />
+                <XCircleIcon className="size-5" aria-hidden="true" />
                 Fechar
               </Button>
             </div>

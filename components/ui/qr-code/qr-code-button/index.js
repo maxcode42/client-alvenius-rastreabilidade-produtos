@@ -19,13 +19,13 @@ export default function QRCodeButton({
         title={closeTitle}
         onClick={() => onClose?.()}
         className={twMerge(
-          `${children ? "w-1/2" : "w-full"} h-16 gap-1 flex flex-row px-3 py-1 truncate 
-        text-sm text-center items-center justify-center rounded-md border-2 border-stone-300 bg-white text-stone-900 
-        hover:bg-stone-100 hover:text-stone-900 hover:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600`,
+          `${children ? "w-1/2" : "w-full"} min-h-16 gap-2 flex flex-row px-3 truncate 
+        text-base text-center items-center justify-center rounded-sm border-stone-300 bg-white text-stone-900 
+        hover:bg-stone-100 hover:text-stone-900`,
           closeButtonClassName,
         )}
       >
-        <XCircleIcon className="size-4" aria-hidden="true" />
+        <XCircleIcon className="size-5" aria-hidden="true" />
         {closeLabel}
       </Button>
     </section>

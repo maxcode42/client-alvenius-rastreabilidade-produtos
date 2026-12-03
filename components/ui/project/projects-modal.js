@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Loader2Icon, XCircleIcon, XIcon } from "lucide-react";
 
 import Button from "components/ui/button";
@@ -12,6 +13,15 @@ export default function ProjectsModal({
   onSelect,
   onClose,
 }) {
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [isOpen]);
+
   if (!isOpen) return null;
 
   function handleSelect(project) {
@@ -20,12 +30,12 @@ export default function ProjectsModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex h-dvh w-full items-center justify-center bg-stone-900/60 px-4">
+    <div className="fixed inset-0 z-50 flex h-dvh w-full items-center justify-center bg-stone-900/60 p-4">
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="projects-modal-title"
-        className="relative flex max-h-[min(calc(100dvh-2rem),40rem)] w-full max-w-md flex-col rounded-sm border border-stone-200 bg-white p-4 shadow-xl"
+        className="relative flex h-[calc(100dvh-2rem)] max-h-[calc(100dvh-2rem)] w-full max-w-md flex-col rounded-sm border border-stone-200 bg-white p-4 shadow-xl"
       >
         <button
           type="button"
@@ -38,12 +48,12 @@ export default function ProjectsModal({
 
         <h3
           id="projects-modal-title"
-          className="px-8 pb-2 text-center text-lg font-semibold text-stone-900 md:text-xl"
+          className="shrink-0 px-8 pb-2 text-center text-lg font-semibold text-stone-900 md:text-xl"
         >
           Selecione o projeto
         </h3>
 
-        <section className="min-h-0 flex-1 overflow-y-auto px-1 py-2">
+        <section className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-1 py-2">
           {status === "loading" ? (
             <p
               role="status"
@@ -88,13 +98,13 @@ export default function ProjectsModal({
           ) : null}
         </section>
 
-        <div className="w-full border-t border-stone-200 pt-4">
+        <div className="w-full shrink-0 border-t border-stone-200 pt-4 pb-[env(safe-area-inset-bottom)]">
           <Button
             type="button"
             onClick={() => onClose?.()}
-            className="mt-0 h-16 w-full gap-2 rounded-sm bg-blue-700 px-3 py-1 text-sm text-blue-100 transition-colors hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+            className="gap-2 text-sm md:text-base"
           >
-            <XCircleIcon className="size-4" aria-hidden="true" />
+            <XCircleIcon className="size-5" aria-hidden="true" />
             Fechar
           </Button>
         </div>

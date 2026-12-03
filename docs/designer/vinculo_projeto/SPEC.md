@@ -316,6 +316,48 @@ Obrigatório: P1. Opcional: P2 (recomendado) e P3 (polimento). Nenhuma mudança 
 3. Status "Execução": `styleColorStatus('EX')` existente (teal-400), não o print.
 4. R1–R6: alinhadas ao documento de domínio.
 
+## v7 — Botões padronizados + ProjectsModal em altura total (preview: seções 15–15c; tokens: `buttons`, `projectsModal`)
+
+**Variantes (mapa semântico único; `rounded-sm`; sem cor nova)**
+| Variante | Classes Tailwind | Uso |
+|---|---|---|
+| base (todas) | `inline-flex items-center justify-center rounded-sm border-2 border-transparent font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 disabled:bg-stone-200 disabled:text-stone-500 disabled:shadow-none disabled:cursor-not-allowed` | sempre |
+| primary | `bg-blue-700 text-white hover:bg-blue-800` | ação principal: Fechar do ProjectsModal, Confirmar/OK/Fechar de alert (não erro), Criar Nova Transferência, Ler QRCode |
+| secondary | `bg-white text-stone-900 border-stone-300 hover:bg-stone-100` | Cancelar (alert), Fechar do leitor de QR, Trocar, Listar Projetos, cards Home/Processos |
+| danger | `bg-red-600 text-white hover:bg-red-700` | Limpar; Fechar do alert de erro; ação destrutiva |
+| success (Q7) | `bg-green-700 text-white hover:bg-green-800` | Gravar (se mantido verde) |
+| disabled | `disabled:bg-stone-200 disabled:text-stone-500` | todos (substitui `disabled:bg-stone-300` do `Button`) |
+
+**Tamanhos × ícone/texto (Lucide; ícone ≈ 1,25–1,5× o texto na linha; 2× quando empilhado)**
+| Tam. | Classes | Ícone | Texto | Gap | Layout |
+|---|---|---|---|---|---|
+| sm | `min-h-11 px-3 gap-1.5 text-sm` | `size-4` | 14px | 6px | ícone ao lado (Trocar) |
+| md | `min-h-12 px-4 gap-2 text-sm md:text-base` | `size-5` | 14/16px | 8px | ao lado (Fechar, Confirmar, Cancelar, Criar Nova Transferência) |
+| lg | `min-h-16 px-3 gap-2 text-base` | `size-6` | 16px | 8px | ao lado (Listar Projetos) |
+| stack | `min-h-16 flex-col gap-1 px-1 text-xs sm:flex-row sm:gap-2 sm:text-base` | `size-6` | 12→16px | 4→8px | <640: ícone ACIMA (3 botões na linha); ≥640: ao lado |
+| xl | `min-h-28 flex-col gap-2 p-3 text-lg uppercase` (+ desc `text-xs sm:text-sm normal-case font-normal`) | `size-8` | 18px | 8px | ícone acima em todos os breakpoints; 1 col <lg, 2 col lg |
+Alvo mínimo 44px em todos. Regra: ícone acima só quando ≥3 botões dividem a linha em <640 (barra de ações) ou no card xl; senão ao lado.
+
+**ProjectsModal (360/768/1024)** — overlay `fixed inset-0 z-50 flex items-center justify-center bg-stone-900/60 p-4`; painel `relative flex h-[calc(100dvh-2rem)] max-h-[calc(100dvh-2rem)] w-full max-w-md flex-col rounded-sm border border-stone-200 bg-white p-4 shadow-xl`; cabeçalho (título + X 44px) `shrink-0`; lista `min-h-0 flex-1 overflow-y-auto overscroll-contain` (rola só ela); rodapé com Fechar (primary md, `w-full`) `shrink-0 border-t border-stone-200 pt-4 pb-[env(safe-area-inset-bottom)]`. Remover o teto `40rem` atual. Estados loading/erro/vazio: usar o mesmo painel (altura total, conteúdo no topo) para não "pular". Travar scroll do body enquanto aberto.
+
+**Divergências no app (para o frontend)**
+- `components/ui/button.js`: base `bg-blue-700 text-blue-100` → `text-white`; `disabled:bg-stone-300` → `stone-200/text-stone-500`; `mt-2` e `py-4` na base (empurram altura/margem) → remover e definir por tamanho.
+- `components/ui/alert/buttons/button-variants.js`: `cancel` amber-600 → secondary; `confirm/ok` blue-600 → blue-700; `close` red-600 → primary (danger só em erro); base `h-16 px-3 py-1 text-stone-100` → md (`min-h-12`); ícone `size-4` → `size-5` (button-close, button-confirm).
+- `components/ui/project/projects-modal.js`: `max-h-[min(calc(100dvh-2rem),40rem)]` → `h-[calc(100dvh-2rem)]`; Fechar `h-16 bg-blue-700 text-blue-100 ... size-4` → primary md; `rounded-sm` mantido.
+- `components/ui/process-action-bar/index.js`: Limpar `bg-red-500 text-red-100` (contraste ~3:1) → danger `red-600 text-white`; Gravar `bg-green-500 text-green-100` → success `green-700` (Q7); ícones `size-5 sm:size-8` → `size-6` (stack); texto `text-xs sm:text-base` ok.
+- `components/ui/qr-code/qr-code-trigger-button/index.js`: ícone `size-5 sm:size-8` → `size-6`; herda primary.
+- `components/ui/qr-code/qr-code-button/index.js` (Fechar do leitor): `rounded-md` → `rounded-sm`; `h-16` → md/lg; ícone `size-4` → `size-5`; mantém secondary.
+- `components/container/process-transfer/shared/list-layout/index.js` (Criar Nova Transferência): `Link` com classes duplicadas do Button, `w-1/2 md:w-1/4 sm:w-full` (quebra o texto em 2 linhas, 10px nos previews) → md primary, texto em 1 linha `Criar Nova Transferência` (`whitespace-nowrap`), ícone `size-5`.
+- `components/ui/buttons-menu/index.js` (`ButtonMenuCustom`, cards Home/Processos): `h-28`, `border-blue-950/50 bg-stone-100-700` (classe inválida), `hover:bg-blue-800 hover:text-blue-100` → xl secondary (borda `blue-950/50` preservada, alinhamento salvo); ícone `size-8` ok.
+- `components/ui/project/project-banner.js` e `components/header/index.js` ("Trocar"): `min-h-11 px-3 text-sm`, ícone `size-4` → sm secondary (`border-stone-300`); o do header some (projeto só no banner).
+- Home "Listar Projetos" (`pages/index.js`): `h-16 ... border-blue-950/50` + `size-6` → lg secondary.
+
+**Perguntas**
+- **Q7:** "Gravar" continua verde (success `green-700`) ou vira primary azul (então "Ler QRCode" passa a secondary para não haver dois azuis)? O mapa pedido não lista verde.
+- **Q8:** Alert "Fechar" de aviso/sucesso: primary (azul) — ok? Só erro usa danger.
+- **Q9:** Primário do app = `blue-700` (já usado em `Button`/ProjectsModal) em vez do `blue-600` da v2: confirmar.
+- **Q10:** O modal fica em `max-w-md` (só a altura aumenta, como pedido); aumentar largura em md/lg?
+
 ## v6 — Correção: só o pedido, sobre o que a aplicação JÁ TEM (PREVALECE sobre v4/v5 abaixo)
 
 **Quadro: alinhamento anterior × o que eu havia escrito (v4/v5) → decisão**

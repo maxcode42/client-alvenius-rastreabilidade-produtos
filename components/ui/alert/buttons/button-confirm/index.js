@@ -19,14 +19,14 @@ export default function ButtonAlertConfirm({ action, actionClose }) {
         onClick={(e) => action(e)}
         className={`w-full ${getAlertButtonClasses(confirmVariant)}`}
       >
-        {ConfirmIcon && <ConfirmIcon className="size-4" />}
+        {ConfirmIcon && <ConfirmIcon className="size-5" aria-hidden="true" />}
         {getAlertButtonLabel(confirmVariant)}
       </Button>
       <Button
         onClick={(e) => actionClose(e)}
         className={`w-full ${getAlertButtonClasses(cancelVariant)}`}
       >
-        {CancelIcon && <CancelIcon className="size-4" />}
+        {CancelIcon && <CancelIcon className="size-5" aria-hidden="true" />}
         {getAlertButtonLabel(cancelVariant)}
       </Button>
     </div>

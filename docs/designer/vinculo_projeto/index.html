@@ -419,11 +419,39 @@
     <li class="total"><span class="row"><svg class="ico ico-14" aria-hidden="true"><use href="#i-sigma"/></svg><b>Total</b></span><span class="qty qty--total">000002</span></li>
   </ul>
 
+  <h2 class="sec-title">15. Botões padronizados — variantes (cores) × tamanhos (ícone/texto)</h2>
+  <div class="b-row"><button class="b b--md b--primary" type="button"><svg class="ico" aria-hidden="true"><use href="#i-ok"/></svg>Primário</button><button class="b b--md b--secondary" type="button"><svg class="ico" aria-hidden="true"><use href="#i-xcircle"/></svg>Secundário</button><button class="b b--md b--danger" type="button"><svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg>Perigo</button><button class="b b--md b--success" type="button"><svg class="ico" aria-hidden="true"><use href="#i-save"/></svg>Sucesso (Q7)</button><button class="b b--md b--primary" type="button" disabled><svg class="ico" aria-hidden="true"><use href="#i-ok"/></svg>Desabilitado</button></div>
+  <div class="b-row"><button class="b b--sm b--secondary" type="button"><svg class="ico" aria-hidden="true"><use href="#i-swap"/></svg>Trocar</button><small class="muted">sm · 44px · ícone 16 · texto 14 · gap 6 (Trocar)</small></div>
+  <div class="b-row"><button class="b b--md b--primary" type="button"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>Criar Nova Transferência</button><small class="muted">md · 48px · ícone 20 · texto 14 · gap 8 (Criar Nova Transferência, Fechar, Confirmar)</small></div>
+  <div class="b-row" style="display:block"><button class="b b--lg b--secondary" type="button" style="width:100%"><svg class="ico" aria-hidden="true"><use href="#i-list"/></svg>LISTAR PROJETOS</button><small class="muted">lg · 64px · ícone 24 · texto 16 · gap 8 (Listar Projetos, barra de ações ≥sm)</small></div>
+  <div style="margin:8px 0"><button class="b b--xl b--secondary" type="button"><svg class="ico" aria-hidden="true"><use href="#i-qr"/></svg>Validar QRCode<small>Ler QRCode e validar / campos spool e componentes</small></button><small class="muted">xl (card Home/Processos) · ≥112px · ícone 32 acima · título 18 · descrição 12 · gap 8</small></div>
+  <h2 class="sec-title">15b. Barra de ações [Ler QRCode | Limpar | Gravar] — &lt;640: ícone acima; ≥640: ao lado</h2>
+  <div class="b-bar"><button class="b b--stack b--primary" type="button"><svg class="ico" aria-hidden="true"><use href="#i-qr"/></svg>Ler QRCode</button><button class="b b--stack b--danger" type="button"><svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg>Limpar</button><button class="b b--stack b--success" type="button"><svg class="ico" aria-hidden="true"><use href="#i-save"/></svg>Gravar</button></div>
+  <div class="b-bar" style="margin-top:8px"><button class="b b--stack b--primary" type="button"><svg class="ico" aria-hidden="true"><use href="#i-qr"/></svg>Ler QRCode</button><button class="b b--stack" type="button" disabled><svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg>Limpar</button><button class="b b--stack" type="button" disabled><svg class="ico" aria-hidden="true"><use href="#i-save"/></svg>Gravar</button></div>
+  <h2 class="sec-title">15c. ProjectsModal — quase toda a altura (viewport simulada); cabeçalho e Fechar fixos, lista rola</h2>
+  <div class="vp">
+    <div class="pm" role="dialog" aria-modal="true" aria-labelledby="pm15">
+      <button class="pm-x" type="button" aria-label="Fechar janela"><svg class="ico ico-lg" aria-hidden="true"><use href="#i-x"/></svg></button>
+      <h4 id="pm15">Selecione o projeto</h4>
+      <div class="pm-list" role="listbox" aria-label="Projetos">
+        <article class="card selected" role="option" aria-selected="true" tabindex="0"><div class="row between"><strong>PRJ-2026-0042</strong><span class="status st-EX">Execução</span></div><small class="muted">UPGN-2026-A · Petrobras S.A.</small><div class="progress"><i style="width:64%"></i></div></article>
+        <article class="card" role="option" aria-selected="false" tabindex="0"><div class="row between"><strong>PRJ-2026-0031</strong><span class="status st-EX">Execução</span></div><small class="muted">REF-2026-C · Vale S.A.</small><div class="progress"><i style="width:12%"></i></div></article>
+        <article class="card" role="option" aria-selected="false" tabindex="0"><div class="row between"><strong>PRJ-2026-0027</strong><span class="status st-FI">Concluído</span></div><small class="muted">EST-2026-B · Saneamento Norte</small><div class="progress"><i style="width:100%"></i></div></article>
+        <article class="card" role="option" aria-selected="false" tabindex="0"><div class="row between"><strong>PRJ-2026-0050</strong><span class="status st-PU">Planejamento</span></div><small class="muted">LIN-2026-D · Usina Paraná</small><div class="progress"><i style="width:0%"></i></div></article>
+      </div>
+      <div class="pm-foot"><button class="b b--md b--primary" type="button"><svg class="ico" aria-hidden="true"><use href="#i-xcircle"/></svg>Fechar</button></div>
+    </div>
+  </div>
+  <small class="muted">Painel: <code>h-[calc(100dvh-2rem)]</code> (altura total útil) em 360/768/1024; largura <code>max-w-md</code>.</small>
+
 </main>
 </div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
   <!-- Paths copiados de lucide-react 0.563.0 (dist/esm/icons/*.js, __iconNode). viewBox obrigatório. -->
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></symbol>
   <symbol id="i-home" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
   <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
   <symbol id="i-back" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>

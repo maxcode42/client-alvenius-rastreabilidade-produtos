@@ -39,7 +39,7 @@ export default function ProjectBanner({ project, onChangeProject }) {
           aria-label="Trocar projeto"
           title="Trocar projeto"
           onClick={onChangeProject}
-          className="flex min-h-11 shrink-0 flex-row items-center justify-center gap-1 rounded-md px-3 text-sm text-blue-700 hover:bg-stone-100 hover:text-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+          className="inline-flex min-h-11 shrink-0 flex-row items-center justify-center gap-1.5 rounded-sm border-2 border-stone-300 bg-white px-3 text-sm font-semibold text-stone-900 transition-colors hover:bg-stone-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
         >
           <ArrowLeftRightIcon className="size-4" aria-hidden="true" />
           Trocar

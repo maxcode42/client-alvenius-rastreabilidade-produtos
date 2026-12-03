@@ -36,7 +36,9 @@ export default function AlertCustom({
   const alertButtonTypes = {
     success: <ButtonAlertClose actionClose={handlerActionAlertClose} />,
     alert: <ButtonAlertClose actionClose={handlerActionAlertClose} />,
-    error: <ButtonAlertClose actionClose={handlerActionAlertClose} />,
+    error: (
+      <ButtonAlertClose actionClose={handlerActionAlertClose} variant="error" />
+    ),
     info: <ButtonAlertClose actionClose={handlerActionAlertClose} />,
     form: (
       <ButtonAlertForm
