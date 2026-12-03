@@ -84,13 +84,19 @@ describe("PRJ-14 | Home pós-login (Listar Projetos)", () => {
       screen.getByRole("button", { name: /Listar Projetos/i }),
     ).toBeInTheDocument();
     expect(screen.getByText("Validar QRCode")).toBeInTheDocument();
+    expect(screen.getByText(/Ir para site Alvenius/i)).toBeInTheDocument();
   });
 
-  test("a Home tem só dois botões de ação: Listar projetos e Validar QRCode", () => {
+  test("a Home tem 3 cards: Listar projetos, Validar QRCode e site Alvenius", () => {
     mockProject({ activeProject: PROJECT_A });
 
     setup();
 
+    expect(screen.getByText(/Ir para site Alvenius/i)).toBeInTheDocument();
+    expect(screen.getByText("Validar QRCode")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /Listar Projetos/i }),
+    ).toBeInTheDocument();
     expect(screen.queryByText("Cadastro")).not.toBeInTheDocument();
     expect(screen.queryByText("Transferência")).not.toBeInTheDocument();
   });

@@ -22,6 +22,9 @@ function Home() {
   const validateItem = itens?.defaults
     ?.flatMap((group) => group.item)
     .find((item) => item.key === "valid");
+  const siteItem = itens?.defaults
+    ?.flatMap((group) => group.item)
+    .find((item) => item.key === "site-alvenius");
 
   return (
     <LayoutPage>
@@ -54,8 +57,8 @@ function Home() {
           </div>
         )}
 
-        <ul className="flex w-full min-w-full flex-col gap-2 lg:flex-row">
-          <li className="flex min-h-28 w-full lg:w-1/2">
+        <ul className="grid w-full min-w-full grid-cols-1 gap-2 lg:grid-cols-2">
+          <li className="flex min-h-28 w-full">
             <Button
               type="button"
               onClick={openProjects}
@@ -66,8 +69,13 @@ function Home() {
             </Button>
           </li>
           {validateItem && (
-            <li className="flex min-h-28 w-full lg:w-1/2">
+            <li className="flex min-h-28 w-full">
               <ButtonsMenu item={validateItem} renderType="panel" />
+            </li>
+          )}
+          {siteItem && (
+            <li className="flex min-h-28 w-full lg:col-span-2">
+              <ButtonsMenu item={siteItem} renderType="panel" />
             </li>
           )}
         </ul>

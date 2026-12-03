@@ -69,9 +69,37 @@ describe("PRJ-14 | página /processes", () => {
     },
   );
 
-  test("não mostra Validar QRCode entre os módulos", () => {
+  test("mostra Validar QRCode e Transferência, sem o card do site", () => {
     setup();
 
-    expect(screen.queryByText("Validar QRCode")).not.toBeInTheDocument();
+    expect(screen.getByText("Validar QRCode")).toBeInTheDocument();
+    expect(screen.getByText("Transferência")).toBeInTheDocument();
+    expect(
+      screen.queryByText(/Ir para site Alvenius/i),
+    ).not.toBeInTheDocument();
+  });
+
+  test("ordem dos cards: Cadastro, Caldeiraria, Revestimento, Pintura, Validar QRCode, Transferência", () => {
+    setup();
+
+    const order = [
+      "Cadastro",
+      "Caldeiraria",
+      "Revestimento",
+      "Pintura",
+      "Validar QRCode",
+      "Transferência",
+    ];
+    const positions = order.map((name) =>
+      screen
+        .getByText(name)
+        .compareDocumentPosition(
+          screen.getByText(order[order.indexOf(name) + 1] ?? name),
+        ),
+    );
+
+    positions.slice(0, -1).forEach((position) => {
+      expect(position & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
   });
 });

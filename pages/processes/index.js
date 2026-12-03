@@ -23,7 +23,7 @@ function Modules() {
   const { activeProject, openProjects, modalProps } = useProjectPicker({});
   const modules = (itens?.defaults ?? [])
     .flatMap((group) => group.item)
-    .filter((item) => item.key !== "valid");
+    .filter((item) => item.key !== "site-alvenius");
 
   return (
     <LayoutPage title={true} subTitle="Processos">
