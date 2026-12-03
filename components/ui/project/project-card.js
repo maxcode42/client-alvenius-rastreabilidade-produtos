@@ -44,17 +44,17 @@ export default function ProjectCard({
       className={`w-full min-h-11 list-none overflow-hidden rounded-sm border-2 px-3 py-2 transition
         ${
           isSelected
-            ? "cursor-not-allowed border-blue-600 bg-blue-50 opacity-90"
+            ? "cursor-not-allowed border-blue-600 bg-blue-50 text-stone-700 opacity-90"
             : `cursor-pointer border-stone-200 bg-white shadow-lg shadow-stone-200 hover:bg-stone-50 hover:shadow-md hover:shadow-blue-600/50
         focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600`
         }`}
     >
-      <div className="flex flex-row items-center justify-between gap-2">
+      <div className="flex min-w-0 flex-row flex-wrap items-center justify-between gap-x-2 gap-y-1">
         <span className="text-xs text-stone-600">
           {String(index + 1).padStart(6, "0")}
         </span>
         {isSelected ? (
-          <span className="inline-flex items-center gap-1 rounded-sm bg-blue-700 px-2 text-xs leading-5 font-semibold text-white">
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-sm bg-blue-700 px-2 text-xs leading-5 font-semibold text-white">
             <CheckIcon className="size-3.5" aria-hidden="true" />
             Selecionado
           </span>
