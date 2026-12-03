@@ -203,7 +203,7 @@ const execute = {
     // console.log(">>API PROTHEUS TRANSFER PARSE OBJECTS");
 
     //console.log(data);
-    if (!data || !data?.objects || data?.objects.length === 0) {
+    if (!data) {
       return {
         status_list: [],
         results: [],
@@ -307,7 +307,7 @@ const execute = {
     //   return results;
     // }
 
-    const status_list = formatObjectStatusList(data?.STATUS_LIST);
+    const status_list = formatObjectStatusList(data?.STATUS_LIST ?? []);
 
     const results =
       data?.objects?.map((item) => {
