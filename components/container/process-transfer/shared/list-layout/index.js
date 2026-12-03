@@ -39,13 +39,15 @@ export default function ProcessTransferListLayout({
           </div>
         )}
 
-        <section className="w-full h-16 flex gap-4 flex-row justify-end items-center">
-          <Search text={searchText} action={setSearchText} />
+        <section className="w-full flex gap-4 flex-col xl:flex-row xl:justify-end xl:items-center">
+          <div className="w-full min-w-[12rem] xl:flex-1">
+            <Search text={searchText} action={setSearchText} />
+          </div>
 
           <Link
             alt="criar transfêrencia"
             href={createHref}
-            className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-sm border-2 border-transparent bg-blue-700 px-4 text-sm font-semibold text-white transition-colors hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 md:text-base"
+            className="inline-flex min-h-12 w-full shrink-0 xl:w-auto items-center justify-center gap-2 whitespace-nowrap rounded-sm border-2 border-transparent bg-blue-700 px-4 text-sm font-semibold text-white transition-colors hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 md:text-base"
             title="Criar transferência"
           >
             <PlusCircleIcon className="size-5" aria-hidden="true" />

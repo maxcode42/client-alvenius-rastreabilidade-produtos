@@ -7,7 +7,7 @@ export default function TransferStatusStepper({ statusList, itemStatus }) {
         </small>
       </p>
       <div className="w-full overflow-x-auto px-2 pb-2">
-        <div className="flex flex-row w-max md:w-full gap-1 items-center pl-4">
+        <div className="flex flex-row w-max min-w-full gap-1 items-center pl-4 pr-4">
           {statusList.map((i, idx) => (
             <div
               key={i.acronym.concat(idx)}
@@ -18,7 +18,7 @@ export default function TransferStatusStepper({ statusList, itemStatus }) {
                   : "bg-stone-200 text-stone-600"
               }
               text-[11px] md:text-xs text-center leading-tight rounded-r-full
-              min-w-[76px] md:min-w-24 md:flex-1 shrink-0 md:shrink
+              min-w-[76px] md:min-w-24 md:flex-1 shrink-0
               flex items-center justify-center
               py-1 pr-1 -ml-4 
               ${i?.style}

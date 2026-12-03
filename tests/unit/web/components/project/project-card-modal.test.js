@@ -132,6 +132,26 @@ describe("ProjectsModal", () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  test("projeto já selecionado fica desabilitado e não seleciona", async () => {
+    const { onSelect, onClose } = setup();
+    const [selected, other] = screen.getAllByRole("option");
+
+    expect(selected).toHaveAttribute("aria-disabled", "true");
+    expect(other).not.toHaveAttribute("aria-disabled");
+    expect(within(selected).getByText("Selecionado")).toBeInTheDocument();
+
+    await userEvent.click(selected);
+    selected.focus();
+    await userEvent.keyboard("{Enter}");
+
+    expect(onSelect).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
+
+    await userEvent.click(other);
+
+    expect(onSelect).toHaveBeenCalledWith(PROJECT_B);
+  });
+
   test("só tem botões de fechar, sem Confirmar/Cancelar", async () => {
     const { onClose } = setup();
 

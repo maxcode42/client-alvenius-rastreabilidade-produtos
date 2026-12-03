@@ -1,3 +1,5 @@
+import { CheckIcon } from "lucide-react";
+
 import { formatToPtBR } from "util/formatters/date";
 import { styleColorStatus } from "types/styles-color-status";
 
@@ -29,22 +31,34 @@ export default function ProjectCard({
     }
   }
 
+  const isSelected = Boolean(selected);
+
   return (
     <li
       role="option"
-      tabIndex={0}
-      aria-selected={Boolean(selected)}
-      onClick={() => onSelect?.(project)}
-      onKeyDown={handleKeyDown}
-      className={`w-full min-h-11 cursor-pointer list-none overflow-hidden rounded-lg border-2 bg-white px-3 py-2 shadow-lg shadow-stone-200 transition
-        hover:bg-stone-50 hover:shadow-md hover:shadow-blue-600/50
-        focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600
-        ${selected ? "border-blue-600" : "border-stone-200"}`}
+      tabIndex={isSelected ? -1 : 0}
+      aria-selected={isSelected}
+      aria-disabled={isSelected ? "true" : undefined}
+      onClick={isSelected ? undefined : () => onSelect?.(project)}
+      onKeyDown={isSelected ? undefined : handleKeyDown}
+      className={`w-full min-h-11 list-none overflow-hidden rounded-sm border-2 px-3 py-2 transition
+        ${
+          isSelected
+            ? "cursor-not-allowed border-blue-600 bg-blue-50 opacity-90"
+            : `cursor-pointer border-stone-200 bg-white shadow-lg shadow-stone-200 hover:bg-stone-50 hover:shadow-md hover:shadow-blue-600/50
+        focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600`
+        }`}
     >
       <div className="flex flex-row items-center justify-between gap-2">
         <span className="text-xs text-stone-600">
           {String(index + 1).padStart(6, "0")}
         </span>
+        {isSelected ? (
+          <span className="inline-flex items-center gap-1 rounded-sm bg-blue-700 px-2 text-xs leading-5 font-semibold text-white">
+            <CheckIcon className="size-3.5" aria-hidden="true" />
+            Selecionado
+          </span>
+        ) : null}
         {project?.status ? (
           <span
             className={`rounded-full px-2 text-xs leading-5 font-semibold ${styleColorStatus(project.status)}`}

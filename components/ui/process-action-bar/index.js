@@ -19,7 +19,7 @@ export default function ProcessActionBar({
         onClick={onClear}
         disabled={clearDisabled}
         className={
-          "min-h-16 flex-col gap-1 px-1 text-xs sm:flex-row sm:gap-2 sm:text-base bg-red-600 text-white hover:bg-red-700"
+          "min-h-16 flex-col gap-1.5 px-1 text-sm sm:flex-row sm:gap-2 sm:text-base bg-red-600 text-white hover:bg-red-700"
         }
       >
         <Trash2Icon className="size-6" aria-hidden="true" />
@@ -30,13 +30,13 @@ export default function ProcessActionBar({
         disabled={saveDisabled || loading}
         onClick={onSave}
         className={
-          "min-h-16 flex-col gap-1 px-1 text-xs sm:flex-row sm:gap-2 sm:text-base bg-green-700 text-white hover:bg-green-800"
+          "min-h-16 flex-col gap-1.5 px-1 text-sm sm:flex-row sm:gap-2 sm:text-base bg-green-700 text-white hover:bg-green-800"
         }
       >
         {loading ? (
           <span className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
         ) : (
-          <span className="flex flex-col sm:flex-row gap-1 sm:gap-2 justify-center items-center">
+          <span className="flex flex-col sm:flex-row gap-1.5 sm:gap-2 justify-center items-center">
             <SaveIcon className="size-6" aria-hidden="true" />
             <span className="truncate">Gravar</span>
           </span>
