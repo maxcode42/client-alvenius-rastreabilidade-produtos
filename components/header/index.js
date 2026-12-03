@@ -60,7 +60,7 @@ export default function Header({ title }) {
       className={`flex flex-col w-full h-36 shadow-blue-600/50 shadow-md lg:overflow-hidden inset-0 ${open ? "z-50" : "z-10"} relative lg:fixed`}
     >
       <div
-        className="relative z-50 flex flex-row w-full h-full px-4 sm:px-6 lg:px-6 xl:px-16 2xl:px-44
+        className="relative z-50 flex flex-row w-full h-full px-4 sm:px-6 lg:px-6 xl:px-10 2xl:px-16
        justify-between items-center bg-zinc-300 lg:overflow-hidden"
       >
         <div className="relative z-[60] flex flex-col min-w-0 flex-1 lg:flex-none lg:shrink-0 h-full justify-center gap-1">
@@ -69,7 +69,7 @@ export default function Header({ title }) {
               <Image src={logo} alt="Logo alvenius" priority />
             </div>
             {title && (
-              <h2 className="min-w-0 truncate whitespace-nowrap font-semibold text-sm min-[400px]:text-base sm:text-2xl py-4 uppercase lg:max-xl:hidden">
+              <h2 className="min-w-0 truncate whitespace-nowrap font-semibold text-sm min-[400px]:text-base sm:text-2xl py-4 uppercase lg:max-2xl:hidden">
                 {titleDefault}
               </h2>
             )}
@@ -82,7 +82,7 @@ export default function Header({ title }) {
         </div>
 
         {user && (
-          <div className="flex flex-row w-fit shrink-0 lg:flex-1 lg:min-w-0 right-0 items-center justify-end lg:items-center">
+          <div className="flex flex-row w-fit shrink-0 lg:flex-1 lg:min-w-0 lg:overflow-hidden right-0 items-center justify-end lg:items-center">
             <div className="relative z-[60] flex flex-col items-center justify-end lg:hidden">
               <button
                 className={`flex size-11 items-center justify-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 lg:hidden ${open ? "hidden transition-all duration-200" : ""}`}
@@ -125,11 +125,11 @@ export default function Header({ title }) {
             `}
             >
               <nav
-                className={`flex flex-col lg:flex-row w-full lg:gap-2 xl:gap-4 gap-2 py-8 lg:py-0 lg:flex-nowrap lg:justify-end justify-start items-center`}
+                className={`flex flex-col lg:flex-row w-full lg:gap-2 xl:gap-3 gap-2 py-8 lg:py-0 lg:flex-nowrap lg:justify-end justify-start items-center`}
               >
                 <div className="order-2 lg:order-1 w-full lg:w-fit lg:min-w-0 flex flex-col lg:flex-row h-full items-center justify-center px-4">
                   {currentRoute !== "/" && (
-                    <div className="w-full lg:w-fit flex flex-col lg:flex-row gap-2 lg:gap-2 xl:gap-4 justify-center items-center">
+                    <div className="w-full lg:w-fit flex flex-col lg:flex-row gap-2 lg:gap-2 xl:gap-3 justify-center items-center">
                       {itens?.defaults?.map((list) => {
                         return list?.item?.map((i) => (
                           <div
@@ -149,7 +149,7 @@ export default function Header({ title }) {
                     </div>
                   )}
                 </div>
-                <div className="order-1 lg:order-2 w-full lg:w-auto lg:shrink-0 inline-flex justify-center items-center px-4 py-4 sm:px-0 gap-4 sm:gap-2">
+                <div className="order-1 lg:order-2 w-full lg:w-auto lg:shrink-0 inline-flex justify-center items-center px-4 py-4 lg:px-0 gap-4 sm:gap-2">
                   {currentRoute !== "/" && (
                     <div className="hidden lg:block border-l-2 border-[#7188a4] w-1 h-7 mr-2" />
                   )}
@@ -159,7 +159,7 @@ export default function Header({ title }) {
                     aria-hidden="true"
                   />
                   <p className="text-lg text-left w-full lg:w-auto lg:whitespace-nowrap lg:text-xs lowercase first-letter:uppercase">
-                    <span className="font-semibold lg:max-xl:hidden">
+                    <span className="font-semibold lg:max-2xl:hidden">
                       {" "}
                       Bem vindo,{" "}
                     </span>
@@ -168,7 +168,7 @@ export default function Header({ title }) {
                     </span>
                   </p>
                 </div>
-                <div className="lg:hidden order-1 flex flex-col border-2 border-[#7188a4] w-[92%]" />
+                <div className="lg:hidden order-1 flex flex-col border-2 border-[#7188a4] w-[calc(100%-2rem)]" />
                 <div className="hidden lg:block lg:order-2 border-l-2 border-[#7188a4] w-1 h-7" />
 
                 <div className="order-3 lg:order-3 w-full flex flex-col lg:w-auto lg:items-end py-4 lg:py-0 lg:pr-2 lg:px-0 px-4">

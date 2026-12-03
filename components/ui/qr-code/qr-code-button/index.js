@@ -11,7 +11,7 @@ export default function QRCodeButton({
   children,
 }) {
   return (
-    <section className="w-full max-w-md h-full flex flex-row py-8 gap-4 sm:w-1/2">
+    <section className="sticky bottom-0 z-10 mt-auto w-full max-w-md flex flex-row bg-black py-3 gap-4 sm:w-1/2">
       {children}
 
       <Button

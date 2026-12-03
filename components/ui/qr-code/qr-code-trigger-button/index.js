@@ -9,7 +9,7 @@ export default function QRCodeTriggerButton({
   title,
   label = "Ler QRCode",
   labelClassName = "text-xs sm:text-base truncate",
-  iconClassName = "size-6 sm:size-8",
+  iconClassName = "size-5 sm:size-8",
   className,
   disabled,
 }) {
@@ -19,7 +19,7 @@ export default function QRCodeTriggerButton({
       onClick={onClick}
       title={title}
       className={twMerge(
-        "disabled:bg-stone-200 disabled:text-stone-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600",
+        "flex-col gap-1 px-1 sm:flex-row sm:gap-2 disabled:bg-stone-200 disabled:text-stone-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600",
         className,
       )}
       disabled={disabled}

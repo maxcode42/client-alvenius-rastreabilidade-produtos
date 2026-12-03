@@ -21,6 +21,9 @@ const RENDER_TYPE = {
 function Modules() {
   const { itens } = useMenu();
   const { activeProject, openProjects, modalProps } = useProjectPicker({});
+  const modules = (itens?.defaults ?? [])
+    .flatMap((group) => group.item)
+    .filter((item) => item.key !== "valid");
 
   return (
     <LayoutPage title={true} subTitle="Módulos">
@@ -43,31 +46,22 @@ function Modules() {
           />
         </div>
 
-        <ul className="flex w-full min-w-full flex-col">
-          {itens?.defaults?.map((group, groupIndex) => {
-            const items = group.item.filter((item) => item.key !== "valid");
-
-            if (items.length === 0) return null;
-
-            return (
-              <li
-                key={groupIndex}
-                className={`flex h-auto w-full flex-col gap-2 lg:flex-row ${group.classCss}`}
-              >
-                {items.map((item) => (
-                  <div
-                    key={item.key}
-                    className="mb-2 flex min-h-28 w-full lg:w-1/2"
-                  >
-                    <ButtonsMenu
-                      item={item}
-                      renderType={RENDER_TYPE[item.type ?? "button"]}
-                    />
-                  </div>
-                ))}
-              </li>
-            );
-          })}
+        <ul className="grid w-full min-w-full grid-cols-1 gap-2 lg:grid-cols-2">
+          {modules.map((item, index) => (
+            <li
+              key={item.key}
+              className={`flex min-h-28 w-full ${
+                modules.length % 2 === 1 && index === modules.length - 1
+                  ? "lg:col-span-2"
+                  : ""
+              }`}
+            >
+              <ButtonsMenu
+                item={item}
+                renderType={RENDER_TYPE[item.type ?? "button"]}
+              />
+            </li>
+          ))}
         </ul>
       </PanelDefault>
       <ProjectsModal {...modalProps} />
