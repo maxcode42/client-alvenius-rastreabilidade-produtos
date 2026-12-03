@@ -1,4 +1,5 @@
 import Button from "components/ui/button";
+import { Z_LAYERS } from "types/z-layers";
 import { XCircleIcon, XIcon } from "lucide-react";
 
 export default function MenuSelect({
@@ -9,7 +10,9 @@ export default function MenuSelect({
   actionClose,
 }) {
   return (
-    <div className="fixed inset-0 z-[70] h-dvh overflow-y-auto bg-black flex flex-col items-center justify-start gap-2 px-4 pb-16 sm:pb-0 ">
+    <div
+      className={`fixed inset-0 ${Z_LAYERS.modal} h-dvh overflow-y-auto bg-black flex flex-col items-center justify-start gap-2 px-4 pb-16 sm:pb-0`}
+    >
       <div
         className={`
           fixed top-0 z-50 h-full flex flex-col items-center justify-center
