@@ -1,9 +1,6 @@
+import responseProtheus from "adapters/api-protheus/response";
 import { ValidationError } from "infra/errors";
-import {
-  countersByProject,
-  filterByProject,
-  isValidProjectId,
-} from "util/project";
+import { filterByProject, isValidProjectId } from "util/project";
 
 export function assertValidProjectId(projectId) {
   if (!isValidProjectId(projectId)) {
@@ -14,12 +11,31 @@ export function assertValidProjectId(projectId) {
   }
 }
 
-export function scopeToProject(parsed, projectId) {
-  const results = filterByProject(parsed?.results, projectId);
+function countTransfers(results, statusList) {
+  const steps = statusList.length;
+  const completed = results.filter(
+    (item) => steps > 0 && item?.status?.length === steps,
+  ).length;
 
   return {
-    status_list: parsed?.status_list ?? [],
+    inTransit: results.length - completed,
+    completed,
+    total: results.length,
+  };
+}
+
+export function scopeToProject(parsed, projectId) {
+  const results = filterByProject(parsed?.results, projectId);
+  const statusList = parsed?.status_list ?? [];
+
+  return {
+    status_list: statusList,
     results,
-    counters: countersByProject(results, projectId),
+    quantities: responseProtheus.execute.buildTransferQuantities(
+      statusList,
+      results,
+    ),
+    total: results.length,
+    counters: countTransfers(results, statusList),
   };
 }

@@ -73,9 +73,9 @@ const execute = {
     },
   },
   boilermaking: {
-    read: async () => {
+    read: async ({ projectId } = {}) => {
       return await handleSend(
-        PROCESS_FLOW.route.boilermaking.name,
+        withProjectQuery(PROCESS_FLOW.route.boilermaking.name, projectId),
         "GET",
         null,
       );
@@ -101,8 +101,12 @@ const execute = {
     },
   },
   coating: {
-    read: async () => {
-      return await handleSend(PROCESS_FLOW.route.coating.name, "GET", null);
+    read: async ({ projectId } = {}) => {
+      return await handleSend(
+        withProjectQuery(PROCESS_FLOW.route.coating.name, projectId),
+        "GET",
+        null,
+      );
     },
     create: async ({ data }) => {
       return await handleSend(PROCESS_FLOW.route.coating.name, "POST", data);
@@ -116,8 +120,12 @@ const execute = {
     },
   },
   painting: {
-    read: async () => {
-      return await handleSend(PROCESS_FLOW.route.painting.name, "GET", null);
+    read: async ({ projectId } = {}) => {
+      return await handleSend(
+        withProjectQuery(PROCESS_FLOW.route.painting.name, projectId),
+        "GET",
+        null,
+      );
     },
     create: async ({ data }) => {
       return await handleSend(PROCESS_FLOW.route.painting.name, "POST", data);

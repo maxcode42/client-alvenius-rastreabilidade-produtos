@@ -1,14 +1,15 @@
 import responseProtheus from "adapters/api-protheus/response";
 import apiProtheus from "infra/provider/api-protheus";
+import { parseProcessList } from "models/process-project-scope";
 
 import { normalizeAlphanumeric } from "../util/formatters/text";
 
-async function findAll(tokenProtheus) {
+async function findAll(tokenProtheus, projectId) {
   const response = await apiProtheus.execute.coating.read({
     tokenProtheus,
   });
 
-  const results = await responseProtheus.execute.parse(response);
+  const results = await parseProcessList(response, projectId);
 
   return results;
 }
@@ -21,7 +22,13 @@ async function findOnByCode(tokenProtheus, code) {
     params: formatCode,
   });
 
-  const results = await responseProtheus.execute.parse({ objects: [response] });
+  const item = Array.isArray(response?.objects)
+    ? response.objects[0]
+    : response;
+
+  const results = await responseProtheus.execute.parse({
+    objects: item ? [item] : [],
+  });
 
   return results;
 }

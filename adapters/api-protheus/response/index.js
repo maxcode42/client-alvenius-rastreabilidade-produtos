@@ -14,8 +14,35 @@ function parseProjectRef(raw) {
   return { id, name: isText ? "" : String(raw?.nome ?? "").trim() };
 }
 
+const TRANSFER_STATUS_DESCRIPTION = {
+  SC: "(solicitação de compra)",
+  PV: "(pedido de venda)",
+  RO: "(romaneio de saída)",
+  NF: "(nota fiscal)",
+  EM: "(transferência concluída)",
+};
+
+function buildTransferQuantities(statusList = [], results = []) {
+  const quantities = statusList.map((status) => ({
+    status_acronym: status.acronym,
+    name: status.text,
+    description: TRANSFER_STATUS_DESCRIPTION[status.acronym] ?? "",
+    quantity: 0,
+  }));
+
+  for (const item of results) {
+    const current = item?.status?.[item.status.length - 1];
+    const entry = quantities.find((q) => q.status_acronym === current);
+
+    if (entry) entry.quantity++;
+  }
+
+  return quantities;
+}
+
 const execute = {
   parseProjectRef,
+  buildTransferQuantities,
   parseProject: async (data) => {
     const objects = data?.objects ?? [];
 
