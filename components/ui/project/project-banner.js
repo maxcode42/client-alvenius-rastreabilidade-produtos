@@ -18,6 +18,14 @@ export default function ProjectBanner({ project, onChangeProject }) {
         </strong>
         {project.name ? (
           <span
+            aria-hidden="true"
+            className="hidden font-bold text-blue-400 md:inline"
+          >
+            ·
+          </span>
+        ) : null}
+        {project.name ? (
+          <span
             className="min-w-0 truncate text-sm text-stone-700"
             title={project.name}
           >

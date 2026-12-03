@@ -46,7 +46,7 @@ function Modules() {
           />
         </div>
 
-        <ul className="grid w-full min-w-full grid-cols-1 gap-2 lg:grid-cols-2">
+        <ul className="grid w-full min-w-full grid-cols-1 gap-4 lg:grid-cols-2">
           {modules.map((item, index) => (
             <li
               key={item.key}

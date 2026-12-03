@@ -20,6 +20,11 @@ export default function ProjectNotice({ project }) {
           {project.id}
         </strong>
         {project.name ? (
+          <span aria-hidden="true" className="font-bold text-blue-400">
+            ·
+          </span>
+        ) : null}
+        {project.name ? (
           <span
             className="truncate text-sm text-stone-700"
             title={project.name}

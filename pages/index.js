@@ -57,7 +57,7 @@ function Home() {
           </div>
         )}
 
-        <ul className="grid w-full min-w-full grid-cols-1 gap-2 lg:grid-cols-2">
+        <ul className="grid w-full min-w-full grid-cols-1 gap-4 lg:grid-cols-2">
           <li className="flex min-h-28 w-full">
             <Button
               type="button"
@@ -66,6 +66,9 @@ function Home() {
             >
               <ListIcon className="size-8" aria-hidden="true" />
               Listar projetos
+              <p className="text-xs font-normal normal-case sm:text-sm">
+                Listar e selecionar o projeto / consultar spools e componentes
+              </p>
             </Button>
           </li>
           {validateItem && (

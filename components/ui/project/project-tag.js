@@ -8,6 +8,11 @@ export default function ProjectTag({ project }) {
       <FolderKanbanIcon className="size-3 shrink-0" aria-hidden="true" />
       <span className="whitespace-nowrap">{project.id}</span>
       {project.name ? (
+        <span aria-hidden="true" className="text-blue-500">
+          ·
+        </span>
+      ) : null}
+      {project.name ? (
         <span className="truncate font-normal" title={project.name}>
           {project.name}
         </span>
