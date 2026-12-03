@@ -48,16 +48,16 @@ export function getNavItemClassName(item, currentRoute) {
 
   const activeOrHover =
     currentRoute === item?.href
-      ? "pointer-events-none opacity-[.45] cursor-not-allowed lg:border-zinc-500 font-extrabold lg:border-b-4 lg:inline-block"
+      ? "pointer-events-none opacity-[.45] cursor-not-allowed lg:border-b-zinc-500 font-extrabold lg:inline-block"
       : "hover:text-zinc-500 cursor-pointer hover:bg-transparent hover:shadow-none";
 
   return `
     ${activeOrHover}
     border-0 min-h-0 font-normal w-full lg:w-fit flex flex-row items-center justify-between lg:justify-center px-4 lg:px-0 pt-3
-    lg:pt-5 pb-4 lg:min-w-[${minW}ch] lg:max-w-[${maxW}ch] shrink-0
+    lg:pt-0 pb-4 lg:pb-0 lg:min-w-[${minW}ch] lg:max-w-[${maxW}ch] shrink-0
     text-center text-lg lg:text-xs xl:text-sm bg-transparent text-stone-900 m-0
-    lg:inline-block lg:border-b-4 lg:border-transparent transition-all duration-300
-    hover:scale-120 hover:font-extrabold hover:border-zinc-500
+    lg:inline-block lg:border-y-4 lg:border-transparent transition-all duration-300
+    relative origin-center hover:z-10 hover:scale-[1.2] hover:[text-shadow:0_0_.6px_currentColor] hover:border-b-zinc-500
   `;
 }
 
