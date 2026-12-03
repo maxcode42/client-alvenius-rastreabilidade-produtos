@@ -11,6 +11,7 @@ export default function CardItemsHeader({
   acronym,
   bgSubStatus,
   middle,
+  middleClassName,
   className,
 }) {
   return (
@@ -26,7 +27,12 @@ export default function CardItemsHeader({
         </small>
       </div>
       {middle ? (
-        <div className="flex min-w-0 flex-1 items-center justify-center px-1">
+        <div
+          className={twMerge(
+            "flex min-w-0 flex-1 items-center justify-center px-1",
+            middleClassName,
+          )}
+        >
           {middle}
         </div>
       ) : null}

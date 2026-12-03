@@ -7,14 +7,14 @@ export default function CardItemsTransfer({ items, status, types, children }) {
   if (!items || items?.length === 0) return null;
 
   return (
-    <ul className="w-full min-w-0 divide-y divide-stone-200 flex flex-col gap-4 py-2">
+    <ul className="lg:justify-center lg:items-center divide-y divide-stone-200 flex flex-col gap-4 py-2">
       {children}
 
       {items?.map((item, index) => (
         <CardBase
           key={String(item?.codigo).concat(index)}
           className={`
-            w-full min-w-0
+            w-full lg:w-1/2 min-w-0
             opacity-0
             translate-y-4
             animate-fadeInDown

@@ -15,7 +15,7 @@ export default function CardItemsButtons({
           action={action}
           statusAcronym={item.status_acronym}
           displayButtonsOnCard={displayButtonsOnCard}
-          className={`w-1/3 max-h-8 min-w-20 rounded-sm text-xs hover:shadow-md truncate`}
+          className={`w-1/3 h-8 min-h-0 min-w-20 px-2 text-xs md:text-xs truncate`}
         />
       </div>
     </div>

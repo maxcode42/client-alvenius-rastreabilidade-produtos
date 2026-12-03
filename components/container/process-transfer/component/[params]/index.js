@@ -32,6 +32,8 @@ export default function ProcessTransferComponentFlow({
     loading,
     status,
     counters,
+    quantities,
+    total,
   } = useProcessTransferList({ route, fetchFn, filterFn });
 
   return (
@@ -49,6 +51,8 @@ export default function ProcessTransferComponentFlow({
       types="component"
       project={activeProject}
       counters={counters}
+      quantities={quantities}
+      total={total}
     />
   );
 }

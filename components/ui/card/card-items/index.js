@@ -1,7 +1,6 @@
 import CardItemsButton from "../card-items-button";
 import CardItem from "../card-item";
 import CardBase from "../card-base";
-import ProjectTag from "components/ui/project/project-tag";
 
 import { useQRCode } from "hooks/qr-code-context";
 import { useAlert } from "hooks/alert-context";
@@ -73,11 +72,6 @@ export default function CardItems({ items, enabled, children }) {
         >
           <CardItemsButton item={item} action={(e) => openModalQRCode(e, item)}>
             <CardItem item={item} index={index}>
-              {item?.project?.id && (
-                <div className="w-full px-2 pb-1 text-left">
-                  <ProjectTag project={item.project} />
-                </div>
-              )}
               <p className="w-full px-2 py-2 text-xs sm:text-sm md:text-base text-left">
                 <small>
                   <strong>Descrição:</strong> {item?.description}

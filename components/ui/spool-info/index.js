@@ -1,39 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { CheckIcon, HashIcon, TextIcon, TriangleAlertIcon } from "lucide-react";
-import { twMerge } from "tailwind-merge";
+import { HashIcon, TextIcon } from "lucide-react";
 
-import Badge from "components/ui/badge";
+import InfoCard from "components/ui/info-card";
 
 const SUCCESS_MS = 2400;
-
-// Estados: empty | loading | filled | success | error
-const STATE = {
-  empty: {
-    box: "border-dashed border-stone-300 border-l-blue-600 bg-stone-200/50",
-    chip: "border-dashed border-stone-300 bg-stone-100 text-stone-600",
-    label: "Aguardando",
-  },
-  loading: {
-    box: "border-stone-200 border-l-blue-600 bg-white",
-    chip: "border-stone-300 bg-stone-100 text-stone-600",
-    label: "Lendo…",
-  },
-  filled: {
-    box: "border-stone-200 border-l-blue-600 bg-white",
-    chip: "border-blue-200 bg-blue-100 text-blue-900",
-    label: "Lido",
-  },
-  success: {
-    box: "border-stone-200 border-l-emerald-600 bg-emerald-50",
-    chip: "border-emerald-200 bg-emerald-50 text-emerald-900",
-    label: "Lido agora",
-  },
-  error: {
-    box: "border-red-200 border-l-red-600 bg-red-50",
-    chip: "border-red-200 bg-white text-red-900",
-    label: "Inválido",
-  },
-};
 
 function Field({ icon: Icon, label, reserve = false, children }) {
   return (
@@ -96,39 +66,14 @@ export default function SpoolInfo({
           ? "success"
           : "filled"
         : "empty";
-  const style = STATE[status];
-  const ChipIcon =
-    status === "success"
-      ? CheckIcon
-      : status === "error"
-        ? TriangleAlertIcon
-        : null;
 
   return (
-    <section
+    <InfoCard
       aria-label="Spool"
-      aria-busy={status === "loading" ? "true" : undefined}
-      role={status === "error" ? "alert" : "status"}
-      aria-live={status === "error" ? undefined : "polite"}
-      className={twMerge(
-        "relative h-28 md:h-[120px] w-full shrink-0 flex items-center px-2 py-1.5 min-[480px]:p-3 md:p-4 rounded-lg border border-l-4 shadow-sm overflow-hidden",
-        "transition-colors duration-[2200ms] motion-reduce:transition-none",
-        style.box,
-        status === "success" && flash && "bg-emerald-200 duration-0",
-        className,
-      )}
+      status={status}
+      flash={flash}
+      className={className}
     >
-      <Badge
-        icon={ChipIcon}
-        iconClassName="size-3"
-        className={twMerge(
-          "absolute right-2 top-1.5 whitespace-nowrap leading-4 min-[480px]:right-3 min-[480px]:top-2 min-[480px]:leading-5 md:right-4 md:top-3",
-          style.chip,
-        )}
-      >
-        {style.label}
-      </Badge>
-
       <div className="flex min-w-0 flex-1 flex-col justify-center">
         {status === "empty" && (
           <p className="m-0 pt-4 text-sm leading-5 text-stone-600">
@@ -183,6 +128,6 @@ export default function SpoolInfo({
       {status === "success" && (
         <span className="sr-only">SPOOL {codigo} lido</span>
       )}
-    </section>
+    </InfoCard>
   );
 }

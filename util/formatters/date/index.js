@@ -11,19 +11,11 @@ export function formatToPtBR(dateStr) {
 }
 
 export function formatDateCustom(date, time) {
-  if (time?.trim().length === 0) {
-    time = "00:00";
-  }
+  const digits = String(date ?? "").replace(/\D/g, "");
 
-  if (date?.trim().length > 0) {
-    const dateFull = date.concat(" ").concat(time);
-    const result = dateFull.replace(
-      /(\d{4})(\d{2})(\d{2})\s(\d{2}:\d{2})/,
-      "$3/$2/$1 às $4h",
-    );
+  if (digits.length < 8) return "‒‒/‒‒/‒‒‒‒ às ‒‒:‒‒h";
 
-    return result;
-  }
+  const clock = String(time ?? "").trim().slice(0, 5) || "00:00";
 
-  return "-- / -- / ---- às -- : --";
+  return `${digits.slice(6, 8)}/${digits.slice(4, 6)}/${digits.slice(0, 4)} às ${clock}h`;
 }

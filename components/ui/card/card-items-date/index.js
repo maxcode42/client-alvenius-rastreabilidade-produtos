@@ -14,16 +14,16 @@ export default function CardItemsDate({
           <CalendarDaysIcon className="size-4 text-stone-400" />
           <strong>{labelStart}</strong>
         </small>
-        <small>{formatDate(item.dateStart, item.timeStart)}</small>
+        <small className="tabular-nums">{formatDate(item.dateStart, item.timeStart)}</small>
       </p>
       <div className="flex flex-col items-center justify-center bg-stone-200 w-[.2rem] h-8 rounded-full" />
       <p className="text-xs flex flex-col w-1/2 gap-1 items-end">
-        <span>
-          <small className="flex flex-row items-start gap-1 py-1">
+        <span className="flex flex-col gap-1 items-start">
+          <small className="flex flex-row gap-1">
             <CalendarDaysIcon className="size-4 text-stone-400" />
-            <strong>{labelEnd}</strong>{" "}
+            <strong>{labelEnd}</strong>
           </small>
-          <small>{formatDate(item.dateEnd, item.timeEnd)}</small>
+          <small className="tabular-nums">{formatDate(item.dateEnd, item.timeEnd)}</small>
         </span>
       </p>
     </div>

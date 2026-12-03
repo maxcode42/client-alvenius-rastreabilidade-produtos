@@ -6,31 +6,26 @@ export default function TransferStatusStepper({ statusList, itemStatus }) {
           <strong>Status:</strong>
         </small>
       </p>
-      <div className="w-full overflow-x-auto px-2 pb-2">
-        <div className="flex flex-row w-max min-w-full gap-1 items-center pl-4 pr-4 md:w-full md:flex-wrap md:gap-y-1 md:pl-0 md:pr-0">
+      <div className="w-full px-2 pb-2">
+        <div className="flex flex-row w-full items-center">
           {statusList.map((i, idx) => (
             <div
               key={i.acronym.concat(idx)}
-              className={`relative
+              className={`relative flex h-6 min-w-0 flex-1 basis-0 items-center justify-center overflow-hidden text-center font-medium leading-none whitespace-nowrap tracking-[-0.03em] text-[clamp(5px,1.6vw,9px)]
               ${
                 itemStatus?.includes(i.acronym)
                   ? i.color
-                  : "bg-stone-200 text-stone-600"
+                  : "bg-stone-200 text-stone-500"
               }
-              text-[11px] md:text-xs text-center leading-tight md:rounded-full md:ml-0 md:px-2 rounded-r-full
-              min-w-[76px] md:min-w-28 md:flex-auto shrink-0
-              flex items-center justify-center
-              py-1 pr-1 -ml-4 
+              ${
+                idx === 0
+                  ? "rounded-[16px/12px] rounded-l-none pl-2 pr-1.5"
+                  : "-ml-4 rounded-[16px/12px] pl-[18px] pr-1.5 [-webkit-mask-image:radial-gradient(ellipse_18px_14px_at_0_50%,transparent_97%,#000_100%)] [mask-image:radial-gradient(ellipse_18px_14px_at_0_50%,transparent_97%,#000_100%)]"
+              }
               ${i?.style}
             `}
             >
-              {idx !== 0 && (
-                <div className="absolute left-0 top-0 h-full w-8 bg-stone-100 rounded-full -translate-x-1/2 md:hidden" />
-              )}
-
-              <small className="capitalize relative break-words px-1">
-                {i?.text.trim()}
-              </small>
+              <span className="capitalize">{i?.text.trim()}</span>
             </div>
           ))}
         </div>
