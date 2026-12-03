@@ -25,6 +25,7 @@ export default function ProcessTransferComponentCreate({
     setData,
     suppliers,
     loading,
+    activeProject,
     openQRCode,
     openModalQRCode,
     handleConfirmClear,
@@ -58,16 +59,17 @@ export default function ProcessTransferComponentCreate({
       current: "CA",
       next: "RR",
     }),
-    submitTransfer: (currentData, acronym) =>
+    submitTransfer: (currentData, acronym, projectId) =>
       api.execute[PROCESS_FLOW.route.transfer.name].component.create({
         data: {
           itens: currentData?.itens,
-          process: currentData?.process,
+          process: acronym,
           third: currentData?.third ? "S" : "N",
           supplier_origin: currentData?.supplier_origin?.code,
           supplier_destination: currentData?.supplier_destination.code,
         },
         params: acronym,
+        projectId,
       }),
   });
 
@@ -77,6 +79,7 @@ export default function ProcessTransferComponentCreate({
       title={title}
       info={info}
       data={data}
+      project={activeProject}
       tableItems={data?.itens}
       tableTitle="Componentes"
       onReadQRCode={(e) => openModalQRCode(e)}

@@ -27,6 +27,7 @@ export default function ProcessTransferCreate({
     setData,
     suppliers,
     loading,
+    activeProject,
     openQRCode,
     openModalQRCode,
     handleConfirmClear,
@@ -58,16 +59,17 @@ export default function ProcessTransferCreate({
         next: PROCESS_FLOW.route[params].acronym_next,
       };
     },
-    submitTransfer: (currentData, acronym) =>
+    submitTransfer: (currentData, acronym, projectId) =>
       api.execute[PROCESS_FLOW.route.transfer.name].process.create({
         data: {
           spools: currentData?.spools,
-          process: currentData?.process,
+          process: acronym,
           third: currentData?.third ? "S" : "N",
           supplier_origin: currentData?.supplier_origin?.code,
           supplier_destination: currentData?.supplier_destination.code,
         },
         params: acronym,
+        projectId,
       }),
   });
 
@@ -77,6 +79,7 @@ export default function ProcessTransferCreate({
       title={title}
       info={info}
       data={data}
+      project={activeProject}
       tableItems={data?.spools}
       onReadQRCode={(e) => openModalQRCode(e)}
       onClear={(e) => handleConfirmClear(e)}

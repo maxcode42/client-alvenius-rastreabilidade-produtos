@@ -8,6 +8,8 @@ import Separator from "components/ui/separator";
 import PanelDefault from "components/ui/panel-default";
 import PanelPrimary from "components/ui/panel-primary";
 import HeaderPageTitle from "components/header-page-title";
+import ProjectBanner from "components/ui/project/project-banner";
+import ProjectCounters from "components/ui/project/project-counters";
 import CardItemsTransfer from "components/ui/card/card-items-transfer";
 
 export default function ProcessTransferListLayout({
@@ -22,11 +24,20 @@ export default function ProcessTransferListLayout({
   itensFiltered,
   status,
   types,
+  project = null,
+  counters = null,
 }) {
   return (
     <LayoutPage title={true} subTitle={subTitle}>
       <PanelDefault>
         <HeaderPageTitle title={title} text={info} />
+
+        {project?.id && (
+          <div className="flex w-full flex-col gap-2 pb-2">
+            <ProjectBanner project={project} />
+            <ProjectCounters counters={counters} />
+          </div>
+        )}
 
         <section className="w-full h-16 flex gap-4 flex-row justify-end items-center">
           <Search text={searchText} action={setSearchText} />
@@ -38,7 +49,7 @@ export default function ProcessTransferListLayout({
               className="w-full py-4 mt-2 rounded-sm text-lg text-center flex flex-row gap-2 
                 justify-center items-center bg-blue-700 text-blue-100  
                 hover:bg-blue-800 hover:text-blue-100 hover:shadow-blue-600/50 hover:shadow-md
-                disabled:bg-stone-300"
+                focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
               title="Criar transferência"
             >
               <PlusCircleIcon className="size-6 sm:size-8" />
@@ -84,7 +95,9 @@ export default function ProcessTransferListLayout({
                 </i>
               </div>
               <p className="font-semibold text-blue-950/50 px-4">
-                Nenhum registro cadastrado ou encontrado no sistema!
+                {project?.id
+                  ? "Nenhuma transferência neste projeto."
+                  : "Nenhum registro cadastrado ou encontrado no sistema!"}
               </p>
             </div>
           )}

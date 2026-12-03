@@ -8,6 +8,7 @@ import HeaderPageTitle from "components/header-page-title";
 import HeaderPageText from "components/header-page-text";
 import TextSupplier from "components/ui/text-supplier";
 import TableTransfer from "components/ui/table-transfer";
+import ProjectBanner from "components/ui/project/project-banner";
 import ProcessActionBar from "components/ui/process-action-bar";
 
 export default function ProcessTransferCreateLayout({
@@ -24,6 +25,7 @@ export default function ProcessTransferCreateLayout({
   saveDisabled = false,
   loading = false,
   openQRCode = false,
+  project = null,
   children,
 }) {
   return (
@@ -32,6 +34,12 @@ export default function ProcessTransferCreateLayout({
         <HeaderPageTitle title={title} text={info} />
 
         <Separator />
+
+        {project?.id && (
+          <div className="w-full pb-2">
+            <ProjectBanner project={project} />
+          </div>
+        )}
 
         <HeaderPageText>
           <h2 className="text-md sm:text-lg break-all font-bold pb-2">
