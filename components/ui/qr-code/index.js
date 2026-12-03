@@ -29,7 +29,8 @@ export default function QRCode({
       onClose={onClose}
       closeLabel="Fechar"
       tone="dark"
-      bodyClassName="flex flex-col items-center gap-2"
+      bodyClassName="flex flex-col items-center gap-3 py-3"
+      footerClassName="pt-3"
       footer={
         <QRCodeButton
           onClose={onClose}
