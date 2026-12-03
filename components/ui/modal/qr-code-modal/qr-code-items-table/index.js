@@ -17,9 +17,10 @@ export default function QRCodeItemsTable({
   actionCellClassName,
   deleteButtonClassName,
   deleteIconClassName,
+  className,
 }) {
   return (
-    <div className="flex flex-col py-4 mb-4">
+    <div className={twMerge("flex flex-col py-4 mb-4", className)}>
       <p className="text-md break-all font-bold">{title}</p>
       <div className="flex flex-col">
         <table className="text-sm w-full min-w-full border border-zinc-200 bg-white rounded-lg">

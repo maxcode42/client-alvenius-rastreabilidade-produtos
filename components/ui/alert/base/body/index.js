@@ -1,8 +1,8 @@
-export default function AlertBody({ message, children }) {
+export default function AlertBody({ message, compact = false, children }) {
   return (
     <section
       // className="w-full px-4 py-16"
-      className={`w-full px-4 py-16
+      className={`w-full px-4 ${compact ? "py-6" : "py-16"}
               opacity-0
               translate-y-4
               animate-scaleInCenter

@@ -69,6 +69,7 @@ export default function ModalShell({
   toolbarClassName,
   footerClassName,
   overlayClassName,
+  panelClassName,
   bodyClassName,
   children,
 }) {
@@ -110,6 +111,7 @@ export default function ModalShell({
         className={twMerge(
           "relative flex h-[calc(100dvh-2rem)] max-h-[calc(100dvh-2rem)] w-full max-w-md flex-col rounded-sm border p-4 shadow-xl focus:outline-none",
           colors.panel,
+          panelClassName,
         )}
       >
         <ModalCloseButton

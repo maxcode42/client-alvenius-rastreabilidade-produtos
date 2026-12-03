@@ -1,11 +1,11 @@
 import { Z_LAYERS } from "types/z-layers";
 
-export function AlertPanel({ openAlert, children }) {
+export function AlertPanel({ openAlert, compact = false, children }) {
   return (
     <div
       className={`
           fixed top-0 ${Z_LAYERS.alert} h-full flex flex-col items-center justify-center
-          bg-blue-950/50 w-full gap-2 px-4 
+          ${compact ? "bg-stone-900/60" : "bg-blue-950/50"} w-full gap-2 px-4 
           transform transition-all duration-300 ease-in-out 
           ${
             openAlert

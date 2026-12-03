@@ -1,6 +1,11 @@
 import { XIcon } from "lucide-react";
 
-export function AlertHeader({ setOpenAlert, title, children }) {
+export function AlertHeader({
+  setOpenAlert,
+  title,
+  compact = false,
+  children,
+}) {
   return (
     <div
       className={`w-full
@@ -19,7 +24,11 @@ export function AlertHeader({ setOpenAlert, title, children }) {
           <XIcon size={32} className="text-red-600/50" />
         </button>
       </div>
-      <section className="w-full px-4 py-4 border-b-2 border-950/50 flex flex-col items-center gap-4">
+      <section
+        className={`w-full px-4 border-b-2 border-950/50 flex flex-col items-center ${
+          compact ? "py-3 gap-3" : "py-4 gap-4"
+        }`}
+      >
         {children}
         <h3 className="text-2xl text-center">{title}</h3>
       </section>

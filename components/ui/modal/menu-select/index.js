@@ -1,96 +1,20 @@
-import Button from "components/ui/button";
-import { Z_LAYERS } from "types/z-layers";
-import { XCircleIcon, XIcon } from "lucide-react";
+import ModalShell, {
+  ModalFooterCloseButton,
+} from "components/ui/modal/modal-shell";
 
-export default function MenuSelect({
-  children,
-  title,
-  message,
-  openAlert,
-  actionClose,
-}) {
+export default function MenuSelect({ children, title, message, actionClose }) {
   return (
-    <div
-      className={`fixed inset-0 ${Z_LAYERS.modal} h-dvh overflow-y-auto bg-black flex flex-col items-center justify-start gap-2 px-4 pb-16 sm:pb-0`}
+    <ModalShell
+      title={title}
+      onClose={actionClose}
+      closeLabel="Fechar"
+      panelClassName="h-auto"
+      bodyClassName="flex flex-col items-center justify-center gap-3 py-3"
+      footerClassName="pt-3"
+      footer={<ModalFooterCloseButton onClose={actionClose} />}
     >
-      <div
-        className={`
-          fixed top-0 z-50 h-full flex flex-col items-center justify-center
-          bg-blue-950/50 w-full gap-2 px-4 
-          transform transition-all duration-300 ease-in-out 
-          ${
-            openAlert
-              ? "opacity-100 translate-y-0"
-              : "opacity-0 -translate-y-2 pointer-events-none"
-          }
-          `}
-      >
-        <div className="w-full max-w-md bg-stone-100 border-2 border-950/50 rounded-sm flex flex-col justify-center items-center p-4">
-          {/* header */}
-          <div
-            className={`w-full
-                opacity-0
-                translate-y-4
-                animate-scaleInCenter
-                [animation-delay:${120}ms]
-                animation-fill-mode:forwards
-              `}
-          >
-            <div className="flex flex-row justify-end items-center w-full">
-              <button
-                onClick={() => {
-                  actionClose();
-                }}
-                className="flex flex-row justify-center"
-              >
-                <XIcon size={32} className="text-red-600/50" />
-              </button>
-            </div>
-            <section className="w-full px-4 py-4 border-b-2 border-950/50 flex flex-col items-center gap-4">
-              <h3 className="text-2xl text-center">{title}</h3>
-            </section>
-          </div>
-          {/* body */}
-          <section
-            className={`w-full px-4 py-4 mt-4
-                      opacity-0
-                      translate-y-4
-                      animate-scaleInCenter
-                      [animation-delay:${120}ms]
-                      animation-fill-mode:forwards
-                      h-full flex flex-col justify-center items-center 
-                    `}
-          >
-            <p className={`${message?.length === 0 ?? "hidden"} text-lg`}>
-              {message}
-            </p>
-            {children}
-          </section>
-          {/* footer */}
-          <section
-            //className="w-full px-4 py-4 border-t-2 border-950/50"
-            className={`w-full px-4 py-4 border-t-2 border-950/50
-                      opacity-0
-                      translate-y-4
-                      animate-scaleInCenter
-                      [animation-delay:${120}ms]
-                      animation-fill-mode:forwards
-                    `}
-          >
-            <div className=" w-full h-full flex flex-row gap-4 py-4">
-              <Button
-                onClick={(e) => {
-                  actionClose(e);
-                }}
-                className="w-full gap-2 text-sm md:text-base"
-              >
-                <XCircleIcon className="size-5" aria-hidden="true" />
-                Fechar
-              </Button>
-            </div>
-          </section>
-        </div>
-      </div>
-    </div>
+      {message ? <p className="text-lg">{message}</p> : null}
+      {children}
+    </ModalShell>
   );
 }
