@@ -1,7 +1,4 @@
-import { XCircleIcon } from "lucide-react";
-import { twMerge } from "tailwind-merge";
-
-import Button from "components/ui/button";
+import { ModalFooterCloseButton } from "components/ui/modal/modal-shell";
 
 export default function QRCodeButton({
   onClose,
@@ -11,23 +8,15 @@ export default function QRCodeButton({
   children,
 }) {
   return (
-    <section className="sticky bottom-0 z-10 mt-auto w-full max-w-md flex flex-row bg-black py-3 gap-4 sm:w-1/2">
+    <section className="flex w-full flex-row gap-4">
       {children}
 
-      <Button
-        type="button"
+      <ModalFooterCloseButton
+        onClose={onClose}
+        label={closeLabel}
         title={closeTitle}
-        onClick={() => onClose?.()}
-        className={twMerge(
-          `${children ? "w-1/2" : "w-full"} min-h-16 gap-2 flex flex-row px-3 truncate 
-        text-base text-center items-center justify-center rounded-sm border-stone-300 bg-white text-stone-900 
-        hover:bg-stone-100 hover:text-stone-900`,
-          closeButtonClassName,
-        )}
-      >
-        <XCircleIcon className="size-5" aria-hidden="true" />
-        {closeLabel}
-      </Button>
+        className={`${children ? "w-1/2" : "w-full"} ${closeButtonClassName ?? ""}`}
+      />
     </section>
   );
 }

@@ -1,6 +1,6 @@
 import { useActiveProject } from "hooks/use-project";
+import ModalShell from "components/ui/modal/modal-shell";
 import QRCodeBody from "./qr-code-body";
-import QRCodePanel from "./qr-code-panel";
 import QRCodeHeader from "./qr-code-header";
 import QRCodeFooter from "./qr-code-footer";
 import QRCodeCamera from "./qr-code-camera";
@@ -24,8 +24,22 @@ export default function QRCode({
   const currentProject = project ?? activeProject;
 
   return (
-    <QRCodePanel>
-      <QRCodeHeader title={title} project={currentProject}>
+    <ModalShell
+      title={title}
+      onClose={onClose}
+      closeLabel="Fechar"
+      tone="dark"
+      bodyClassName="flex flex-col items-center gap-2"
+      footer={
+        <QRCodeButton
+          onClose={onClose}
+          closeButtonClassName={closeButtonClassName}
+        >
+          {actions}
+        </QRCodeButton>
+      }
+    >
+      <QRCodeHeader project={currentProject}>
         <QRCodeCamera
           isOpen={isOpen}
           paused={paused}
@@ -35,13 +49,6 @@ export default function QRCode({
       </QRCodeHeader>
       <QRCodeBody>{children}</QRCodeBody>
       {showFooter && <QRCodeFooter lastResult={lastResult} />}
-
-      <QRCodeButton
-        onClose={onClose}
-        closeButtonClassName={closeButtonClassName}
-      >
-        {actions}
-      </QRCodeButton>
-    </QRCodePanel>
+    </ModalShell>
   );
 }

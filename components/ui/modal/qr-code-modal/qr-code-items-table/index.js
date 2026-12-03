@@ -20,7 +20,7 @@ export default function QRCodeItemsTable({
 }) {
   return (
     <div className="flex flex-col py-4 mb-4">
-      <p className="text-md sm:text-lg break-all font-bold">{title}</p>
+      <p className="text-md break-all font-bold">{title}</p>
       <div className="flex flex-col">
         <table className="text-sm w-full min-w-full border border-zinc-200 bg-white rounded-lg">
           <thead>
@@ -52,23 +52,23 @@ export default function QRCodeItemsTable({
               >
                 <td
                   className={twMerge(
-                    "px-1 py-1 text-xs sm:text-sm md:text-base text-center text-zinc-800",
+                    "px-1 py-1 text-xs text-center text-zinc-800",
                     indexCellClassName,
                   )}
                 >
                   {index + 1}
                 </td>
-                <td className="px-1 py-1 text-xs sm:text-sm md:text-base text-zinc-800">
+                <td className="px-1 py-1 text-xs text-zinc-800">
                   {getCode(item)}
                 </td>
                 {showDescription && (
-                  <td className="px-1 py-1 text-xs sm:text-sm md:text-base text-zinc-800">
+                  <td className="px-1 py-1 text-xs text-zinc-800">
                     {getDescription(item)}
                   </td>
                 )}
                 <td
                   className={twMerge(
-                    "px-1 py-1 text-xs sm:text-sm md:text-base text-zinc-800",
+                    "px-1 py-1 text-xs text-zinc-800",
                     actionCellClassName,
                   )}
                 >

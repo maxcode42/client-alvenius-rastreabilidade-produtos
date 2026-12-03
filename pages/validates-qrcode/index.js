@@ -1,10 +1,15 @@
-import { Fragment, useCallback, useEffect } from "react";
+import { useCallback, useEffect } from "react";
 import { AsteriskIcon } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 
 import { useQRCode } from "hooks/qr-code-context";
 import { useAlert } from "hooks/alert-context";
 import { useQRCodeScanner } from "hooks/use-qr-code-scanner";
+import LayoutPage from "components/layout-page";
+import PanelDefault from "components/ui/panel-default";
+import HeaderPageTitle from "components/header-page-title";
+import ProjectBanner from "components/ui/project/project-banner";
+import { useActiveProject } from "hooks/use-project";
 import QRCode from "components/ui/qr-code";
 import QRCodeTriggerButton from "components/ui/qr-code/qr-code-trigger-button";
 
@@ -183,6 +188,7 @@ function ValidatesQRcode() {
     setMessage(null);
   }, [setMessage, setOpenAlert, setTitle, setType]);
 
+  const activeProject = useActiveProject();
   const { isOpen, isPaused, lastResult, handleScan, handleClose } =
     useQRCodeScanner({
       onExtract: validateQRCode,
@@ -226,7 +232,14 @@ function ValidatesQRcode() {
   }, []);
 
   return (
-    <Fragment>
+    <LayoutPage title={true} subTitle="Validar QRCode">
+      <PanelDefault>
+        <HeaderPageTitle
+          title="Validar QRCode"
+          text="Ler QRCode e validar campos spool e componentes"
+        />
+        <ProjectBanner project={activeProject} />
+      </PanelDefault>
       <QRCode
         isOpen={isOpen}
         paused={isPaused}
@@ -244,17 +257,19 @@ function ValidatesQRcode() {
           </p>
         </div>
 
-        <div className="w-full h-16 flex gap-4 flex-row items-center justify-center">
-          <div className="w-1/2 md:w-1/4 sm:w-full h-16 flex gap-4 flex-row items-center justify-center">
+        <div className="w-full flex flex-row items-center justify-center pt-2">
+          <div className="w-full flex flex-row items-center justify-center">
             <QRCodeTriggerButton
               onClick={(e) => openModalQRCode(e)}
               title="Ler QRCode."
-              labelClassName="text-xs sm:text-base"
+              className="w-auto min-h-12 flex-row gap-2 whitespace-nowrap px-4 text-sm sm:flex-row sm:gap-2 sm:text-sm"
+              labelClassName="whitespace-nowrap"
+              iconClassName="size-5"
             />
           </div>
         </div>
       </QRCode>
-    </Fragment>
+    </LayoutPage>
   );
 }
 
