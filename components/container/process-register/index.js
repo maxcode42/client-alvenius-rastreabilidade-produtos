@@ -26,8 +26,8 @@ export default function ProcessRegister({ title = "", info = "", route }) {
   } = useProcessRegister({ route });
 
   return (
-    <LayoutPage title={true} subTitle={title}>
-      <PanelDefault>
+    <LayoutPage title={true} subTitle={title} fit>
+      <PanelDefault fit>
         <HeaderPageTitle title={"SPOOL"} text={info} />
 
         <Separator />
@@ -40,7 +40,7 @@ export default function ProcessRegister({ title = "", info = "", route }) {
           <TextSpool spool={currentSpool} />
         </HeaderPageText>
 
-        <PanelPrimary className="mt-2">
+        <PanelPrimary fit className="mt-2">
           <Table items={itens} />
         </PanelPrimary>
 

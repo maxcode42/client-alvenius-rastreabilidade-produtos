@@ -1,7 +1,8 @@
 import PanelDefault from "components/ui/panel-default";
 import ButtonsMenu from "components/ui/buttons-menu";
 import LayoutPage from "components/layout-page";
-import Separator from "components/ui/separator";
+import PagePrompt from "components/ui/page-prompt";
+import ScrollArea from "components/ui/scroll-area";
 import ProjectBanner from "components/ui/project/project-banner";
 import ProjectsModal from "components/ui/project/projects-modal";
 
@@ -23,39 +24,36 @@ function Modules() {
     .filter((item) => item.key !== "site-alvenius");
 
   return (
-    <LayoutPage title={true} subTitle="Processos">
-      <PanelDefault>
-        <div className="w-full">
-          <h3 className="text-2xl text-center font-semibold py-4">
-            Clique no que deseja fazer
-          </h3>
-        </div>
-        <Separator />
+    <LayoutPage title={true} subTitle="Processos" fit>
+      <PanelDefault fit innerScroll>
+        <PagePrompt />
 
-        <div className="w-full pb-2">
+        <div className="w-full shrink-0 pb-2">
           <ProjectBanner
             project={activeProject}
             onChangeProject={openProjects}
           />
         </div>
 
-        <ul className="grid w-full min-w-full grid-cols-1 gap-4 lg:grid-cols-2">
-          {modules.map((item, index) => (
-            <li
-              key={item.key}
-              className={`flex min-h-28 w-full ${
-                modules.length % 2 === 1 && index === modules.length - 1
-                  ? "lg:col-span-2"
-                  : ""
-              }`}
-            >
-              <ButtonsMenu
-                item={item}
-                renderType={RENDER_TYPE[item.type ?? "button"]}
-              />
-            </li>
-          ))}
-        </ul>
+        <ScrollArea>
+          <ul className="grid w-full min-w-full grid-cols-1 gap-4 lg:grid-cols-2">
+            {modules.map((item, index) => (
+              <li
+                key={item.key}
+                className={`flex min-h-28 w-full ${
+                  modules.length % 2 === 1 && index === modules.length - 1
+                    ? "lg:col-span-2"
+                    : ""
+                }`}
+              >
+                <ButtonsMenu
+                  item={item}
+                  renderType={RENDER_TYPE[item.type ?? "button"]}
+                />
+              </li>
+            ))}
+          </ul>
+        </ScrollArea>
       </PanelDefault>
       <ProjectsModal {...modalProps} />
     </LayoutPage>

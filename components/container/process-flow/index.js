@@ -31,8 +31,8 @@ export default function ProcessFlow({ info = "", route }) {
   const [enabled, setEnabled] = useState(false);
 
   return (
-    <LayoutPage title={true} subTitle={routeName}>
-      <PanelDefault>
+    <LayoutPage title={true} subTitle={routeName} fit>
+      <PanelDefault fit>
         <HeaderPageTitle title={"Processo"} text={info} />
 
         <HeaderPageButtons

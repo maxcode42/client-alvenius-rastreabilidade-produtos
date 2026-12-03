@@ -29,8 +29,8 @@ export default function ProcessTransferCreateLayout({
   children,
 }) {
   return (
-    <LayoutPage title={true} subTitle={subTitle}>
-      <PanelDefault>
+    <LayoutPage title={true} subTitle={subTitle} fit>
+      <PanelDefault fit>
         <HeaderPageTitle title={title} text={info} />
 
         <Separator />

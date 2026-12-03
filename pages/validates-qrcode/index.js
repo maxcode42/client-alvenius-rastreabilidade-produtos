@@ -232,8 +232,8 @@ function ValidatesQRcode() {
   }, []);
 
   return (
-    <LayoutPage title={true} subTitle="Validar QRCode">
-      <PanelDefault>
+    <LayoutPage title={true} subTitle="Validar QRCode" fit>
+      <PanelDefault fit>
         <HeaderPageTitle
           title="Validar QRCode"
           text="Ler QRCode e validar campos spool e componentes"

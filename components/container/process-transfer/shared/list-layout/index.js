@@ -28,8 +28,8 @@ export default function ProcessTransferListLayout({
   counters = null,
 }) {
   return (
-    <LayoutPage title={true} subTitle={subTitle}>
-      <PanelDefault>
+    <LayoutPage title={true} subTitle={subTitle} fit>
+      <PanelDefault fit>
         <HeaderPageTitle title={title} text={info} />
 
         {project?.id && (

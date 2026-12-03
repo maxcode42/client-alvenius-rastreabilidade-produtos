@@ -2,8 +2,8 @@ import { QrCodeIcon } from "lucide-react";
 
 export default function Table({ items }) {
   return (
-    <table className="text-sm w-full min-w-full border border-stone-200 bg-white rounded-lg">
-      <thead>
+    <table className="text-sm w-full min-w-full h-full border border-stone-200 bg-white rounded-lg">
+      <thead className="sticky top-0 z-10">
         <tr className="bg-stone-200">
           <th
             colSpan={4}
@@ -29,9 +29,9 @@ export default function Table({ items }) {
       </thead>
       <tbody className="divide-y divide-stone-200">
         {(!items || items.length === 0) && (
-          <tr>
-            <td colSpan={4} className="px-2 py-6">
-              <p className="flex flex-col items-center gap-2 text-center text-sm text-stone-600">
+          <tr className="h-full">
+            <td colSpan={4} className="h-full px-2 py-6 align-middle">
+              <p className="flex h-full min-h-24 flex-col items-center justify-center gap-2 text-center text-sm text-stone-600">
                 <QrCodeIcon
                   className="size-8 text-stone-500"
                   aria-hidden="true"
@@ -73,7 +73,9 @@ export default function Table({ items }) {
           </tr>
         ))}
       </tbody>
-      <tfoot className={items?.length === 0 ? "hidden" : ""}>
+      <tfoot
+        className={`sticky bottom-0 z-10 ${items?.length === 0 ? "hidden" : ""}`}
+      >
         <tr className="bg-stone-200">
           <td className="px-2 py-3 text-center text-xs font-bold uppercase tracking-wider text-stone-600">
             {items?.length || 0}
