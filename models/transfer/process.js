@@ -1,25 +1,33 @@
 import responseProtheus from "adapters/api-protheus/response";
 import apiProtheus from "infra/provider/api-protheus";
 
+import { assertValidProjectId, scopeToProject } from "./project-scope";
+
 async function runInsertAPIProtheus(data) {
   const results = await apiProtheus.execute.transfer.process.create(data);
 
   return results;
 }
 
-async function findAll(tokenProtheus, params) {
+async function findAll(tokenProtheus, params, projectId) {
+  assertValidProjectId(projectId);
+
   const response = await apiProtheus.execute.transfer.process.read({
     tokenProtheus,
     params,
+    projectId,
   });
 
-  const results = await responseProtheus.execute.parseTransfer(response);
+  const parsed = await responseProtheus.execute.parseTransfer(response);
 
-  return results;
+  return scopeToProject(parsed, projectId);
 }
 
 async function create(tokenProtheus, transferInputValues, params) {
+  assertValidProjectId(transferInputValues?.projectId);
+
   const dataObject = {
+    projeto: transferInputValues.projectId,
     spools: transferInputValues.spools,
     fornecedor: {
       origem: String(transferInputValues?.supplier_origin),

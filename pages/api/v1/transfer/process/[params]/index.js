@@ -19,7 +19,11 @@ async function getHandler(req, res) {
 
   const sessionObject = await session.findOneValidByToken(token);
 
-  const results = await transfer.findAll(sessionObject.token_protheus, params);
+  const results = await transfer.findAll(
+    sessionObject.token_protheus,
+    params,
+    req?.query?.projectId,
+  );
 
   if (results === true) {
     await controller.clearSessionCookie(res);

@@ -1,4 +1,5 @@
 import apiProtheus from "infra/provider/api-protheus";
+import { assertValidProjectId } from "models/transfer/project-scope";
 
 async function runInsertAPIProtheus(registerInputValues) {
   const results =
@@ -22,6 +23,8 @@ function normalizedText(text) {
 }
 
 async function create(registerInputValues, tokenProtheus) {
+  assertValidProjectId(registerInputValues?.projectId);
+
   const componentes = registerInputValues?.itens?.map((item) => ({
     COD_PRODUTO: String(normalizeAlphanumeric(item?.codigo)),
     DESC: String(normalizedText(item?.descricao)),
@@ -32,6 +35,7 @@ async function create(registerInputValues, tokenProtheus) {
 
   const registerObject = {
     QrCode: {
+      PROJETO: registerInputValues.projectId,
       SPOOL: String(normalizeAlphanumeric(registerInputValues?.spool?.codigo)),
       DESC: String(normalizedText(registerInputValues?.spool?.descricao)),
       Componentes: componentes,
