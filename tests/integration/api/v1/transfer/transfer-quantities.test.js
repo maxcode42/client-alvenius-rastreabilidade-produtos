@@ -1,0 +1,94 @@
+import orchestrator from "tests/orchestrator";
+
+import { STATUS_CODE } from "types/status-code";
+
+const PROJECT_A = "PRJ-2026-0414";
+const PROJECT_B = "PRJ-2026-0427";
+
+const ROUTES = {
+  "transfer/process/CA": "/api/v1/transfer/process/CA",
+  "transfer/component": "/api/v1/transfer/component",
+};
+
+let token;
+
+beforeAll(async () => {
+  await orchestrator.waitForAllServices();
+  await orchestrator.clearDatabase();
+  await orchestrator.runPendingMigrations();
+
+  token = (await orchestrator.createAuth()).token;
+});
+
+function get(path, query = "") {
+  return orchestrator.fetchToExecute({
+    path: `${path}${query}`,
+    method: "GET",
+    token,
+  });
+}
+
+function byStatus(quantities) {
+  return Object.fromEntries(
+    quantities.map((q) => [q.status_acronym, q.quantity]),
+  );
+}
+
+describe.each(Object.entries(ROUTES))("GET '/api/v1/%s'", (_name, path) => {
+  test("com projectId retorna quantities e total do projeto", async () => {
+    const response = await get(path, `?projectId=${PROJECT_A}`);
+    const body = await response.json();
+
+    expect(response.status).toBe(STATUS_CODE.SUCCESS);
+    expect(body.status_list.map((s) => s.acronym)).toEqual([
+      "SC",
+      "PV",
+      "RO",
+      "NF",
+      "EM",
+    ]);
+    expect(body.total).toBe(body.results.length);
+    expect(body.results.every((i) => i.project?.id === PROJECT_A)).toBe(true);
+    expect(byStatus(body.quantities)).toEqual({
+      SC: 1,
+      PV: 1,
+      RO: 0,
+      NF: 0,
+      EM: 1,
+    });
+    expect(body.total).toBe(3);
+  });
+
+  test("outro projeto tem quantities próprias", async () => {
+    const response = await get(path, `?projectId=${PROJECT_B}`);
+    const body = await response.json();
+
+    expect(response.status).toBe(STATUS_CODE.SUCCESS);
+    expect(body.results.every((i) => i.project?.id === PROJECT_B)).toBe(true);
+    expect(byStatus(body.quantities)).toEqual({
+      SC: 0,
+      PV: 0,
+      RO: 1,
+      NF: 1,
+      EM: 0,
+    });
+    expect(body.total).toBe(2);
+  });
+
+  test("projeto sem itens retorna quantities zeradas e total 0", async () => {
+    const response = await get(path, "?projectId=PRJ-2026-0450");
+    const body = await response.json();
+
+    expect(response.status).toBe(STATUS_CODE.SUCCESS);
+    expect(body.results).toEqual([]);
+    expect(body.total).toBe(0);
+    expect(body.quantities).toHaveLength(5);
+    expect(body.quantities.every((q) => q.quantity === 0)).toBe(true);
+  });
+
+  test("sem projectId retorna 400", async () => {
+    const response = await get(path);
+
+    expect(response.status).toBe(STATUS_CODE.BAD_REQUEST);
+  });
+});

@@ -8,6 +8,7 @@ require("dotenv").config({
 const { getProtheusBaseURL } = require("../../../infra/config/env");
 const { createRouteRegistry } = require("../server/route-registry");
 const { createHttpServer } = require("../server/http-server");
+const rotatingSpool = require("./rotating-spool");
 
 /* extrai porta da BASE_URL */
 function extractPortFromURL(url) {
@@ -52,6 +53,17 @@ function createProtheusMockServer({ port } = {}) {
           routes,
         }),
       );
+    });
+
+    on("GET", "/__mock/rotating-spool", async (_req, res) => {
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(JSON.stringify(rotatingSpool.snapshot()));
+    });
+
+    on("POST", "/__mock/rotating-spool/reset", async (_req, res) => {
+      rotatingSpool.reset();
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(JSON.stringify(rotatingSpool.snapshot()));
     });
 
     on("POST", "/__mock/sync", async (_req, res) => {

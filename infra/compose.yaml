@@ -19,6 +19,7 @@ services:
       - "../.env.development"
     environment:
       - PORT=4001
+      - MOCK_ROTATING_SPOOL=${MOCK_ROTATING_SPOOL:-false}
     command: ["node", "--watch", "tests/mocks/start-mock.js"]
     healthcheck:
       test:
@@ -47,6 +48,7 @@ services:
       - "../.env.development"
     environment:
       - PORT=4002
+      - MOCK_ROTATING_SPOOL=${MOCK_ROTATING_SPOOL:-false}
     command: ["node", "--watch", "tests/mocks/start-mock.js"]
     healthcheck:
       test:

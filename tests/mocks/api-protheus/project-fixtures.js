@@ -128,6 +128,8 @@ const TRANSFER_PROJECT_BY_CODE = {
   "000001": { id: "PRJ-2026-0414", dateEnd: "" },
   "000002": { id: "PRJ-2026-0414", dateEnd: "2026-09-10" },
   "000003": { id: "PRJ-2026-0427", dateEnd: "" },
+  "000004": { id: "PRJ-2026-0414", dateEnd: "2026-08-20" },
+  "000005": { id: "PRJ-2026-0427", dateEnd: "" },
 };
 
 function findProject(id) {
