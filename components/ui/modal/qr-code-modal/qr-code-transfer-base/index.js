@@ -4,6 +4,7 @@ import Separator from "components/ui/separator";
 import QRCodeRadioQuestion from "components/ui/qr-code/qr-code-radio-question";
 
 import { useQRCodeScanner } from "hooks/use-qr-code-scanner";
+import { INTERNAL_SUPPLIER, isInternalSupplier } from "types/internal-supplier";
 
 export default function QRCodeTransferBase({
   data,
@@ -52,7 +53,12 @@ export default function QRCodeTransferBase({
                 name: "third",
                 value: true,
                 checked: data?.third,
-                onChange: () => setData({ ...data, third: true }),
+                onChange: () =>
+                  setData({
+                    ...data,
+                    third: true,
+                    supplier_origin: INTERNAL_SUPPLIER,
+                  }),
                 className: "px-0 py-0 border-none",
               },
               {
@@ -61,7 +67,14 @@ export default function QRCodeTransferBase({
                 name: "third",
                 value: false,
                 checked: !data?.third,
-                onChange: () => setData({ ...data, third: false }),
+                onChange: () =>
+                  setData({
+                    ...data,
+                    third: false,
+                    supplier_origin: isInternalSupplier(data?.supplier_origin)
+                      ? null
+                      : data?.supplier_origin,
+                  }),
                 className: "px-0 py-0 border-none",
               },
             ]}
@@ -82,6 +95,7 @@ export default function QRCodeTransferBase({
             focus:shadow-md focus:shadow-blue-300/50 w-full
              ${data?.third ? "disabled text-stone-400" : ""}
             `}
+              value={data?.supplier_origin?.code ?? ""}
               onChange={(e) =>
                 setData({
                   ...data,
@@ -93,6 +107,12 @@ export default function QRCodeTransferBase({
               disabled={data?.third}
             >
               <option value="">Selecione...</option>
+              {data?.third && (
+                <option value={INTERNAL_SUPPLIER.code}>
+                  {INTERNAL_SUPPLIER.code} - {INTERNAL_SUPPLIER.store} -{" "}
+                  {INTERNAL_SUPPLIER.name}
+                </option>
+              )}
               {suppliers?.origin?.map((item) => (
                 <option
                   className="max-w-xs truncate"
@@ -115,6 +135,7 @@ export default function QRCodeTransferBase({
             border-2 border-stone-300/50 placeholder:text-gray-400 
             focus:border-blue-600/50 focus:ring-0 focus:ring-blue-200 
             focus:shadow-md focus:shadow-blue-300/50 w-full"
+              value={data?.supplier_destination?.code ?? ""}
               onChange={(e) =>
                 setData({
                   ...data,

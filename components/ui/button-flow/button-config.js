@@ -16,8 +16,7 @@ export function getButtonAttributes({
         buttonDisabled ||
         PROCESS_STATUS.acronym.sucata !== item?.status_acronym,
       process_next: PROCESS_STATUS.acronym.reservado,
-      class_name: `disabled:text-amber-100/50 bg-amber-500 text-amber-100 
-                  hover:bg-amber-800 hover:text-amber-100 hover:shadow-amber-600`,
+      class_name: "bg-amber-700 text-white hover:bg-amber-800",
       icon: "PackageCheck",
     },
     EX: {
@@ -27,8 +26,7 @@ export function getButtonAttributes({
         buttonDisabled ||
         PROCESS_STATUS.acronym.reservado !== item?.status_acronym,
       process_next: PROCESS_STATUS.acronym.executando,
-      class_name: `disabled:text-amber-100/50 bg-amber-500 text-amber-100 
-                  hover:bg-amber-800 hover:text-amber-100 hover:shadow-amber-600`,
+      class_name: "bg-amber-700 text-white hover:bg-amber-800",
       icon: "PlayIcon",
     },
     PU: {
@@ -38,8 +36,7 @@ export function getButtonAttributes({
         buttonDisabled ||
         PROCESS_STATUS.acronym.executando !== item?.status_acronym,
       process_next: PROCESS_STATUS.acronym.pausado,
-      class_name: `disabled:text-orange-100/50 bg-orange-500 text-orange-100
-                   hover:bg-orange-800 hover:text-orange-100 hover:shadow-orange-400`,
+      class_name: "bg-orange-700 text-white hover:bg-orange-800",
       icon: "PauseIcon",
     },
     CO: {
@@ -49,8 +46,7 @@ export function getButtonAttributes({
         buttonDisabled ||
         PROCESS_STATUS.acronym.pausado !== item?.status_acronym,
       process_next: PROCESS_STATUS.acronym.continua,
-      class_name: `disabled:text-orange-100/50 bg-orange-500 text-orange-100
-                   hover:bg-orange-800 hover:text-orange-100 hover:shadow-orange-600`,
+      class_name: "bg-orange-700 text-white hover:bg-orange-800",
       icon: "StepForwardIcon",
     },
     FI: {
@@ -60,8 +56,7 @@ export function getButtonAttributes({
         buttonDisabled ||
         PROCESS_STATUS.acronym.executando !== item?.status_acronym,
       process_next: PROCESS_STATUS.acronym.finalizado,
-      class_name: `disabled:text-green-100/50 bg-green-600 text-green-100
-                   hover:bg-green-800 hover:text-green-100 hover:shadow-green-500`,
+      class_name: "bg-green-700 text-white hover:bg-green-800",
       icon: "CheckCircleIcon",
     },
     RO: {
@@ -73,8 +68,7 @@ export function getButtonAttributes({
         (!displayButtonsOnCard &&
           data?.qualityText?.length < TEXT_AREA_CHARACTERS_MIN),
       process_next: PROCESS_STATUS.acronym.romaneio,
-      class_name: `disabled:text-sky-100/50 bg-sky-600 text-sky-100
-                   hover:bg-sky-800 hover:text-sky-100 hover:shadow-sky-500
+      class_name: `bg-sky-700 text-white hover:bg-sky-800
                   ${data?.accordance && !data?.reversible ? "" : "hidden"}
                   `,
       icon: "CheckCheckIcon",
@@ -87,8 +81,7 @@ export function getButtonAttributes({
         PROCESS_STATUS.acronym.finalizado !== item?.status_acronym ||
         data?.qualityText?.length < TEXT_AREA_CHARACTERS_MIN,
       process_next: PROCESS_STATUS.acronym.reverte,
-      class_name: `disabled:text-lime-100/50 bg-lime-500 text-lime-100
-                   hover:bg-lime-800 hover:text-lime-100 hover:shadow-lime-600
+      class_name: `bg-lime-700 text-white hover:bg-lime-800
                   ${!data?.accordance && data?.reversible ? "" : "hidden"}
                   `,
       icon: "Repeat2Icon",
@@ -101,8 +94,7 @@ export function getButtonAttributes({
         PROCESS_STATUS.acronym.finalizado !== item?.status_acronym ||
         data?.qualityText?.length < TEXT_AREA_CHARACTERS_MIN,
       process_next: PROCESS_STATUS.acronym.sucata,
-      class_name: `disabled:text-red-100/50 bg-red-500 text-red-100 
-                  hover:bg-red-800 hover:text-red-100 hover:shadow-red-600
+      class_name: `bg-red-600 text-white hover:bg-red-700
                   ${!data?.accordance && !data?.reversible ? "" : "hidden"}
                   `,
       icon: "RefreshCwOffIcon",

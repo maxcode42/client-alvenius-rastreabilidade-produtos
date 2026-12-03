@@ -7,7 +7,11 @@ import { formatSpoolTransferTitle } from "util/formatters/transfer";
 import { QRCODE_TYPES } from "types/qr-code-reading";
 import { PROCESS_FLOW } from "types/process-flow";
 
-import { useProcessTransferCreate } from "hooks/use-process-transfer-create";
+import {
+  getTransferSuppliers,
+  isTransferSaveAllowed,
+  useProcessTransferCreate,
+} from "hooks/use-process-transfer-create";
 
 import api from "infra/provider/api-web";
 
@@ -50,7 +54,7 @@ export default function ProcessTransferCreate({
       supplier_origin: null,
       spools: null,
       process: null,
-      third: true,
+      third: false,
     },
     getSupplierAcronyms: () => {
       if (!params || !PROCESS_FLOW.route[params]) return null;
@@ -59,18 +63,21 @@ export default function ProcessTransferCreate({
         next: PROCESS_FLOW.route[params].acronym_next,
       };
     },
-    submitTransfer: (currentData, acronym, projectId) =>
-      api.execute[PROCESS_FLOW.route.transfer.name].process.create({
+    submitTransfer: (currentData, acronym, projectId) => {
+      const suppliers = getTransferSuppliers(currentData);
+
+      return api.execute[PROCESS_FLOW.route.transfer.name].process.create({
         data: {
           spools: currentData?.spools,
           process: acronym,
           third: currentData?.third ? "S" : "N",
-          supplier_origin: currentData?.supplier_origin?.code,
-          supplier_destination: currentData?.supplier_destination.code,
+          supplier_origin: suppliers.origin,
+          supplier_destination: suppliers.destination,
         },
         params: acronym,
         projectId,
-      }),
+      });
+    },
   });
 
   return (
@@ -84,8 +91,12 @@ export default function ProcessTransferCreate({
       onReadQRCode={(e) => openModalQRCode(e)}
       onClear={(e) => handleConfirmClear(e)}
       onSave={(e) => handlerData(e)}
-      clearDisabled={!data?.spools && !data?.supplier}
-      saveDisabled={!data?.spools && !data?.supplier}
+      clearDisabled={
+        !data?.spools?.length &&
+        !data?.supplier_origin &&
+        !data?.supplier_destination
+      }
+      saveDisabled={!isTransferSaveAllowed(data, data?.spools)}
       loading={loading}
       openQRCode={openQRCode}
     >

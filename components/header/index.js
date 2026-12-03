@@ -110,8 +110,8 @@ export default function Header() {
       className={`flex flex-col w-full h-36 shadow-blue-600/50 shadow-md lg:overflow-hidden inset-0 ${open ? "z-50" : "z-10"} relative lg:fixed`}
     >
       <div
-        className="relative z-50 flex flex-row w-full h-full gap-2 sm:gap-4 lg:gap-2 xl:gap-4 2xl:gap-0 px-4 sm:px-6 lg:px-3 xl:px-10 2xl:px-[max(4rem,calc((100%-96rem)/2))]
-       justify-between lg:justify-center items-center bg-zinc-300 lg:overflow-hidden"
+        className={`relative z-50 flex flex-row w-full h-full gap-2 sm:gap-4 lg:gap-2 xl:gap-4 2xl:gap-0 px-4 sm:px-6 lg:px-3 xl:px-10 2xl:px-[max(4rem,calc((100%-96rem)/2))]
+       ${user ? "justify-between lg:justify-center" : "justify-start"} items-center bg-zinc-300 lg:overflow-hidden`}
       >
         <div className="relative z-[60] flex flex-col min-w-16 flex-1 lg:flex-none shrink-0 h-full justify-center items-start">
           <div className="relative flex flex-row items-center h-11 min-w-0">
@@ -129,13 +129,13 @@ export default function Header() {
               </div>
             </div>
             <h2
-              aria-hidden={isHome ? "true" : undefined}
-              className={`${isHome ? "max-lg:hidden invisible" : ""} min-w-0 truncate whitespace-nowrap font-semibold text-sm min-[400px]:text-base sm:text-2xl leading-8 py-0 uppercase lg:max-2xl:hidden`}
+              aria-hidden={isHome || !user ? "true" : undefined}
+              className={`${!user ? "hidden" : isHome ? "max-lg:hidden invisible" : ""} min-w-0 truncate whitespace-nowrap font-semibold text-sm min-[400px]:text-base sm:text-2xl leading-8 py-0 uppercase lg:max-2xl:hidden`}
             >
               {titleDefault}
             </h2>
             <HeaderDivider
-              className={`hidden 2xl:block ml-10 mr-4 ${showNav && !isHome ? "" : "invisible"}`}
+              className={`${user ? "hidden 2xl:block" : "hidden"} ml-10 mr-4 ${user && showNav && !isHome ? "" : "invisible"}`}
             />
           </div>
         </div>

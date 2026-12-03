@@ -54,6 +54,8 @@ export default function ProcessTransferFlow({ title = "", info = "", route }) {
     loading,
     status,
     counters,
+    quantities,
+    total,
   } = useProcessTransferList({ route, fetchFn, filterFn });
 
   return (
@@ -71,6 +73,8 @@ export default function ProcessTransferFlow({ title = "", info = "", route }) {
       types="process"
       project={activeProject}
       counters={counters}
+      quantities={quantities}
+      total={total}
     />
   );
 }

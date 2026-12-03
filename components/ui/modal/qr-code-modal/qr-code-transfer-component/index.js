@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 import QRCodeTransferBase from "../qr-code-transfer-base";
 
@@ -11,6 +11,8 @@ export default function QRCodeTransferComponent({
   types = "spool",
 }) {
   const { itens } = useQRCode();
+  // `itens` persiste no contexto; ao remontar a modal, não reprocessar o que já foi adicionado.
+  const processedItens = useRef(itens);
 
   function removeItem(e, index) {
     e.preventDefault();
@@ -21,6 +23,9 @@ export default function QRCodeTransferComponent({
   }
 
   useEffect(() => {
+    if (itens === processedItens.current) return;
+    processedItens.current = itens;
+
     if (!itens || itens.length === 0) return;
 
     setData((prev) => ({

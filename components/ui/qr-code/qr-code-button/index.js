@@ -8,7 +8,7 @@ export default function QRCodeButton({
   children,
 }) {
   return (
-    <section className="flex w-full flex-row gap-4">
+    <section className="flex w-full flex-row gap-2">
       {children}
 
       <ModalFooterCloseButton
