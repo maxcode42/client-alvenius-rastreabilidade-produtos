@@ -1,6 +1,7 @@
 import { PROCESS_STATUS } from "types/process-status";
 
 import CardItemTransfer from "../card-item-transfer";
+import CardBase from "../card-base";
 
 export default function CardItemsTransfer({ items, status, types, children }) {
   if (!items || items?.length === 0) return null;
@@ -10,12 +11,10 @@ export default function CardItemsTransfer({ items, status, types, children }) {
       {children}
 
       {items?.map((item, index) => (
-        <li
+        <CardBase
           key={String(item?.codigo).concat(index)}
           className={`
-            w-full min-w-0 transition border-2 border-stone-200 
-            shadow-stone-200 shadow-lg rounded-lg px-2 py-2 overflow-hidden 
-            hover:shadow-blue-600/50 hover:shadow-md hover:bg-stone-50
+            w-full min-w-0
             opacity-0
             translate-y-4
             animate-fadeInDown
@@ -34,7 +33,7 @@ export default function CardItemsTransfer({ items, status, types, children }) {
             status={status}
             types={types}
           />
-        </li>
+        </CardBase>
       ))}
     </ul>
   );

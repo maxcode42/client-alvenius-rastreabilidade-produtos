@@ -1,5 +1,6 @@
 import CardItemsButton from "../card-items-button";
 import CardItem from "../card-item";
+import CardBase from "../card-base";
 import ProjectTag from "components/ui/project/project-tag";
 
 import { useQRCode } from "hooks/qr-code-context";
@@ -54,12 +55,10 @@ export default function CardItems({ items, enabled, children }) {
       {children}
 
       {items?.map((item, index) => (
-        <li
+        <CardBase
           key={String(item?.codigo).concat(index)}
           className={`
-            lg:w-1/2 transition border-2 border-stone-200 
-            shadow-stone-200 shadow-lg rounded-lg px-2 py-2 overflow-hidden  
-            hover:shadow-blue-600/50 hover:shadow-md hover:bg-stone-50
+            lg:w-1/2
             opacity-0
             translate-y-4
             animate-fadeInDown
@@ -127,7 +126,7 @@ export default function CardItems({ items, enabled, children }) {
               </div>
             </CardItem>
           </CardItemsButton>
-        </li>
+        </CardBase>
       ))}
     </ul>
   );
