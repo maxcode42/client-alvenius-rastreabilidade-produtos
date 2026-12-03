@@ -316,5 +316,88 @@ Obrigatório: P1. Opcional: P2 (recomendado) e P3 (polimento). Nenhuma mudança 
 3. Status "Execução": `styleColorStatus('EX')` existente (teal-400), não o print.
 4. R1–R6: alinhadas ao documento de domínio.
 
-## Pendentes de decisão do usuário
-Nenhum.
+## v6 — Correção: só o pedido, sobre o que a aplicação JÁ TEM (PREVALECE sobre v4/v5 abaixo)
+
+**Quadro: alinhamento anterior × o que eu havia escrito (v4/v5) → decisão**
+| Item | Alinhamento / código atual | v4/v5 (meu) | v6 |
+|---|---|---|---|
+| X do menu | `XIcon text-red-400/50` | cinza `stone-500` | **revertido**: vermelho suave |
+| Botão Sair (menu) | retangular, borda 2px, `text-red-600` | borda stone-300, `red-700`, arredondado | **revertido**: retangular, borda 2px `#7188a4`, `red-600` |
+| Lista do menu mobile | itens com ícone Lucide preto + chevron, divisórias 2px, ativo com opacidade | só usuário + Sair | **revertido**: lista atual (itens do `useMenu`) |
+| Item ativo | `opacity-40` no código; alinhado .45 | — | .45 (código usa 40: ver Q4) |
+| Painel do menu | `bg-zinc-300/95` | `bg-white` + backdrop stone-900 | **só** passa a opaco (`bg-zinc-300`, sem /95), cobrindo a viewport; mesma cor |
+| Botão "Módulos" no banner (D4) | não existe | criado | **removido** |
+| Hambúrguer/nav (D5) | já existe (hambúrguer <lg; nav ≥lg) | "decisão" nova | **removido** (mantém o existente) |
+| Botão Voltar na 2ª tela | menu tem "Início" | `ArrowLeft` novo | **removido**: usar "Início" do menu |
+| Empty state novo na Home sem projeto | Home abre o ProjectsModal sozinha (flows.md) | empty state | **removido**: comportamento existente |
+| Guard | `ProjectGate` (`_app.js`) já redireciona | descrevi guard novo | **removido**: só incluir a 2ª tela em `PROJECT_ROUTES` |
+| Cards da Home/2ª tela | `ButtonsMenu` renderType `panel` (`lg:w-1/2`), borda `blue-950/50` | grid 2 col em md, borda cinza-azul | **revertido**: 1 col <lg, 2 col lg, borda `blue-950/50` |
+| "Listar Projetos" | `Button h-16` com `ListIcon` + texto, sem descrição | card com descrição inventada | **revertido** |
+| Texto do logo (header) | `h2 uppercase text-md sm:text-2xl` | ocultar em 360 / só ≥1280 | **revertido**: sempre visível; corrige só a quebra (1 linha, truncado, tamanho menor em <sm) |
+| Empty state do Cadastro | tabela vazia | texto novo "Nenhum componente lido" | **removido**: só reduzir altura mínima |
+| Título "Módulos do projeto" | — | inventado | **removido** (Q3) |
+
+**Mantido (pedido do usuário / evidência nos prints)**
+1. Home com 2 botões (Listar Projetos + Validar QRCode); demais 6 cards (Cadastro, Caldeiraria, Revestimento, Pintura, Transferência, Ir para site Alvenius) numa 2ª tela, cards iguais aos atuais (ícone, título, descrição). Nota: o header atual já oculta "Validar QRCode" do menu quando há projeto (porque está na Home) — manter.
+2. Projeto ativo em UM único lugar: `ProjectBanner` do corpo (Home, 2ª tela e módulos), com "Trocar". Remover do header/drawer (`activeProject` + "Trocar" em `components/header/index.js`) — hoje duplica e quebra (ID em 3 linhas, print 1603 e 1024).
+3. Header sem quebra: no 360 (título do logo em 2 linhas) e 1024/1603 (projeto em 3 linhas) — resolvido removendo o projeto e limitando o título a 1 linha.
+4. Modal de QR: bloco "Projeto ativo" abaixo do título (13).
+5. Título da página de Transferência = "Transferência" (lista e criação).
+6. Overlay do menu opaco e cobrindo a viewport (`fixed inset-0`); overlay do ProjectsModal também `fixed inset-0` (hoje cobre só parte da tela).
+7. Stepper do card de transferência com respiro lateral em 360; pílula de status com texto escuro (≥4,5:1); contadores sem quebra.
+8. Cadastro (print 1603): banner com "Trocar"; barra [Ler QRCode | Limpar | Gravar] sticky e desabilitados legíveis; rótulos "Código :"/"Descrição:" alinhados; reduzir altura mínima do bloco SPOOL e da tabela Componentes.
+9. Transferência (prints 360): botão "Criar Nova Transferência" com texto 10px, placeholder da busca cortado, chevron de Componentes sobreposto, datas desalinhadas, ações desabilitadas ilegíveis, tabela com cabeçalho desalinhado.
+
+**Fluxo proposto (mínimo, a confirmar em Q1)**: selecionar projeto no ProjectsModal → fecha e abre a 2ª tela; voltar = "Início" do menu; "Trocar" abre o ProjectsModal na própria tela.
+
+**Decisões D4/D5 do usuário (incorporadas)**
+- Na Home o menu mostra só o que existe hoje. **Sem botão "Módulos"** no banner e **sem atalho** à 2ª tela: só se chega a ela pela Home, escolhendo o projeto no ProjectsModal (fluxo antigo Q1 resolvido).
+- **Validar QRCode:** na Home funciona sem exigir projeto. Com projeto ativo, passa a constar no menu (hambúrguer <1024 e nav ≥1024, em qualquer tela interna), no padrão visual já alinhado (ícone `QrCode` preto, chevron, divisória 2px `#7188a4`; item ativo opacidade .45). Mudança no código: `components/header/index.js` hoje REMOVE `valid` do menu quando há projeto (`!(hasProject && i.key === "valid")`) → passar a MANTER. Rota do validador fora de `PROJECT_ROUTES` (não exige projeto).
+- **D5 confirmado:** menu <1024 mantém o conteúdo/padrão atual (lista, usuário, Sair) + Validar QRCode; sem linha de projeto.
+
+**Perguntas em aberto**
+- **Q1:** (resolvida, ver acima).
+- **Q2:** Local único do projeto = banner do corpo (adotado). O doc `project-api-contract.md` cita "projeto ativo no topo do menu" (prints fase-7): confirmar que o banner do corpo prevalece e o menu perde a linha do projeto.
+- **Q3:** Título (chip) da 2ª tela: qual texto?
+- **Q4:** Divisórias/Sair: o código usa `border-blue-950` e item ativo `opacity-40`; o alinhamento salvo diz `#7188a4` e 0.45. Seguir o salvo (usado aqui)?
+- **Q5:** Nav/menu: Cadastro, Caldeiraria, Revestimento, Pintura e Transferência continuam no nav/menu (existente) com a 2ª tela também listando-os — ok duplicar?
+- **Q6:** Botão Fechar do ProjectsModal: azul (v2 aprovada) em vez do vermelho dos previews — confirmar.
+
+## (SUBSTITUÍDO pela v6) Pendentes anteriores
+- **D4 —** Com projeto ativo, a Home precisa de caminho para a 2ª tela sem reselecionar: proposto botão "Módulos" (`ChevronRight`) no banner da Home (não conta como botão de módulo). Confirmar.
+- **D5 —** Menu hambúrguer (<lg): manter conteúdo atual (usuário + Sair); módulos só pela 2ª tela. Confirmar.
+
+## (SUBSTITUÍDO pela v6) v5 — Respostas D1–D3
+**Fluxo (Home → 2ª tela)**
+1. **Home** (`/`): só 2 botões — **Listar projetos** (abre ProjectsModal) e **Validar QRCode** (leitura; permitido sem projeto ativo). Sem projeto: empty state 9f. Com projeto: banner "Projeto ativo" + "Trocar" + "Módulos".
+2. Selecionar card no ProjectsModal → fecha e **navega à 2ª tela** (`/modulos`, "Módulos do projeto").
+3. **2ª tela:** botão Voltar (`ArrowLeft` "Início") → Home; banner único com "Trocar" (abre o ProjectsModal na própria tela; ao escolher outro, permanece na 2ª tela); 6 cards atuais (ícone, título, descrição): Cadastro, Caldeiraria, Revestimento, Pintura, Transferência, Ir para site Alvenius. Ícones Lucide: `PackagePlus`, `PaintBucket`, `SprayCan`, `PaintRoller`, `Truck`, `Globe`.
+4. **Grid:** 360 = 1 col; 768 e 1024 = 2 col (6 cards = 3 linhas, sem órfão; Home: 2 botões em 2 col a partir de 768).
+5. **Guard:** sem projeto ativo só a Home (e Validar QRCode). Rotas de módulos/transferência/cadastro (e links do nav) redirecionam à Home, que mostra o empty state; nav desktop sem projeto: só "INÍCIO". "Ir para site Alvenius" é externo, não exige projeto.
+6. **Projeto = único lugar:** ProjectBanner no corpo (Home, 2ª tela e módulos). Nunca no header/menu. "Trocar" sempre no banner.
+
+**Header (todas as telas)** — 360/768: logo + hambúrguer; ≥1024: logo, nav (INÍCIO/CADASTRO/CALDEIRARIA/REVESTIMENTO/PINTURA/TRANSFERÊNCIA, item atual sublinhado), usuário e Sair; texto "RASTREIO DE PRODUTOS" só ≥1280 (em 1024 a nav não cabe com ele). Remover "PRJ-… Trocar" (hoje quebra em 3 linhas no 1603).
+
+**Cadastro (existente, ref. 1603px)** — chip da página "Cadastro" ok; remover duplicidade do projeto no header; banner com "Trocar" (em 1 linha ≥768; 3 linhas em 360); bloco SPOOL: alinhar rótulos ("Código :" com espaço antes dos dois pontos; usar grid 2 col, rótulo fixo) e reduzir o vazio de ~150px quando sem dados; tabela Componentes: estado vazio com mensagem + ícone `QrCode` (em vez de área em branco de 270px); barra [Ler QRCode | Limpar | Gravar] `sticky bottom-0` (hoje cortada na dobra) e desabilitados `bg-stone-200 text-stone-500` (hoje quase invisíveis).
+
+**Títulos:** página de Transferência (lista e criação) = chip "Transferência".
+
+**Demais divergências (print Home 7 cards):** o card "Ir para site" centralizado e a grade 2×3 antiga somem; cards com `h-auto` para o texto não vazar; textos/ícones preservados.
+(D1–D3 resolvidas pelo usuário; texto antigo removido.)
+
+## (SUBSTITUÍDO pela v6) v4 — Reanálise dos previews
+Previews: `index.html` seções 11–14b. Sem cores novas.
+
+**Home (12)** — Só 2 botões (1 col em 360/768; 2 col em lg, `max-w-xl` centrado); `h-auto min-h-24`, texto nunca vaza (preview 1024 vazava). Botão 1 = **Listar projetos** (ícone `List`, abre ProjectsModal). Botão 2 = D1. Banner "Projeto ativo" + "Trocar" acima dos botões (único local do projeto).
+
+**Header (11/11b)** — Remover projeto + "Trocar" do header e do menu. Header 360/768: logo (sem texto "RASTREIO DE PRODUTOS" em 360, evita quebra) + hambúrguer 44px; 768: texto do logo visível; lg: logo + "Bem vindo, operador" + Sair inline (sem hambúrguer). Corrigir ID quebrando em 3 linhas no 1024 (some com a remoção). Menu aberto: painel `bg-white` opaco + backdrop `fixed inset-0 z-40 bg-stone-900/60` (nos previews o overlay era absoluto, cobria só parte da tela e deixava o conteúdo visível); X `text-stone-500` (não vermelho); Sair `text-red-700` com borda stone-300 (não retângulo azul-escuro grosso). Também o backdrop do ProjectsModal em 360 deve ser `fixed inset-0` (cobria só do meio da tela).
+
+**Modal QR (13)** — Abaixo do título: bloco "Projeto ativo" (`FolderKanban`, rótulo 11px, ID `font-bold nowrap`, nome truncado + `title`; `bg-blue-50 border border-blue-200 border-l-4 border-l-blue-600 rounded-md`, `role=status`). Mesmo bloco em todo modal de leitura de QR (transferência, etapas). Botão Fechar = secundário outline (não vermelho).
+
+**Cards de transferência (14/14b)** — Status: texto escuro sobre o fundo do `styleColorStatus` (ex.: Em Trânsito `#fbbf24` + `#451a03`; todos ≥4,5:1; tabela em `styles.css` `.st-*`). Stepper: `px-2` dentro do card, `overflow-x-auto`, itens `min-w-[76px]`, etapa atual com anel e `scrollIntoView` (360); md+: `flex-1` sem rolagem. Contadores 360: 3 colunas, rótulo `whitespace-nowrap text-[11px]` (preview quebrava "Em Trânsito").
+
+**Divergências por tela (previews × layout)**
+- ProjectsModal: botão Fechar vermelho → azul `bg-blue-600` (v2: vermelho só p/ erro). Card mostra índice/cliente/datas/descrição: aceito (ProjectCard).
+- Transferência lista: tag exibe ID + nome truncado (ok); botão "Criar Nova Transferência" com texto 10px apertado → `text-sm`, 1 linha ou ícone+“Nova”; busca placeholder cortado ("Buscar por código, s…") → placeholder curto "Buscar"; ícone chevron "Componentes" sobreposto ao rótulo → alinhar com `gap-2`; datas "Finalizado" desalinhadas ao divisor (usar grid 2 col).
+- Transferência criação: título chip ≠ lista (D2); barra de ações com Limpar/Gravar desabilitados quase invisíveis → `disabled:bg-stone-200 disabled:text-stone-500` (v2); grande vazio entre tabela e barra: barra `sticky bottom-0`; cabeçalho da tabela "ITENS/CÓDIGOS/QTD." desalinhado das colunas.
+- Cadastro: sem print (D3).
