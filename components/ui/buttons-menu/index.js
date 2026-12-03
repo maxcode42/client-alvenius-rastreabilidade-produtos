@@ -105,7 +105,7 @@ function ButtonMenuPanel({ item, props }) {
       target={item?.target}
       disabled={isActive}
       onClick={(e) => props.handleButton(e, item?.key)}
-      className={disabledClass}
+      className={`h-auto min-h-28 px-2 ${disabledClass}`}
     >
       {isActive ? (
         <LoadingSpinner />

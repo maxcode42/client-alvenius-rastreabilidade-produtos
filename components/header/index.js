@@ -63,7 +63,7 @@ export default function Header({ title }) {
         className="relative z-50 flex flex-row w-full h-full px-4 sm:px-6 lg:px-6 xl:px-16 2xl:px-44
        justify-between items-center bg-zinc-300 lg:overflow-hidden"
       >
-        <div className="flex flex-col min-w-0 flex-1 lg:flex-none h-full justify-center gap-1">
+        <div className="relative z-[60] flex flex-col min-w-0 flex-1 lg:flex-none lg:shrink-0 h-full justify-center gap-1">
           <div className="flex flex-row items-center h-8 min-w-0">
             <div className="w-[64px] h-8 shrink-0">
               <Image src={logo} alt="Logo alvenius" priority />
@@ -82,8 +82,8 @@ export default function Header({ title }) {
         </div>
 
         {user && (
-          <div className="flex flex-row w-fit shrink-0 lg:shrink right-0 items-center justify-end lg:justify-center lg:items-center">
-            <div className="flex flex-col items-center justify-end lg:hidden">
+          <div className="flex flex-row w-fit shrink-0 lg:flex-1 lg:min-w-0 right-0 items-center justify-end lg:items-center">
+            <div className="relative z-[60] flex flex-col items-center justify-end lg:hidden">
               <button
                 className={`flex size-11 items-center justify-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 lg:hidden ${open ? "hidden transition-all duration-200" : ""}`}
                 onClick={() => setOpen(true)}
@@ -125,9 +125,9 @@ export default function Header({ title }) {
             `}
             >
               <nav
-                className={`flex flex-col lg:flex-row w-full lg:gap-2 xl:gap-4 gap-2 py-8 lg:py-0 lg:justify-center justify-end items-center`}
+                className={`flex flex-col lg:flex-row w-full lg:gap-2 xl:gap-4 gap-2 py-8 lg:py-0 lg:flex-nowrap lg:justify-end justify-start items-center`}
               >
-                <div className="order-2 lg:order-1 w-full lg:w-fit flex flex-col lg:flex-row h-full items-center justify-center px-4">
+                <div className="order-2 lg:order-1 w-full lg:w-fit lg:min-w-0 flex flex-col lg:flex-row h-full items-center justify-center px-4">
                   {currentRoute !== "/" && (
                     <div className="w-full lg:w-fit flex flex-col lg:flex-row gap-2 lg:gap-2 xl:gap-4 justify-center items-center">
                       {itens?.defaults?.map((list) => {
@@ -149,11 +149,20 @@ export default function Header({ title }) {
                     </div>
                   )}
                 </div>
-                <div className="order-1 lg:order-2 w-full inline-flex justify-center items-center px-4 py-4 sm:px-0 gap-4 sm:gap-2">
-                  <div className="hidden lg:block border-l-2 border-[#7188a4] w-12 h-7" />
-                  <UserRound className="w-auto" size={32} />
-                  <p className="text-lg text-left w-full lg:text-xs lowercase first-letter:uppercase">
-                    <span className="font-semibold"> Bem vindo, </span>
+                <div className="order-1 lg:order-2 w-full lg:w-auto lg:shrink-0 inline-flex justify-center items-center px-4 py-4 sm:px-0 gap-4 sm:gap-2">
+                  {currentRoute !== "/" && (
+                    <div className="hidden lg:block border-l-2 border-[#7188a4] w-1 h-7 mr-2" />
+                  )}
+                  <UserRound
+                    className="w-auto shrink-0"
+                    size={32}
+                    aria-hidden="true"
+                  />
+                  <p className="text-lg text-left w-full lg:w-auto lg:whitespace-nowrap lg:text-xs lowercase first-letter:uppercase">
+                    <span className="font-semibold lg:max-xl:hidden">
+                      {" "}
+                      Bem vindo,{" "}
+                    </span>
                     <span className="lowercase first-letter:uppercase">
                       {user?.username}
                     </span>
@@ -164,12 +173,15 @@ export default function Header({ title }) {
 
                 <div className="order-3 lg:order-3 w-full flex flex-col lg:w-auto lg:items-end py-4 lg:py-0 lg:pr-2 lg:px-0 px-4">
                   <button
-                    className="w-full lg:w-auto m-0 p-0 text-md text-red-600 font-semibold hover:underline underline-offset-2 hover:text-red-400 justify-center items-center flex flex-row gap-2 lg:border-none border-2 border-[#7188a4] py-2 min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                    className="w-full lg:w-auto m-0 p-0 text-md lg:text-sm text-red-600 font-semibold hover:underline underline-offset-2 hover:text-red-400 justify-center items-center flex flex-row gap-2 lg:border-none border-2 border-[#7188a4] py-2 min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
                     type="button"
                     onClick={handlerLogout}
                   >
                     <span>
-                      <LogOutIcon className="size-8" aria-hidden="true" />
+                      <LogOutIcon
+                        className="size-8 lg:size-5"
+                        aria-hidden="true"
+                      />
                     </span>
                     Sair
                   </button>

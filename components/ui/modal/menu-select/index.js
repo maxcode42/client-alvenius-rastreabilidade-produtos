@@ -9,7 +9,7 @@ export default function MenuSelect({
   actionClose,
 }) {
   return (
-    <div className="fixed inset-0 z-40 h-screen overflow-y-auto bg-black/80 flex flex-col items-center justify-start gap-2 px-4 pb-16 sm:pb-0 ">
+    <div className="fixed inset-0 z-[70] h-dvh overflow-y-auto bg-black flex flex-col items-center justify-start gap-2 px-4 pb-16 sm:pb-0 ">
       <div
         className={`
           fixed top-0 z-50 h-full flex flex-col items-center justify-center

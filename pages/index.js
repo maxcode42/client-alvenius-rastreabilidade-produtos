@@ -44,18 +44,18 @@ function Home() {
         )}
 
         <ul className="flex w-full min-w-full flex-col gap-2 lg:flex-row">
-          <li className="h-32 w-full lg:w-1/2">
+          <li className="flex min-h-28 w-full lg:w-1/2">
             <Button
               type="button"
               onClick={openProjects}
-              className="mt-0 h-full flex-col gap-2 rounded-sm border-2 border-blue-950/50 bg-stone-100 text-lg font-semibold uppercase text-blue-950 hover:bg-blue-800 hover:text-blue-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+              className="mt-0 h-auto min-h-28 flex-col gap-2 px-2 py-4 rounded-sm border-2 border-blue-950/50 bg-stone-100 text-lg font-semibold uppercase text-blue-950 hover:bg-blue-800 hover:text-blue-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
             >
               <ListIcon className="size-8" aria-hidden="true" />
               Listar projetos
             </Button>
           </li>
           {validateItem && (
-            <li className="h-32 w-full lg:w-1/2">
+            <li className="flex min-h-28 w-full lg:w-1/2">
               <ButtonsMenu item={validateItem} renderType="panel" />
             </li>
           )}

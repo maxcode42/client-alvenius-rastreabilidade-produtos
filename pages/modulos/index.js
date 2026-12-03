@@ -55,7 +55,10 @@ function Modules() {
                 className={`flex h-auto w-full flex-col gap-2 lg:flex-row ${group.classCss}`}
               >
                 {items.map((item) => (
-                  <div key={item.key} className="mb-2 h-32 w-full lg:w-1/2">
+                  <div
+                    key={item.key}
+                    className="mb-2 flex min-h-28 w-full lg:w-1/2"
+                  >
                     <ButtonsMenu
                       item={item}
                       renderType={RENDER_TYPE[item.type ?? "button"]}

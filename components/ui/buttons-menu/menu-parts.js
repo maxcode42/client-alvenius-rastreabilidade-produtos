@@ -53,7 +53,7 @@ export function getNavItemClassName(item, currentRoute) {
     ${activeOrHover}
     w-full lg:w-fit flex flex-row items-center justify-between lg:justify-center px-4 lg:px-0 pt-3
     lg:pt-5 pb-4 lg:min-w-[${minW}ch] lg:max-w-[${maxW}ch] shrink-0
-    text-center text-lg lg:text-md bg-transparent text-stone-900 m-0
+    text-center text-lg lg:text-xs xl:text-sm 2xl:text-base bg-transparent text-stone-900 m-0
     lg:inline-block lg:border-b-4 lg:border-transparent transition-all duration-300
     hover:scale-120 hover:font-extrabold hover:border-zinc-500
   `;
