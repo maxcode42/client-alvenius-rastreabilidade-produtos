@@ -213,7 +213,7 @@ function ValidatesQRcode() {
   }, []);
 
   function openModalQRCode(e) {
-    e.preventDefault();
+    e?.preventDefault?.();
     setOpenQRCode(true);
     setOpenAlert(false);
     setCurrentSpool(null);
@@ -228,8 +228,14 @@ function ValidatesQRcode() {
     setCheckCodeExists(false);
     setOpenAlert(false);
     setResult(null);
+
+    // Abre a câmera ao entrar (idempotente: setState com mesmo valor e
+    // QRCodeCamera ignora início duplicado no StrictMode)
+    openModalQRCode();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const showTriggerButton = !isOpen || isPaused;
 
   return (
     <LayoutPage title={true} subTitle="Validar QRCode" fit>
@@ -257,17 +263,19 @@ function ValidatesQRcode() {
           </p>
         </div>
 
-        <div className="w-full flex flex-row items-center justify-center pt-2">
-          <div className="w-full flex flex-row items-center justify-center">
-            <QRCodeTriggerButton
-              onClick={(e) => openModalQRCode(e)}
-              title="Ler QRCode."
-              className="w-auto min-h-12 flex-row gap-2 whitespace-nowrap px-4 text-sm sm:flex-row sm:gap-2 sm:text-sm"
-              labelClassName="whitespace-nowrap"
-              iconClassName="size-5"
-            />
+        {showTriggerButton && (
+          <div className="w-full flex flex-row items-center justify-center pt-2">
+            <div className="w-full flex flex-row items-center justify-center">
+              <QRCodeTriggerButton
+                onClick={(e) => openModalQRCode(e)}
+                title="Ler QRCode."
+                className="w-auto min-h-12 flex-row gap-2 whitespace-nowrap px-4 text-sm sm:flex-row sm:gap-2 sm:text-sm"
+                labelClassName="whitespace-nowrap"
+                iconClassName="size-5"
+              />
+            </div>
           </div>
-        </div>
+        )}
       </QRCode>
     </LayoutPage>
   );
