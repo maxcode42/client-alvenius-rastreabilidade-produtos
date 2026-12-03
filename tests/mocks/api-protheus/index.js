@@ -72,8 +72,9 @@ function createProtheusMockServer({ port } = {}) {
     registry.reset();
     registerInternalRoutes();
 
-    const httpSetupPath = require.resolve("./http-setup");
-    delete require.cache[httpSetupPath];
+    ["./http-setup", "./project-routes", "./project-fixtures"].forEach(
+      (modulePath) => delete require.cache[require.resolve(modulePath)],
+    );
     const { httpSetup: freshHttpSetup } = require("./http-setup");
 
     freshHttpSetup({ on });

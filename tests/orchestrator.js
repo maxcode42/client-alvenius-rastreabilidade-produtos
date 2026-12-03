@@ -9,6 +9,7 @@ import session from "models/session";
 import user from "models/user";
 
 import { STATUS_CODE } from "types/status-code";
+import projectFixtures from "tests/mocks/api-protheus/project-fixtures";
 import webserver from "infra/webserver";
 
 const COOKIE_NAME = process.env.COOKIE_NAME;
@@ -161,7 +162,41 @@ async function createUser(objectUser) {
   return result;
 }
 
+function createProjectObject(overrides = {}) {
+  return { ...projectFixtures.PROJECTS[0], ...overrides };
+}
+
+async function createRegisterObjectWithProject(
+  projectId = projectFixtures.PROJECT_IDS.EXECUTION,
+) {
+  return { ...(await createRegisterObject()), projectId };
+}
+
+async function fetchProjects({ token } = {}) {
+  return await fetchToExecute({ path: "/api/v1/project", token });
+}
+
+async function fetchProject({ token, id } = {}) {
+  return await fetchToExecute({
+    path: `/api/v1/project/${encodeURIComponent(id)}`,
+    token,
+  });
+}
+
+async function fetchProjectItems({ token, id } = {}) {
+  return await fetchToExecute({
+    path: `/api/v1/project/${encodeURIComponent(id)}/items`,
+    token,
+  });
+}
+
 const orchestrator = {
+  projectFixtures,
+  createProjectObject,
+  createRegisterObjectWithProject,
+  fetchProjects,
+  fetchProject,
+  fetchProjectItems,
   createRegisterObject,
   runPendingMigrations,
   waitForAllServices,

@@ -1,6 +1,11 @@
 const crypto = require("node:crypto");
 
 const { STATUS_CODE } = require("../../../types/status-code");
+const { registerProjectRoutes } = require("./project-routes");
+const {
+  applyProjectToTransfer,
+  validateWriteProject,
+} = require("./project-fixtures");
 
 function addHead(_, res, status) {
   res.writeHead(status, {
@@ -8,7 +13,14 @@ function addHead(_, res, status) {
   });
 }
 
+function sendProtheusBody(res, body) {
+  res.writeHead(STATUS_CODE.SUCCESS, { "Content-Type": "application/json" });
+  res.end(JSON.stringify(body));
+}
+
 function httpSetup({ on }) {
+  registerProjectRoutes({ on });
+
   /* MOCK: STATUS */
   on("GET", "/", async (req, res) => {
     addHead(req, res, STATUS_CODE.SUCCESS);
@@ -61,6 +73,14 @@ function httpSetup({ on }) {
 
   /* MOCK: CREATE REGISTER */
   on("POST", "/wsrastreio", async (req, res) => {
+    const qrCode = req.body?.QrCode || {};
+    const projectError = validateWriteProject(
+      qrCode.PROJETO,
+      Object.hasOwn(qrCode, "PROJETO"),
+    );
+
+    if (projectError) return sendProtheusBody(res, projectError);
+
     addHead(req, res, STATUS_CODE.CREATE);
 
     res.end(
@@ -472,11 +492,24 @@ function httpSetup({ on }) {
 
     addHead(req, res, response.status);
 
-    res.end(JSON.stringify(response.data));
+    res.end(
+      JSON.stringify(
+        response.data?.objects
+          ? applyProjectToTransfer(response.data, query.projeto)
+          : response.data,
+      ),
+    );
   });
 
   on("POST", "/wsrastreio/transfer", async (req, res) => {
     const { processo } = req.body;
+
+    const projectError = validateWriteProject(
+      req.body?.projeto,
+      Object.hasOwn(req.body || {}, "projeto"),
+    );
+
+    if (projectError) return sendProtheusBody(res, projectError);
 
     const responseCreate = {
       status: "Created",
@@ -637,11 +670,24 @@ function httpSetup({ on }) {
     const response = result[process] || result["default"];
     addHead(req, res, response.status);
 
-    res.end(JSON.stringify(response.data));
+    res.end(
+      JSON.stringify(
+        response.data?.objects
+          ? applyProjectToTransfer(response.data, query?.projeto)
+          : response.data,
+      ),
+    );
   });
 
   on("POST", "/wsrastreio/componente", async (req, res) => {
     const { processo } = req.body || {};
+
+    const projectError = validateWriteProject(
+      req.body?.projeto,
+      Object.hasOwn(req.body || {}, "projeto"),
+    );
+
+    if (projectError) return sendProtheusBody(res, projectError);
 
     const responseCreate = {
       status: "Created",
