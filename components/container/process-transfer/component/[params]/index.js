@@ -5,6 +5,8 @@ import ProcessTransferListLayout from "components/container/process-transfer/sha
 import { PROCESS_FLOW } from "types/process-flow";
 import { useProcessTransferList } from "hooks/use-process-transfer-list";
 
+import { useProject } from "hooks/use-project";
+
 import api from "infra/provider/api-web";
 
 export default function ProcessTransferComponentFlow({
@@ -12,6 +14,7 @@ export default function ProcessTransferComponentFlow({
   info = "",
   route,
 }) {
+  const { activeProject } = useProject();
   const params = "boilermaking";
 
   const routeAcronym = useMemo(() => {
@@ -22,7 +25,7 @@ export default function ProcessTransferComponentFlow({
   const routeName = PROCESS_FLOW.name[routeAcronym];
 
   const fetchFn = useCallback(
-    () => api.execute[`${"transfer"}`].component.read(),
+    (projectId) => api.execute.transfer.component.read({ projectId }),
     [],
   );
 
@@ -31,8 +34,15 @@ export default function ProcessTransferComponentFlow({
     return code.includes(searchText?.toUpperCase());
   }, []);
 
-  const { itens, itensFiltered, searchText, setSearchText, loading, status } =
-    useProcessTransferList({ route, fetchFn, filterFn });
+  const {
+    itens,
+    itensFiltered,
+    searchText,
+    setSearchText,
+    loading,
+    status,
+    counters,
+  } = useProcessTransferList({ route, fetchFn, filterFn });
 
   return (
     <ProcessTransferListLayout
@@ -47,6 +57,8 @@ export default function ProcessTransferComponentFlow({
       itensFiltered={itensFiltered}
       status={status}
       types="component"
+      project={activeProject}
+      counters={counters}
     />
   );
 }

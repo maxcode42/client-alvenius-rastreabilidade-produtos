@@ -5,6 +5,7 @@ import { PROCESS_FLOW } from "types/process-flow";
 
 import { useQRCode } from "hooks/qr-code-context";
 import { useAlert } from "hooks/alert-context";
+import { useProject } from "hooks/use-project";
 
 import api from "infra/provider/api-web";
 
@@ -37,6 +38,7 @@ export function useProcessTransferCreate({
 
   const { showAlert, setIsOpen: setOpenAlert } = useAlert();
 
+  const { activeProject } = useProject();
   const [loading, setLoading] = useState(false);
   const [suppliers, setSuppliers] = useState(null);
   const [data, setData] = useState(initialData);
@@ -98,9 +100,21 @@ export function useProcessTransferCreate({
     try {
       e.preventDefault();
 
+      if (!activeProject?.id) {
+        resultMessage = "Selecione um projeto para criar a transferência.";
+        return;
+      }
+
       setLoading(true);
 
-      const results = await submitTransfer(data, routeAcronym);
+      const payload = { ...data };
+      delete payload.process;
+
+      const results = await submitTransfer(
+        payload,
+        routeAcronym,
+        activeProject.id,
+      );
 
       resultMessage = results?.message;
 
@@ -169,6 +183,7 @@ export function useProcessTransferCreate({
     setData,
     suppliers,
     loading,
+    activeProject,
     openQRCode,
     openModalQRCode,
     handleConfirmClear,

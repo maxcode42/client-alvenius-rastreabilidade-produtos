@@ -1,4 +1,8 @@
-import { formatSixDigits } from "util/formatters/numeric";
+const DIGITS = 6;
+
+function formatCounter(value) {
+  return String(value ?? 0).padStart(DIGITS, "0");
+}
 
 const ITEMS = [
   { key: "inTransit", label: "Em Trânsito", color: "bg-amber-400" },
@@ -22,7 +26,7 @@ export default function ProjectCounters({ counters }) {
             <span>{label}</span>
           </span>{" "}
           <span className="text-lg font-semibold text-stone-900">
-            {formatSixDigits(counters?.[key] ?? 0)}
+            {formatCounter(counters?.[key])}
           </span>
         </li>
       ))}

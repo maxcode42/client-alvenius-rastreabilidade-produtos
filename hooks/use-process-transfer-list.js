@@ -1,22 +1,27 @@
 import { useCallback, useEffect, useState } from "react";
 import { useQRCode } from "hooks/qr-code-context";
+import { useProject } from "hooks/use-project";
 
 export function useProcessTransferList({ route, fetchFn, filterFn }) {
   const { currentSpool } = useQRCode();
+  const { activeProject } = useProject();
+  const projectId = activeProject?.id;
 
   const [itensFiltered, setItensFiltered] = useState(null);
   const [searchText, setSearchText] = useState("");
   const [loading, setLoading] = useState(true);
   const [status, setStatus] = useState(null);
   const [itens, setItens] = useState(null);
+  const [counters, setCounters] = useState(null);
 
   const fetchData = useCallback(async () => {
-    const response = await fetchFn();
+    const response = await fetchFn(projectId);
 
     setItens(response?.results);
     setStatus(response?.status_list);
+    setCounters(response?.counters ?? null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [projectId]);
 
   const handleSearch = useCallback(
     async (e) => {
@@ -53,11 +58,14 @@ export function useProcessTransferList({ route, fetchFn, filterFn }) {
   );
 
   useEffect(() => {
-    if (itens?.length >= 0) return;
+    if (!projectId) return;
 
+    setItens(null);
+    setItensFiltered(null);
+    setCounters(null);
     fetchData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [route]);
+  }, [route, projectId]);
 
   useEffect(() => {
     const time = setTimeout(() => {
@@ -74,5 +82,6 @@ export function useProcessTransferList({ route, fetchFn, filterFn }) {
     setSearchText,
     loading,
     status,
+    counters,
   };
 }

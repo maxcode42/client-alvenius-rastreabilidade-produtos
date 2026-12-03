@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 
 import { styleColorStatus } from "types/styles-color-status";
 
+import ProjectTag from "components/ui/project/project-tag";
 import TransferHeader from "./transfer-header";
 import TransferSuppliers from "./transfer-suppliers";
 import TransferDates from "./transfer-dates";
@@ -77,6 +78,12 @@ export default function CardItemTransfer({
           <strong>Código: </strong>
           {item?.code}
         </p>
+
+        {item?.project?.id && (
+          <div className="w-full px-2 pb-1 text-left">
+            <ProjectTag project={item.project} />
+          </div>
+        )}
 
         <TransferSuppliers supplier={item?.supplier} />
 

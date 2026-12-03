@@ -7,10 +7,13 @@ import { formatToPtBR } from "util/formatters/date";
 import { PROCESS_FLOW } from "types/process-flow";
 import { useProcessTransferList } from "hooks/use-process-transfer-list";
 
+import { useProject } from "hooks/use-project";
+
 import api from "infra/provider/api-web";
 
 export default function ProcessTransferFlow({ title = "", info = "", route }) {
   const router = useRouter();
+  const { activeProject } = useProject();
   const { params } = router.query;
 
   const routeAcronym = useMemo(() => {
@@ -24,7 +27,7 @@ export default function ProcessTransferFlow({ title = "", info = "", route }) {
   const routeName = PROCESS_FLOW.name[routeAcronym];
 
   const fetchFn = useCallback(
-    () => api.execute[route].process.read(routeAcronym),
+    (projectId) => api.execute[route].process.read(routeAcronym, projectId),
     [route, routeAcronym],
   );
 
@@ -44,8 +47,15 @@ export default function ProcessTransferFlow({ title = "", info = "", route }) {
     );
   }, []);
 
-  const { itens, itensFiltered, searchText, setSearchText, loading, status } =
-    useProcessTransferList({ route, fetchFn, filterFn });
+  const {
+    itens,
+    itensFiltered,
+    searchText,
+    setSearchText,
+    loading,
+    status,
+    counters,
+  } = useProcessTransferList({ route, fetchFn, filterFn });
 
   return (
     <ProcessTransferListLayout
@@ -60,6 +70,8 @@ export default function ProcessTransferFlow({ title = "", info = "", route }) {
       itensFiltered={itensFiltered}
       status={status}
       types="process"
+      project={activeProject}
+      counters={counters}
     />
   );
 }
