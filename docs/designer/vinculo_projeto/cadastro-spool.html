@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cadastro – campos do SPOOL (proposta)</title>
+<link rel="stylesheet" href="cadastro-spool.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="qr" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h3M20 17v4"/></symbol>
+  <symbol id="hash" viewBox="0 0 24 24"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></symbol>
+  <symbol id="text" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+  <symbol id="warn" viewBox="0 0 24 24"><path d="M12 8v5M12 17v.01"/><path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></symbol>
+</svg>
+
+<h1>Cadastro · bloco SPOOL (Código / Descrição)</h1>
+<p class="note">Altura fixa do bloco (112px &lt;768, 120px ≥768) → a tabela não se desloca. O botão “Ler QRCode” existente permanece fora do bloco. Cada estado em <code>role="status" aria-live="polite"</code>; erro usa <code>role="alert"</code>.</p>
+
+<!-- ================= OPÇÃO A ================= -->
+<h2>Opção A — Card com faixa lateral (rótulo acima + valor em destaque)</h2>
+
+<div class="lbl">360 · Vazio</div>
+<div class="w360"><div class="banner">Projeto · PRJ-001 (ProjectBanner)</div>
+<section class="spool is-empty" role="status" aria-live="polite" aria-label="SPOOL aguardando leitura">
+  <div class="sp-main">
+    <div class="sp-head"><svg class="i"><use href="#qr"/></svg><h3 class="sp-title">Spool</h3><span class="chip chip--dash">Aguardando</span></div>
+    <p class="hint"><b>Leia o QRCode do spool</b> para preencher os dados.</p>
+    <dl class="fields" aria-hidden="true">
+      <div class="f"><dt>Código</dt><dd><span class="code ph">—</span></dd></div>
+      <div class="f"><dt>Descrição</dt><dd><span class="desc ph">—</span></dd></div>
+    </dl>
+  </div>
+</section><div class="tbl">tabela</div></div>
+<p class="note">Variante vazio: hint substitui os campos para caber na altura fixa (os campos ficam <code>sr-only</code>/ocultos) — ver SPEC.</p>
+
+<div class="lbl">360 · Lendo (skeleton)</div>
+<div class="w360">
+<section class="spool is-loading" role="status" aria-live="polite" aria-busy="true" aria-label="Lendo QRCode">
+  <div class="sp-main">
+    <div class="sp-head"><svg class="i"><use href="#qr"/></svg><h3 class="sp-title">Spool</h3><span class="chip">Lendo…</span></div>
+    <div class="fields">
+      <div class="f"><div class="sk sk-code"></div></div>
+      <div class="f"><div class="sk sk-d1"></div><div class="sk sk-d2"></div></div>
+    </div>
+  </div>
+</section></div>
+
+<div class="lbl">360 · Preenchido</div>
+<div class="w360">
+<section class="spool is-ok" role="status" aria-live="polite">
+  <div class="sp-main">
+    <div class="sp-head"><svg class="i"><use href="#qr"/></svg><h3 class="sp-title">Spool</h3><span class="chip">Lido</span></div>
+    <dl class="fields">
+      <div class="f"><dt><svg class="i"><use href="#hash"/></svg>Código</dt><dd><span class="code" title="SP-2026-00457">SP-2026-00457</span></dd></div>
+      <div class="f"><dt><svg class="i"><use href="#text"/></svg>Descrição</dt><dd><span class="desc tip" tabindex="0" data-full="Tubo 6&quot; SCH40 com flange 150# e junta de expansão – linha de vapor L-12, área 3" title="Tubo 6&quot; SCH40 com flange 150# e junta de expansão – linha de vapor L-12, área 3">Tubo 6" SCH40 com flange 150# e junta de expansão – linha de vapor L-12, área 3</span></dd></div>
+    </dl>
+  </div>
+</section></div>
+
+<div class="lbl">360 · Sucesso recém-lido (2,4s, depois vira “Preenchido”)</div>
+<div class="w360">
+<section class="spool is-success" role="status" aria-live="polite">
+  <div class="sp-main">
+    <div class="sp-head"><svg class="i" style="color:var(--ok)"><use href="#check"/></svg><h3 class="sp-title">Spool</h3><span class="chip">Lido agora</span></div>
+    <dl class="fields">
+      <div class="f"><dt><svg class="i"><use href="#hash"/></svg>Código</dt><dd><span class="code">SP-2026-00457</span></dd></div>
+      <div class="f"><dt><svg class="i"><use href="#text"/></svg>Descrição</dt><dd><span class="desc">Tubo 6" SCH40 com flange 150#</span></dd></div>
+    </dl>
+  </div>
+</section></div>
+
+<div class="lbl">360 · Erro / QR inválido</div>
+<div class="w360">
+<section class="spool is-error" role="alert">
+  <div class="sp-main">
+    <div class="sp-head"><svg class="i" style="color:var(--err)"><use href="#warn"/></svg><h3 class="sp-title">Spool</h3><span class="chip">Inválido</span></div>
+    <p class="msg">QRCode inválido ou não reconhecido.</p>
+    <p class="sub">Aproxime e leia novamente com “Ler QRCode”.</p>
+  </div>
+</section></div>
+
+<div class="lbl">768 · Preenchido</div>
+<div class="w768">
+<section class="spool is-ok" role="status" aria-live="polite">
+  <div class="sp-main">
+    <div class="sp-head"><svg class="i"><use href="#qr"/></svg><h3 class="sp-title">Spool</h3><span class="chip">Lido</span></div>
+    <dl class="fields">
+      <div class="f"><dt><svg class="i"><use href="#hash"/></svg>Código</dt><dd><span class="code">SP-2026-00457</span></dd></div>
+      <div class="f"><dt><svg class="i"><use href="#text"/></svg>Descrição</dt><dd><span class="desc tip" tabindex="0" data-full="Tubo 6&quot; SCH40 com flange 150# e junta de expansão – linha de vapor L-12, área 3">Tubo 6" SCH40 com flange 150# e junta de expansão – linha de vapor L-12, área 3</span></dd></div>
+    </dl>
+  </div>
+</section></div>
+
+<div class="lbl">1024 · Vazio</div>
+<div class="w1024">
+<section class="spool is-empty" role="status" aria-live="polite">
+  <div class="sp-main">
+    <div class="sp-head"><svg class="i"><use href="#qr"/></svg><h3 class="sp-title">Spool</h3><span class="chip chip--dash">Aguardando</span></div>
+    <p class="hint"><b>Leia o QRCode do spool</b> para preencher os dados.</p>
+  </div>
+</section></div>
+
+<!-- ================= OPÇÃO B ================= -->
+<h2>Opção B — Lista de definição com ícone de estado e divisória (desktop/tablet), compacta no mobile</h2>
+<div class="optb">
+
+<div class="lbl">360 · Vazio</div>
+<div class="w360">
+<section class="spool is-empty" role="status" aria-live="polite">
+  <span class="ico"><svg class="i"><use href="#qr"/></svg></span>
+  <div class="sp-main">
+    <div class="sp-head"><h3 class="sp-title">Spool</h3><span class="chip chip--dash">Aguardando</span></div>
+    <p class="hint"><b>Leia o QRCode do spool</b></p>
+  </div>
+</section></div>
+
+<div class="lbl">768 · Lendo</div>
+<div class="w768">
+<section class="spool is-loading" role="status" aria-live="polite" aria-busy="true">
+  <span class="ico"><svg class="i"><use href="#qr"/></svg></span>
+  <div class="sp-main">
+    <div class="sp-head"><h3 class="sp-title">Spool</h3><span class="chip">Lendo…</span></div>
+    <div class="fields"><div class="f"><div class="sk sk-code"></div></div><div class="f"><div class="sk sk-d1"></div><div class="sk sk-d2"></div></div></div>
+  </div>
+</section></div>
+
+<div class="lbl">768 · Preenchido</div>
+<div class="w768">
+<section class="spool is-ok" role="status" aria-live="polite">
+  <span class="ico"><svg class="i"><use href="#qr"/></svg></span>
+  <div class="sp-main">
+    <div class="sp-head"><h3 class="sp-title">Spool</h3><span class="chip">Lido</span></div>
+    <dl class="fields">
+      <div class="f"><dt><svg class="i"><use href="#hash"/></svg>Código</dt><dd><span class="code">SP-2026-00457</span></dd></div>
+      <div class="f"><dt><svg class="i"><use href="#text"/></svg>Descrição</dt><dd><span class="desc tip" tabindex="0" data-full="Tubo 6&quot; SCH40 com flange 150# e junta de expansão – linha de vapor L-12, área 3">Tubo 6" SCH40 com flange 150# e junta de expansão – linha de vapor L-12, área 3</span></dd></div>
+    </dl>
+  </div>
+</section></div>
+
+<div class="lbl">1024 · Sucesso recém-lido</div>
+<div class="w1024">
+<section class="spool is-success" role="status" aria-live="polite">
+  <span class="ico"><svg class="i"><use href="#check"/></svg></span>
+  <div class="sp-main">
+    <div class="sp-head"><h3 class="sp-title">Spool</h3><span class="chip">Lido agora</span></div>
+    <dl class="fields">
+      <div class="f"><dt><svg class="i"><use href="#hash"/></svg>Código</dt><dd><span class="code">SP-2026-00457</span></dd></div>
+      <div class="f"><dt><svg class="i"><use href="#text"/></svg>Descrição</dt><dd><span class="desc">Tubo 6" SCH40 com flange 150#</span></dd></div>
+    </dl>
+  </div>
+</section></div>
+
+<div class="lbl">360 · Erro</div>
+<div class="w360">
+<section class="spool is-error" role="alert">
+  <span class="ico"><svg class="i"><use href="#warn"/></svg></span>
+  <div class="sp-main">
+    <div class="sp-head"><h3 class="sp-title">Spool</h3><span class="chip">Inválido</span></div>
+    <p class="msg">QRCode inválido.</p><p class="sub">Leia novamente.</p>
+  </div>
+</section></div>
+
+</div>
+</body>
+</html>
