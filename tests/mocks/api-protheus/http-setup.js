@@ -3,6 +3,7 @@ const crypto = require("node:crypto");
 const { STATUS_CODE } = require("../../../types/status-code");
 const { registerProjectRoutes } = require("./project-routes");
 const rotatingSpool = require("./rotating-spool");
+const noProjects = require("./no-projects");
 const {
   applyProjectToTransfer,
   validateWriteProject,
@@ -317,6 +318,17 @@ function httpSetup({ on }) {
 
     if (rotatingSpool.enabled() && response.data?.objects) {
       response.data.objects.push(rotatingSpool.tick(sigla));
+    }
+
+    if (noProjects.enabled() && response.data?.objects) {
+      addHead(req, res, response.status);
+
+      return res.end(
+        JSON.stringify({
+          ...response.data,
+          objects: noProjects.stripProjects(response.data.objects),
+        }),
+      );
     }
 
     addHead(req, res, response.status);

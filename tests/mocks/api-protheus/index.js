@@ -9,6 +9,7 @@ const { getProtheusBaseURL } = require("../../../infra/config/env");
 const { createRouteRegistry } = require("../server/route-registry");
 const { createHttpServer } = require("../server/http-server");
 const rotatingSpool = require("./rotating-spool");
+const noProjects = require("./no-projects");
 
 /* extrai porta da BASE_URL */
 function extractPortFromURL(url) {
@@ -64,6 +65,17 @@ function createProtheusMockServer({ port } = {}) {
       rotatingSpool.reset();
       res.writeHead(200, { "Content-Type": "application/json" });
       res.end(JSON.stringify(rotatingSpool.snapshot()));
+    });
+
+    on("GET", "/__mock/no-projects", async (_req, res) => {
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(JSON.stringify(noProjects.snapshot()));
+    });
+
+    on("POST", "/__mock/no-projects", async (req, res) => {
+      noProjects.setEnabled(req.body?.enabled);
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(JSON.stringify(noProjects.snapshot()));
     });
 
     on("POST", "/__mock/sync", async (_req, res) => {

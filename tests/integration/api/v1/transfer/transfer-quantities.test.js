@@ -80,7 +80,22 @@ describe.each(Object.entries(ROUTES))(
       expect(response.status).toBe(STATUS_CODE.SUCCESS);
       expect(body.results).toEqual([]);
       expect(body.total).toBe(0);
+      expect(body.status_list.map((s) => s.acronym)).toEqual([
+        "SC",
+        "PV",
+        "RO",
+        "NF",
+        "EM",
+      ]);
+      expect(body.quantities.map((q) => q.status_acronym)).toEqual([
+        "SC",
+        "PV",
+        "RO",
+        "NF",
+        "EM",
+      ]);
       expect(body.quantities.every((q) => q.quantity === 0)).toBe(true);
+      expect(body.counters).toEqual({ inTransit: 0, completed: 0, total: 0 });
     });
 
     test("sem projectId retorna 400", async () => {

@@ -87,6 +87,52 @@ describe("buildTransferQuantities", () => {
   });
 });
 
+describe("parseTransfer | resposta sem objects", () => {
+  const PROTHEUS_STATUS_LIST = [
+    { SIGLA: "SC", ORDEM: 1, STATUS: "Aguardando SC" },
+    { SIGLA: "PV", ORDEM: 2, STATUS: "Aguardando PV" },
+    { SIGLA: "RO", ORDEM: 3, STATUS: "Aguardando ROM" },
+    { SIGLA: "NF", ORDEM: 4, STATUS: "Aguardando NF" },
+    { SIGLA: "EM", ORDEM: 5, STATUS: "Nota Emitida" },
+  ];
+
+  test.each([
+    ["objects vazio", { STATUS_LIST: PROTHEUS_STATUS_LIST, objects: [] }],
+    ["objects ausente", { STATUS_LIST: PROTHEUS_STATUS_LIST }],
+  ])("preserva STATUS_LIST com %s", async (_, data) => {
+    const parsed = await responseProtheus.execute.parseTransfer(data);
+
+    expect(parsed.results).toEqual([]);
+    expect(parsed.status_list.map((s) => s.acronym)).toEqual([
+      "SC",
+      "PV",
+      "RO",
+      "NF",
+      "EM",
+    ]);
+  });
+
+  test("sem STATUS_LIST na resposta vazia retorna status_list []", async () => {
+    const parsed = await responseProtheus.execute.parseTransfer({
+      objects: [],
+    });
+
+    expect(parsed.status_list).toEqual([]);
+    expect(parsed.results).toEqual([]);
+  });
+
+  test("filtrar itens de outro projeto mantém status_list e quantities zeradas", async () => {
+    const parsed = await responseProtheus.execute.parseTransfer({
+      STATUS_LIST: PROTHEUS_STATUS_LIST,
+      objects: [],
+    });
+    const scoped = scopeToProject(parsed, "PRJ-A");
+
+    expect(scoped.quantities).toHaveLength(5);
+    expect(scoped.total).toBe(0);
+  });
+});
+
 describe("scopeToProject | quantities e total", () => {
   const parsed = {
     status_list: STATUS_LIST,
@@ -118,7 +164,10 @@ describe("scopeToProject | quantities e total", () => {
 
     expect(scoped.total).toBe(0);
     expect(scoped.results).toEqual([]);
+    expect(scoped.status_list).toEqual(STATUS_LIST);
+    expect(scoped.quantities).toHaveLength(5);
     expect(scoped.quantities.every((q) => q.quantity === 0)).toBe(true);
+    expect(scoped.counters).toEqual({ inTransit: 0, completed: 0, total: 0 });
   });
 
   test("sem status_list retorna status_list e quantities vazios", () => {

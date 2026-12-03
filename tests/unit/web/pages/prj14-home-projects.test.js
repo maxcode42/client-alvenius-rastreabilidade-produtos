@@ -197,7 +197,10 @@ describe("PRJ-14 | Home pós-login (Listar Projetos)", () => {
       await openModal();
 
       expect(
-        screen.getByText(/Nenhum projeto disponível/i),
+        screen.getByText(/Nenhum projeto cadastrado/i),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText(/Procure o responsável pelo cadastro/i),
       ).toBeInTheDocument();
     });
 
