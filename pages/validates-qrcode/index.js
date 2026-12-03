@@ -95,12 +95,17 @@ function ValidatesQRcode() {
           };
         }
 
+        const projectText = isEqualCode?.project?.id
+          ? `Projeto: ${isEqualCode.project.id}${isEqualCode.project.name ? ` - ${isEqualCode.project.name}` : ""}`
+          : "Spool sem projeto";
+
         return {
           title: "Sucesso",
           type: "success",
           text: `O QRCode está conforme e Válido. 
 
-        Spool: ${parsedSpool.codigo} - ${parsedSpool.descricao}`,
+        Spool: ${parsedSpool.codigo} - ${parsedSpool.descricao}
+        ${projectText}`,
         };
       }
 

@@ -62,7 +62,7 @@ function AmountFormContent({ amountRef }) {
   );
 }
 
-export default function QRCodeRegister() {
+export default function QRCodeRegister({ project = null }) {
   const {
     setPendingItem,
     setScannerLocked,
@@ -142,6 +142,7 @@ export default function QRCodeRegister() {
 
   return (
     <QRCodeBase
+      project={project}
       isOpen={isOpen}
       paused={isPaused}
       onScan={handleScan}

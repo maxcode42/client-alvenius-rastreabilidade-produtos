@@ -73,10 +73,12 @@ export function ProjectProvider({ children }) {
   const [projects, setProjects] = useState([]);
   const [status, setStatus] = useState("idle");
   const [error, setError] = useState(null);
+  const [hydrated, setHydrated] = useState(false);
   const hadUser = useRef(false);
 
   useEffect(() => {
     setActiveProject(readStored());
+    setHydrated(true);
   }, []);
 
   const clearProject = useCallback(() => {
@@ -132,6 +134,7 @@ export function ProjectProvider({ children }) {
   const value = useMemo(
     () => ({
       activeProject,
+      hydrated,
       projects,
       status,
       error,
@@ -141,6 +144,7 @@ export function ProjectProvider({ children }) {
     }),
     [
       activeProject,
+      hydrated,
       projects,
       status,
       error,

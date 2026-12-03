@@ -11,6 +11,7 @@ export default function QRCodeBase({
   showFooter = true,
   actions = null,
   closeButtonClassName,
+  project = null,
   children,
 }) {
   if (!isOpen) return null;
@@ -27,6 +28,7 @@ export default function QRCodeBase({
       showFooter={showFooter}
       actions={actions}
       closeButtonClassName={closeButtonClassName}
+      project={project}
     >
       {children}
     </QRCode>
