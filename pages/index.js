@@ -3,13 +3,43 @@ import PanelDefault from "components/ui/panel-default";
 import ButtonsMenu from "components/ui/buttons-menu";
 import LayoutPage from "components/layout-page";
 import Separator from "components/ui/separator";
+import Button from "components/ui/button";
+import ProjectBanner from "components/ui/project/project-banner";
+import ProjectsModal from "components/ui/project/projects-modal";
+import { ListIcon } from "lucide-react";
+
+import { useEffect, useState } from "react";
 
 import { useMenu } from "hooks/menu-context";
+import { useProject } from "hooks/use-project";
 
 import withAuth from "../auth/auth-with";
 
 function Home() {
   const { itens } = useMenu();
+  const {
+    activeProject,
+    projects,
+    status,
+    error,
+    selectProject,
+    loadProjects,
+  } = useProject();
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const hasProject = Boolean(activeProject?.id);
+
+  useEffect(() => {
+    if (!hasProject) {
+      loadProjects();
+      setIsModalOpen(true);
+    }
+  }, [hasProject, loadProjects]);
+
+  function openProjects() {
+    loadProjects();
+    setIsModalOpen(true);
+  }
+
   const renderType = {
     link: "panel",
     button: "button",
@@ -23,6 +53,21 @@ function Home() {
           </h3>
         </div>
         <Separator />
+
+        <div className="flex w-full flex-col gap-3 pb-4">
+          <ProjectBanner
+            project={activeProject}
+            onChangeProject={openProjects}
+          />
+          <Button
+            type="button"
+            onClick={openProjects}
+            className="mt-0 h-16 rounded-sm border-2 border-blue-950/50 bg-stone-100 font-semibold uppercase text-blue-950 hover:bg-blue-800 hover:text-blue-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+          >
+            <ListIcon className="size-6" aria-hidden="true" />
+            Listar Projetos
+          </Button>
+        </div>
 
         <ul className="flex flex-col w-full min-w-full">
           {itens?.defaults?.map((l, index) => (
@@ -45,6 +90,15 @@ function Home() {
           ))}
         </ul>
       </PanelDefault>
+      <ProjectsModal
+        isOpen={isModalOpen}
+        status={status}
+        projects={projects}
+        activeProject={activeProject}
+        error={error}
+        onSelect={selectProject}
+        onClose={() => setIsModalOpen(false)}
+      />
     </LayoutPage>
   );
 }

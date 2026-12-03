@@ -1,12 +1,21 @@
 import Image from "next/image";
 import { useState, useEffect, useMemo } from "react";
 import { usePathname } from "next/navigation";
-import { XIcon, MenuIcon, UserRound, LogOutIcon } from "lucide-react";
+import {
+  XIcon,
+  MenuIcon,
+  UserRound,
+  LogOutIcon,
+  ArrowLeftRightIcon,
+  FolderKanbanIcon,
+} from "lucide-react";
 
 import ButtonsMenu from "components/ui/buttons-menu";
+import ProjectsModal from "components/ui/project/projects-modal";
 
 import { useAuth } from "../../auth/auth-context";
 import { useMenu } from "hooks/menu-context";
+import { useProject } from "hooks/use-project";
 
 import logo from "../../assets/imagens/logo_icon.png";
 
@@ -15,6 +24,16 @@ export default function Header({ title }) {
   const currentRoute = usePathname();
   const { user, signOut } = useAuth();
   const [open, setOpen] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const {
+    activeProject,
+    projects,
+    status,
+    error,
+    selectProject,
+    clearProject,
+    loadProjects,
+  } = useProject();
   const { itens: itensDefault } = useMenu();
 
   const rendeType = {
@@ -22,6 +41,13 @@ export default function Header({ title }) {
   };
 
   const itens = useMemo(() => {
+    const hasProject = Boolean(activeProject?.id);
+    const projectDefaults = itensDefault.defaults.reduce((acc, group) => {
+      const item = group.item.filter((i) => !(hasProject && i.key === "valid"));
+      if (item.length) acc.push({ ...group, item });
+      return acc;
+    }, []);
+
     return {
       ...itensDefault,
       defaults: [
@@ -38,14 +64,20 @@ export default function Header({ title }) {
             },
           ],
         },
-        ...itensDefault.defaults,
+        ...projectDefaults,
       ],
     };
-  }, [itensDefault]);
+  }, [itensDefault, activeProject?.id]);
+
+  function openProjects() {
+    loadProjects();
+    setIsModalOpen(true);
+  }
 
   async function handlerLogout(e) {
     e.preventDefault();
-    signOut();
+    clearProject();
+    await signOut();
   }
 
   useEffect(() => {
@@ -83,18 +115,33 @@ export default function Header({ title }) {
                 className={`p-4 text-4xl flex flex-col text-right w-full lg:hidden ${open ? "hidden transition-all duration-200" : ""}`}
                 onClick={() => setOpen(true)}
                 type="button"
+                aria-label="Abrir menu"
+                aria-expanded={open}
+                aria-controls="header-drawer"
               >
-                <MenuIcon className="text-blue-950/50" size={32} />
+                <MenuIcon
+                  className="text-blue-950/50"
+                  size={32}
+                  aria-hidden="true"
+                />
               </button>
               <button
                 className={`p-4 text-4xl flex flex-col text-right w-full  lg:hidden ${!open ? "hidden transition-all duration-200" : ""}`}
                 onClick={() => setOpen(false)}
                 type="button"
+                aria-label="Fechar menu"
+                aria-expanded={open}
+                aria-controls="header-drawer"
               >
-                <XIcon className="text-red-400/50" size={32} />
+                <XIcon
+                  className="text-red-400/50"
+                  size={32}
+                  aria-hidden="true"
+                />
               </button>
             </div>
             <div
+              id="header-drawer"
               className={`mt-40 lg:mt-0 fixed lg:relative inset-0 z-40 bg-zinc-300/95 text-zinc-900 transform transition-all 
               duration-300 ease-in-out h-[100vh] lg:h-full w-full lg:static lg:translate-x-0 lg:opacity-100 lg:bg-transparent 
               lg:pointer-events-auto overflow-y-auto max-h-dvh min-h-0 lg:max-h-none lg:overflow-hidden pb-44 lg:pb-0 ${
@@ -122,15 +169,39 @@ export default function Header({ title }) {
                               item={i}
                               renderType={rendeType[i.type]}
                             />
-                            <div className="lg:hidden order-2 flex flex-col border-2 border-blue-950/50 w-full" />
+                            <div className="lg:hidden order-2 flex flex-col border-2 border-blue-950 w-full" />
                           </div>
                         ));
                       })}
                     </div>
                   )}
                 </div>
+                {activeProject?.id && (
+                  <div className="order-1 lg:order-2 w-full lg:w-fit flex flex-row items-center justify-center gap-2 px-4">
+                    <FolderKanbanIcon
+                      className="size-5 text-blue-600"
+                      aria-hidden="true"
+                    />
+                    <strong className="text-sm font-semibold text-stone-900">
+                      {activeProject.id}
+                    </strong>
+                    <button
+                      type="button"
+                      aria-label="Trocar projeto"
+                      title="Trocar projeto"
+                      onClick={openProjects}
+                      className="flex min-h-11 flex-row items-center gap-1 rounded-md px-3 text-sm text-blue-700 hover:bg-stone-100 hover:text-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                    >
+                      <ArrowLeftRightIcon
+                        className="size-4"
+                        aria-hidden="true"
+                      />
+                      Trocar
+                    </button>
+                  </div>
+                )}
                 <div className="order-1 lg:order-2 w-full inline-flex justify-center items-center px-4 py-4 sm:px-0 gap-4 sm:gap-2">
-                  <div className="hidden lg:block border-l-2 border-blue-950/50 w-12 h-7" />
+                  <div className="hidden lg:block border-l-2 border-blue-950 w-12 h-7" />
                   <UserRound className="w-auto" size={32} />
                   <p className="text-lg text-left w-full lg:text-xs lowercase first-letter:uppercase">
                     <span className="font-semibold"> Bem vindo, </span>
@@ -139,16 +210,17 @@ export default function Header({ title }) {
                     </span>
                   </p>
                 </div>
-                <div className="lg:hidden order-1 flex flex-col border-2 border-blue-950/50 w-[92%]" />
-                <div className="hidden lg:block lg:order-2 border-l-2 border-blue-950/50 w-1 h-7" />
+                <div className="lg:hidden order-1 flex flex-col border-2 border-blue-950 w-[92%]" />
+                <div className="hidden lg:block lg:order-2 border-l-2 border-blue-950 w-1 h-7" />
 
                 <div className="order-3 lg:order-3 w-full flex flex-col lg:w-1/2 lg:items-end py-4 lg:pr-2 lg:px-0 px-4">
                   <button
-                    className="w-full sx:mr-0 sx:w-1/6 m-0 p-0 text-md text-red-600 font-semibold hover:underline underline-offset-2 hover:text-red-400 justify-center items-center flex flex-row gap-2 lg:border-none border-2 border-blue-950/50 py-2"
+                    className="w-full sx:mr-0 sx:w-1/6 m-0 p-0 text-md text-red-600 font-semibold hover:underline underline-offset-2 hover:text-red-400 justify-center items-center flex flex-row gap-2 lg:border-none border-2 border-blue-950 py-2"
+                    type="button"
                     onClick={handlerLogout}
                   >
                     <span>
-                      <LogOutIcon className="size-8" />
+                      <LogOutIcon className="size-8" aria-hidden="true" />
                     </span>
                     Sair
                   </button>
@@ -158,6 +230,15 @@ export default function Header({ title }) {
           </div>
         )}
       </div>
+      <ProjectsModal
+        isOpen={isModalOpen}
+        status={status}
+        projects={projects}
+        activeProject={activeProject}
+        error={error}
+        onSelect={selectProject}
+        onClose={() => setIsModalOpen(false)}
+      />
     </header>
   );
 }
