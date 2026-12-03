@@ -112,3 +112,256 @@ footer > * {
     top: 100%;
   }
 }
+
+/* Header (desktop): entrada "estilingue" dos links e título que sai da badge.
+   Sem fill forwards: ao terminar volta ao estado natural (sem transform residual). */
+/* Distância/altura por link vêm do header (--d: topo do link até a linha azul
+   inferior; --h: altura). --sling-y é animável e alimenta transform e clip-path:
+   o link só fica visível ACIMA da linha, como se saísse de dentro dela. */
+@property --sling-y {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes nav-sling {
+  0% {
+    --sling-y: var(--d, 90px);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  45% {
+    --sling-y: -14px;
+    animation-timing-function: ease-in-out;
+  }
+  62% {
+    --sling-y: 8px;
+    animation-timing-function: ease-in-out;
+  }
+  77% {
+    --sling-y: -5px;
+    animation-timing-function: ease-in-out;
+  }
+  89% {
+    --sling-y: 2px;
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    --sling-y: 0px;
+  }
+}
+
+@keyframes divider-in {
+  from {
+    opacity: 0;
+    transform: scaleY(0);
+  }
+  to {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+@keyframes divider-out {
+  from {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+  to {
+    opacity: 0;
+    transform: scaleY(0);
+  }
+}
+
+@keyframes title-cover {
+  0% {
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Saída = espelho exato da viagem de entrada (title-fly 0%→65%): mesma trajetória
+   (--dx/--dy medidos na badge), easing invertido. Opacidade em animação à parte. */
+@keyframes title-exit {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+  100% {
+    transform: translate(var(--dx, 0px), var(--dy, 60px)) scale(0.4);
+  }
+}
+
+@keyframes title-exit-fade {
+  0%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes title-fly {
+  0% {
+    opacity: 0;
+    transform: translate(var(--dx, 0px), var(--dy, 60px)) scale(0.4);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1);
+  }
+  25% {
+    opacity: 1;
+  }
+  65% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+    animation-timing-function: ease-out;
+  }
+  83% {
+    transform: translate(0, 0) scale(1.22);
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+}
+
+.nav-title-pending {
+  opacity: 0;
+}
+
+@keyframes nav-sink {
+  0% {
+    --sling-y: 0px;
+    animation-timing-function: ease-out;
+  }
+  22% {
+    --sling-y: -8px;
+    animation-timing-function: cubic-bezier(0.4, 0, 1, 1);
+  }
+  100% {
+    --sling-y: var(--d, 90px);
+  }
+}
+
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .nav-reveal,
+  .nav-ghost {
+    transform: translateY(var(--sling-y));
+    clip-path: inset(
+      -24px -8px
+        max(0px, calc(var(--h, 44px) - var(--d, 90px) + var(--sling-y)))
+        -8px
+    );
+  }
+
+  /* Saída: link "fantasma" afunda na linha azul (cascata da direita p/ esquerda). */
+  .nav-ghost {
+    animation: nav-sink 800ms both;
+    animation-delay: calc(var(--ghost-i, 0) * 110ms);
+  }
+
+  .nav-reveal {
+    animation: nav-sling 1400ms backwards;
+    animation-delay: calc(var(--nav-i, 0) * 160ms + var(--nav-base, 800ms));
+
+  }
+
+  .nav-title-fly {
+    animation: title-fly 3200ms backwards;
+    transform-origin: center;
+  }
+
+  .nav-divider-pending {
+    opacity: 0;
+    transform: scaleY(0);
+  }
+
+  .nav-divider-in {
+    animation: divider-in 500ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    transform-origin: center;
+  }
+
+  .nav-divider-out {
+    animation: divider-out 500ms cubic-bezier(0.64, 0, 0.78, 0) forwards;
+    transform-origin: center;
+  }
+
+  .nav-title-cover {
+    animation: title-cover 2000ms linear both;
+  }
+
+  .nav-title-exit {
+    animation:
+      title-exit 1600ms cubic-bezier(0.8, 0, 0.55, 1) forwards,
+      title-exit-fade 1600ms linear forwards;
+    transform-origin: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce), (max-width: 1023px) {
+  .nav-title-pending {
+    opacity: 1;
+  }
+}
+
+/* Título da aba/badge: sobe do fundo da aba crescendo até o tamanho final.
+   Sem fill forwards (volta ao estado natural ao terminar). */
+@keyframes badge-title-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.6);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .badge-title-rise {
+    display: inline-block;
+    transform-origin: bottom center;
+    animation: badge-title-rise 800ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+}
+
+/* Saída do título anterior: desce ao fundo da aba, diminui e desvanece. */
+@keyframes badge-title-fall {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.6);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .badge-title-fall {
+    display: inline-block;
+    transform-origin: bottom center;
+    animation: badge-title-fall 400ms cubic-bezier(0.4, 0, 1, 1) forwards;
+  }
+}
+
+/* Pendentes (modal aberta): ocultos sem ocupar espaço diferente; liberados ao fechar. */
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .nav-pending {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .badge-title-pending {
+    display: inline-block;
+    opacity: 0;
+  }
+}
