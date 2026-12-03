@@ -6,8 +6,7 @@ import {
   getAlertButtonIcon,
 } from "../button-variants";
 
-export default function ButtonAlertClose({ actionClose }) {
-  const variant = "close";
+export default function ButtonAlertClose({ actionClose, variant = "close" }) {
   const IconComponent = Icons[getAlertButtonIcon(variant)];
 
   return (
@@ -16,7 +15,9 @@ export default function ButtonAlertClose({ actionClose }) {
         onClick={(e) => actionClose(e)}
         className={`w-full ${getAlertButtonClasses(variant)}`}
       >
-        {IconComponent && <IconComponent className="size-4" />}
+        {IconComponent && (
+          <IconComponent className="size-5" aria-hidden="true" />
+        )}
         {getAlertButtonLabel(variant)}
       </Button>
     </div>

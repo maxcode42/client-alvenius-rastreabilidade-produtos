@@ -23,7 +23,10 @@ jest.spyOn(console, "error").mockImplementation(() => {});
 
 const PROJECT_ID = "PRJ-2026-0414";
 const OTHER_ID = "PRJ-2026-0427";
-const STATUS_LIST = [{ SIGLA: "NF", ORDEM: 1, STATUS: "Aguardando NF" }];
+const STATUS_LIST = [
+  { SIGLA: "SC", ORDEM: 1, STATUS: "Aguardando SC" },
+  { SIGLA: "NF", ORDEM: 2, STATUS: "Aguardando NF" },
+];
 
 const { session } = setupTest({
   models: { "models/session": ["findOneValidByToken"] },
@@ -32,12 +35,12 @@ const { session } = setupTest({
 
 const mockSession = { id: uuidv4(), token: uuidv4(), token_protheus: uuidv4() };
 
-function raw(code, projectId, dateEnd = "") {
+function raw(code, projectId, sigla = "SC") {
   return {
     CODIGO: code,
-    SIGLA: "NF",
+    SIGLA: sigla,
     SPOOLS: ["SP1"],
-    DTFIM: dateEnd,
+    DTFIM: "",
     PROJETO: projectId ? { id: projectId, nome: "Nome" } : undefined,
   };
 }
@@ -72,7 +75,7 @@ describe("PRJ-12 | GET transfer/process/[params] por projeto", () => {
       STATUS_LIST,
       objects: [
         raw("T1", PROJECT_ID),
-        raw("T2", PROJECT_ID, "20261001"),
+        raw("T2", PROJECT_ID, "NF"),
         raw("T3", OTHER_ID),
         raw("T4", null),
       ],

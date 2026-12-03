@@ -24,7 +24,7 @@ export const PROJECT_ROUTES = [
   "/boilermaking",
   "/coating",
   "/painting",
-  "/validates-qrcode",
+  "/processes",
 ];
 
 export function requiresActiveProject(pathname) {
@@ -157,6 +157,10 @@ export function ProjectProvider({ children }) {
   return (
     <ProjectContext.Provider value={value}>{children}</ProjectContext.Provider>
   );
+}
+
+export function useActiveProject() {
+  return useContext(ProjectContext)?.activeProject ?? null;
 }
 
 export function useProject() {

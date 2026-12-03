@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArchiveXIcon, PlusCircleIcon } from "lucide-react";
 
 import LayoutPage from "components/layout-page";
-import Search from "components/ui/search";
+import HeaderPageButtons from "components/header-page-buttons";
 import Loading from "components/ui/loading";
 import Separator from "components/ui/separator";
 import PanelDefault from "components/ui/panel-default";
@@ -10,6 +10,7 @@ import PanelPrimary from "components/ui/panel-primary";
 import HeaderPageTitle from "components/header-page-title";
 import ProjectBanner from "components/ui/project/project-banner";
 import ProjectCounters from "components/ui/project/project-counters";
+import QuantitiesPanel from "components/ui/quantities-panel";
 import CardItemsTransfer from "components/ui/card/card-items-transfer";
 
 export default function ProcessTransferListLayout({
@@ -26,48 +27,37 @@ export default function ProcessTransferListLayout({
   types,
   project = null,
   counters = null,
+  quantities = null,
+  total = 0,
 }) {
   return (
-    <LayoutPage title={true} subTitle={subTitle}>
-      <PanelDefault>
+    <LayoutPage title={true} subTitle={subTitle} fit>
+      <PanelDefault fit>
         <HeaderPageTitle title={title} text={info} />
 
-        {project?.id && (
-          <div className="flex w-full flex-col gap-2 pb-2">
-            <ProjectBanner project={project} />
-            <ProjectCounters counters={counters} />
-          </div>
-        )}
+        <div className="w-full flex flex-col gap-2">
+          <ProjectBanner project={project} />
+          {project?.id && <ProjectCounters counters={counters} />}
+        </div>
 
-        <section className="w-full h-16 flex gap-4 flex-row justify-end items-center">
-          <Search text={searchText} action={setSearchText} />
-
-          <div className="w-1/2 md:w-1/4 sm:w-full h-16 flex gap-4 flex-row">
-            <Link
-              alt="criar transfêrencia"
-              href={createHref}
-              className="w-full py-4 mt-2 rounded-sm text-lg text-center flex flex-row gap-2 
-                justify-center items-center bg-blue-700 text-blue-100  
-                hover:bg-blue-800 hover:text-blue-100 hover:shadow-blue-600/50 hover:shadow-md
-                focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
-              title="Criar transferência"
-            >
-              <PlusCircleIcon className="size-6 sm:size-8" />
-              <span className="flex flex-col">
-                <span className="text-xs sm:text-base">
-                  <small>Criar Nova</small>
-                </span>
-                <span className="text-xs sm:text-base">
-                  <small>Transferência</small>
-                </span>
-              </span>
-            </Link>
-          </div>
-        </section>
+        <HeaderPageButtons
+          searchText={searchText}
+          setSearchText={setSearchText}
+        >
+          <Link
+            alt="criar transfêrencia"
+            href={createHref}
+            className="w-full min-h-16 px-1 py-2 rounded-sm border-2 border-transparent font-semibold text-center flex flex-col gap-1.5 justify-center items-center transition-colors bg-blue-700 text-white hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 text-xs sm:flex-row sm:gap-2 sm:text-base"
+            title="Criar transferência"
+          >
+            <PlusCircleIcon className="size-6 shrink-0" aria-hidden="true" />
+            <span className="leading-tight">Criar Nova Transferência</span>
+          </Link>
+        </HeaderPageButtons>
 
         <Separator />
 
-        <PanelPrimary className={`border-none`}>
+        <PanelPrimary fit className="border-none">
           {(loading || !itens) && <Loading />}
 
           {((!loading && itens?.length === 0) ||
@@ -107,7 +97,14 @@ export default function ProcessTransferListLayout({
               items={itensFiltered}
               status={status}
               types={types}
-            />
+            >
+              <QuantitiesPanel
+                title="Status"
+                items={quantities}
+                total={total}
+                hideWhenEmpty
+              />
+            </CardItemsTransfer>
           )}
         </PanelPrimary>
       </PanelDefault>

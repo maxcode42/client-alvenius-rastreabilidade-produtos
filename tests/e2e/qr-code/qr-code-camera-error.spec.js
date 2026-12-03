@@ -1,6 +1,7 @@
 const { test, expect } = require("playwright/test");
 const {
   installQrCameraMock,
+  openQrReader,
   mockAuthenticatedUser,
 } = require("../helpers/qr-camera-mock");
 
@@ -17,9 +18,7 @@ test.describe("Erro de permissão de câmera (NotAllowedError)", () => {
     await installQrCameraMock(page, { cameraError: "NotAllowedError" });
 
     await page.goto("/validates-qrcode");
-    await page.getByRole("button", { name: /ler qrcode/i }).click();
-
-    await expect(page.getByTestId("qr-reader")).toBeVisible();
+    await openQrReader(page);
     await expect(
       page.getByTitle("Fechar e cancelar a leitura QRCode"),
     ).toBeVisible();

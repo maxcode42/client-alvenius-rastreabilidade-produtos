@@ -18,7 +18,10 @@ async function getHandler(req, res) {
 
   const sessionObject = await session.findOneValidByToken(token);
 
-  const results = await painting.findAll(sessionObject.token_protheus);
+  const results = await painting.findAll(
+    sessionObject.token_protheus,
+    req.query?.projectId,
+  );
 
   if (results === true) {
     await controller.clearSessionCookie(res);

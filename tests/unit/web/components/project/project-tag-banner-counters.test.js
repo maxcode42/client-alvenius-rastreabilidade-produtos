@@ -44,10 +44,10 @@ describe("ProjectTag", () => {
 describe("ProjectBanner", () => {
   const project = { id: "PRJ-2026-0414", name: LONG_NAME };
 
-  test("mostra rótulo Projeto ativo, ID sem truncar e nome truncável", () => {
+  test("mostra rótulo Projeto, ID sem truncar e nome truncável", () => {
     render(<ProjectBanner project={project} />);
 
-    expect(screen.getByText("Projeto ativo")).toBeInTheDocument();
+    expect(screen.getByText("Projeto")).toBeInTheDocument();
     expect(screen.getByText("PRJ-2026-0414")).not.toHaveClass("truncate");
 
     const name = screen.getByText(LONG_NAME);

@@ -1,6 +1,7 @@
 const { test, expect } = require("playwright/test");
 const {
   installQrCameraMock,
+  openQrReader,
   setQrPayload,
   mockAuthenticatedUser,
 } = require("../helpers/qr-camera-mock");
@@ -70,8 +71,7 @@ test.describe("Validação de QRCode (/validates-qrcode)", () => {
     );
 
     await page.goto("/validates-qrcode");
-    await page.getByRole("button", { name: /ler qrcode/i }).click();
-    await expect(page.getByTestId("qr-reader")).toBeVisible();
+    await openQrReader(page);
   });
 
   test("valida Spool válido e exibe confirmação de sucesso", async ({

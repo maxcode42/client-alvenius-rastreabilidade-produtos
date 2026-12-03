@@ -1,6 +1,7 @@
 const { test, expect } = require("playwright/test");
 const {
   installQrCameraMock,
+  openQrReader,
   setQrPayload,
   mockAuthenticatedUser,
 } = require("../helpers/qr-camera-mock");
@@ -56,8 +57,7 @@ test.describe("Transferência via QRCode (/transfer)", () => {
     );
 
     await page.goto("/transfer/process/boilermaking/create");
-    await page.getByRole("button", { name: /ler qrcode/i }).click();
-    await expect(page.getByTestId("qr-reader")).toBeVisible();
+    await openQrReader(page);
 
     // Primeira leitura adiciona o Spool na lista
     await setQrPayload(page, SPOOL_VALID_RAW);
@@ -85,8 +85,7 @@ test.describe("Transferência via QRCode (/transfer)", () => {
     page,
   }) => {
     await page.goto("/transfer/component/create");
-    await page.getByRole("button", { name: /ler qrcode/i }).click();
-    await expect(page.getByTestId("qr-reader")).toBeVisible();
+    await openQrReader(page);
 
     await setQrPayload(page, COMPONENT_COMMON_RAW);
     await expect(

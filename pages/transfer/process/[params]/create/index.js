@@ -7,7 +7,7 @@ import withAuth from "../../../../../auth/auth-with";
 function TransferProcessCreate() {
   return (
     <ProcessTransferCreate
-      title={"Transfêrencia"}
+      title={"Transferência"}
       route={PROCESS_FLOW.route.transfer.name}
       textModal={"Realiza registro Spool para transferência."}
       info={"Criar o registro do processo de transferência."}

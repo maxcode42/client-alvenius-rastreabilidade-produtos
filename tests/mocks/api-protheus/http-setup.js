@@ -2,6 +2,8 @@ const crypto = require("node:crypto");
 
 const { STATUS_CODE } = require("../../../types/status-code");
 const { registerProjectRoutes } = require("./project-routes");
+const rotatingSpool = require("./rotating-spool");
+const noProjects = require("./no-projects");
 const {
   applyProjectToTransfer,
   validateWriteProject,
@@ -108,7 +110,14 @@ function httpSetup({ on }) {
       PROCES: "CA",
       STATUS: "EX",
       DESCRI: "Carretel FS+FF 14pol x 6,35 x 3000mm 150 PSI",
+      PROJETO: { id: "PRJ-2026-0414", nome: "Adutora" },
     };
+
+    if (rotatingSpool.enabled() && rotatingSpool.isRotatingCode(spool)) {
+      addHead(req, res, STATUS_CODE.SUCCESS);
+
+      return res.end(JSON.stringify({ objects: [rotatingSpool.current()] }));
+    }
 
     if (String(spool).trim() === String(objectResponse.COD).trim()) {
       addHead(req, res, STATUS_CODE.SUCCESS);
@@ -151,6 +160,48 @@ function httpSetup({ on }) {
               PROCES: "CA",
               STATUS: "EX",
               DESCRI: "Carretel FS+FF 14pol x 6,35 x 3000mm 150 PSI",
+              PROJETO: { id: "PRJ-2026-0414", nome: "Adutora" },
+            },
+            {
+              COD: "SP041400049029 ",
+              SEQ: "    ",
+              DTENTR: "20260416",
+              DTINIC: "20260416",
+              HRINIC: "16:20",
+              DTSAID: "        ",
+              HRSAID: "     ",
+              USER: "lucas.penha                   ",
+              PROCES: "CA",
+              STATUS: "EX",
+              DESCRI: "Carretel FS+FF 14pol x 6,35 x 3000mm 150 PSI",
+              PROJETO: "PRJ-2026-0414",
+            },
+            {
+              COD: "SP041400049030 ",
+              SEQ: "    ",
+              DTENTR: "20260416",
+              DTINIC: "20260416",
+              HRINIC: "16:30",
+              DTSAID: "        ",
+              HRSAID: "     ",
+              USER: "lucas.penha                   ",
+              PROCES: "CA",
+              STATUS: "EX",
+              DESCRI: "Carretel FS+FF 14pol x 6,35 x 3000mm 150 PSI",
+              PROJETO: { id: "PRJ-2026-0427", nome: "Outro projeto" },
+            },
+            {
+              COD: "SP041400049031 ",
+              SEQ: "    ",
+              DTENTR: "20260416",
+              DTINIC: "20260416",
+              HRINIC: "16:40",
+              DTSAID: "        ",
+              HRSAID: "     ",
+              USER: "lucas.penha                   ",
+              PROCES: "CA",
+              STATUS: "EX",
+              DESCRI: "Carretel FS+FF 14pol x 6,35 x 3000mm 150 PSI",
             },
           ],
         },
@@ -171,6 +222,35 @@ function httpSetup({ on }) {
               PROCES: "RR",
               STATUS: "FI",
               DESCRI: "Carretel FS+FF 14pol x 6,35 x 3000mm 150 PSI",
+              PROJETO: { id: "PRJ-2026-0414", nome: "Adutora" },
+            },
+            {
+              COD: "SP041400049348 ",
+              SEQ: "    ",
+              DTENTR: "20260417",
+              DTINIC: "20260417",
+              HRINIC: "17:09",
+              DTSAID: "        ",
+              HRSAID: "     ",
+              USER: "lucas.penha                   ",
+              PROCES: "RR",
+              STATUS: "FI",
+              DESCRI: "Carretel FS+FF 14pol x 6,35 x 3000mm 150 PSI",
+              PROJETO: { id: "PRJ-2026-0427", nome: "Outro projeto" },
+            },
+            {
+              COD: "SP041400049349 ",
+              SEQ: "    ",
+              DTENTR: "20260417",
+              DTINIC: "20260417",
+              HRINIC: "17:15",
+              DTSAID: "        ",
+              HRSAID: "     ",
+              USER: "lucas.penha                   ",
+              PROCES: "RR",
+              STATUS: "FI",
+              DESCRI: "Carretel FS+FF 14pol x 6,35 x 3000mm 150 PSI",
+              PROJETO: "",
             },
           ],
         },
@@ -185,6 +265,34 @@ function httpSetup({ on }) {
               DTENTR: "20260422",
               DTINIC: "20260422",
               HRINIC: "16:09",
+              DTSAID: "        ",
+              HRSAID: "     ",
+              USER: "lucas.penha                   ",
+              PROCES: "PI",
+              STATUS: "RE",
+              DESCRI: "Carretel FS+FF 14pol x 6,35 x 3000mm 150 PSI",
+              PROJETO: { id: "PRJ-2026-0414", nome: "Adutora" },
+            },
+            {
+              COD: "SP041400049045 ",
+              SEQ: "    ",
+              DTENTR: "20260422",
+              DTINIC: "20260422",
+              HRINIC: "16:30",
+              DTSAID: "        ",
+              HRSAID: "     ",
+              USER: "lucas.penha                   ",
+              PROCES: "PI",
+              STATUS: "RE",
+              DESCRI: "Carretel FS+FF 14pol x 6,35 x 3000mm 150 PSI",
+              PROJETO: "PRJ-2026-0427",
+            },
+            {
+              COD: "SP041400049046 ",
+              SEQ: "    ",
+              DTENTR: "20260422",
+              DTINIC: "20260422",
+              HRINIC: "16:40",
               DTSAID: "        ",
               HRSAID: "     ",
               USER: "lucas.penha                   ",
@@ -208,6 +316,21 @@ function httpSetup({ on }) {
 
     const response = result[sigla] || result["default"];
 
+    if (rotatingSpool.enabled() && response.data?.objects) {
+      response.data.objects.push(rotatingSpool.tick(sigla));
+    }
+
+    if (noProjects.enabled() && response.data?.objects) {
+      addHead(req, res, response.status);
+
+      return res.end(
+        JSON.stringify({
+          ...response.data,
+          objects: noProjects.stripProjects(response.data.objects),
+        }),
+      );
+    }
+
     addHead(req, res, response.status);
 
     res.end(JSON.stringify(response.data));
@@ -216,6 +339,14 @@ function httpSetup({ on }) {
   on("POST", "/wsrastreio/new", async (req, res) => {
     const { processo } = req.body;
 
+    if (
+      rotatingSpool.enabled() &&
+      rotatingSpool.isRotatingCode(
+        req.body?.SPOOL ?? req.body?.spool ?? req.body?.codigo,
+      )
+    ) {
+      rotatingSpool.setProcess(processo);
+    }
     const responseCreate = {
       status: "Created",
       status_code: STATUS_CODE.CREATE,
@@ -395,6 +526,50 @@ function httpSetup({ on }) {
           STATUS_LIST,
           objects: [
             {
+              SIGLA: "EM",
+              STATUS: "Nota Emitida",
+              DTINI: "2026-08-10",
+              HRINI: "00:00",
+              DTFIM: "2026-08-20",
+              HRFIM: "10:00",
+              SPOOLS: ["SP041500345010 "],
+              CODIGO: "000004",
+              COD_FORNEC1: "005436",
+              LOJA_FORNEC1: "01",
+              NOME_FORNEC1: "GRUPO – FLANJACO    ",
+              COD_FORNEC2: "003295",
+              LOJA_FORNEC2: "01",
+              NOME_FORNEC2: "SO JATO",
+              NUM_SC: "      ",
+              PEDIDO: "      ",
+              ROMANEIO: "      ",
+              REVISAO: "  ",
+              AET: "S",
+              PROCESSO: "CA",
+            },
+            {
+              SIGLA: "RO",
+              STATUS: "Aguardando ROM",
+              DTINI: "2026-08-12",
+              HRINI: "00:00",
+              DTFIM: "",
+              HRFIM: "",
+              SPOOLS: ["SP041500345011 "],
+              CODIGO: "000005",
+              COD_FORNEC1: "005436",
+              LOJA_FORNEC1: "01",
+              NOME_FORNEC1: "GRUPO – FLANJACO    ",
+              COD_FORNEC2: "003295",
+              LOJA_FORNEC2: "01",
+              NOME_FORNEC2: "SO JATO",
+              NUM_SC: "      ",
+              PEDIDO: "      ",
+              ROMANEIO: "      ",
+              REVISAO: "  ",
+              AET: "S",
+              PROCESSO: "CA",
+            },
+            {
               SIGLA: "NF",
               STATUS: "Aguardando NF",
               DTINI: "2026-08-21",
@@ -573,6 +748,50 @@ function httpSetup({ on }) {
         data: {
           STATUS_LIST,
           objects: [
+            {
+              SIGLA: "EM",
+              STATUS: "Nota Emitida",
+              DTINI: "2026-08-10",
+              HRINI: "00:00",
+              DTFIM: "2026-08-20",
+              HRFIM: "10:00",
+              SPOOLS: ["TJPLPL50K000312 "],
+              CODIGO: "000004",
+              COD_FORNEC1: "005436",
+              LOJA_FORNEC1: "01",
+              NOME_FORNEC1: "GRUPO – FLANJACO    ",
+              COD_FORNEC2: "003295",
+              LOJA_FORNEC2: "01",
+              NOME_FORNEC2: "SO JATO",
+              NUM_SC: "      ",
+              PEDIDO: "      ",
+              ROMANEIO: "      ",
+              REVISAO: "  ",
+              AET: "S",
+              PROCESSO: "CA",
+            },
+            {
+              SIGLA: "RO",
+              STATUS: "Aguardando ROM",
+              DTINI: "2026-08-12",
+              HRINI: "00:00",
+              DTFIM: "",
+              HRFIM: "",
+              SPOOLS: ["TJPLPL50K000313 "],
+              CODIGO: "000005",
+              COD_FORNEC1: "005436",
+              LOJA_FORNEC1: "01",
+              NOME_FORNEC1: "GRUPO – FLANJACO    ",
+              COD_FORNEC2: "003295",
+              LOJA_FORNEC2: "01",
+              NOME_FORNEC2: "SO JATO",
+              NUM_SC: "      ",
+              PEDIDO: "      ",
+              ROMANEIO: "      ",
+              REVISAO: "  ",
+              AET: "S",
+              PROCESSO: "CA",
+            },
             {
               SIGLA: "SC",
               STATUS: "Aguardando SC",

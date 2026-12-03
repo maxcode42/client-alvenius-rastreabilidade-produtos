@@ -22,3 +22,25 @@ export default function Loading() {
     </div>
   );
 }
+
+export function LoadingPanel({
+  title = "Carregando…",
+  text = "Consultando o Protheus.",
+}) {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      aria-busy="true"
+      className="my-4 w-full rounded-sm border border-dashed border-stone-400 bg-white px-3 py-6 text-center text-stone-600"
+    >
+      <Loader2Icon
+        className="mx-auto mb-2 size-10 animate-spin text-stone-400 motion-reduce:animate-none"
+        strokeWidth={1.5}
+        aria-hidden="true"
+      />
+      <b className="mb-1 block text-stone-900">{title}</b>
+      {text}
+    </div>
+  );
+}

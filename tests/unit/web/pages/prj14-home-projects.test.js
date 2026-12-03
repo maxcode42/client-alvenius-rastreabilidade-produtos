@@ -1,6 +1,6 @@
 import userEvent from "@testing-library/user-event";
 import { render, screen, within } from "@testing-library/react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 
 import { useProject } from "hooks/use-project";
 import { MenuProvider } from "hooks/menu-context";
@@ -63,6 +63,12 @@ function setup() {
   );
 }
 
+async function openModal() {
+  await userEvent.click(
+    screen.getByRole("button", { name: /Listar Projetos/i }),
+  );
+}
+
 describe("PRJ-14 | Home pós-login (Listar Projetos)", () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -78,6 +84,36 @@ describe("PRJ-14 | Home pós-login (Listar Projetos)", () => {
       screen.getByRole("button", { name: /Listar Projetos/i }),
     ).toBeInTheDocument();
     expect(screen.getByText("Validar QRCode")).toBeInTheDocument();
+    expect(screen.getByText(/Ir para site Alvenius/i)).toBeInTheDocument();
+  });
+
+  test("a Home tem 3 cards: Listar projetos, Validar QRCode e site Alvenius", () => {
+    mockProject({ activeProject: PROJECT_A });
+
+    setup();
+
+    expect(screen.getByText(/Ir para site Alvenius/i)).toBeInTheDocument();
+    expect(screen.getByText("Validar QRCode")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /Listar Projetos/i }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Cadastro")).not.toBeInTheDocument();
+    expect(screen.queryByText("Transferência")).not.toBeInTheDocument();
+  });
+
+  test("escolher um projeto navega para /processes", async () => {
+    const push = jest.fn();
+    useRouter.mockReturnValue({ push });
+    mockProject({ status: "success", projects: [PROJECT_A, PROJECT_B] });
+
+    setup();
+    await openModal();
+
+    await userEvent.click(
+      within(screen.getByRole("dialog")).getByText(PROJECT_B.name),
+    );
+
+    expect(push).toHaveBeenCalledWith("/processes");
   });
 
   test("Listar Projetos carrega os projetos e abre a modal de seleção", async () => {
@@ -99,14 +135,29 @@ describe("PRJ-14 | Home pós-login (Listar Projetos)", () => {
     expect(screen.getByRole("dialog")).toBeInTheDocument();
   });
 
-  test("sem projeto ativo abre a seleção automaticamente (redirect pós-login)", () => {
-    const state = mockProject({ status: "loading" });
+  test("sem projeto ativo mostra o aviso e não abre a modal sozinha", async () => {
+    const state = mockProject({ status: "idle" });
 
     setup();
 
+    expect(
+      screen.getByText(
+        'Nenhum projeto selecionado. Clique em "Listar projetos" para selecionar.',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(state.loadProjects).not.toHaveBeenCalled();
+    expect(
+      screen.getByRole("button", { name: /Listar Projetos/i }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Validar QRCode")).toBeInTheDocument();
+
+    await userEvent.click(
+      screen.getByRole("button", { name: /Listar Projetos/i }),
+    );
+
     expect(state.loadProjects).toHaveBeenCalledTimes(1);
     expect(screen.getByRole("dialog")).toBeInTheDocument();
-    expect(screen.getByText("Carregando projetos...")).toBeInTheDocument();
   });
 
   test("com projeto ativo mostra a faixa Projeto ativo com Trocar projeto", async () => {
@@ -118,7 +169,7 @@ describe("PRJ-14 | Home pós-login (Listar Projetos)", () => {
 
     setup();
 
-    expect(screen.getByText("Projeto ativo")).toBeInTheDocument();
+    expect(screen.getByText("Projeto")).toBeInTheDocument();
     expect(screen.getByText(PROJECT_A.id)).toBeInTheDocument();
 
     await userEvent.click(
@@ -130,20 +181,34 @@ describe("PRJ-14 | Home pós-login (Listar Projetos)", () => {
   });
 
   describe("estados da modal", () => {
-    test("vazio", () => {
+    test("carregando", async () => {
+      mockProject({ status: "loading" });
+
+      setup();
+      await openModal();
+
+      expect(screen.getByText(/Carregando projetos/)).toBeInTheDocument();
+    });
+
+    test("vazio", async () => {
       mockProject({ status: "empty" });
 
       setup();
+      await openModal();
 
       expect(
-        screen.getByText(/Nenhum projeto disponível/i),
+        screen.getByText(/Nenhum projeto cadastrado/i),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText(/Procure o responsável pelo cadastro/i),
       ).toBeInTheDocument();
     });
 
-    test("erro", () => {
+    test("erro", async () => {
       mockProject({ status: "error", error: "Falha ao listar" });
 
       setup();
+      await openModal();
 
       expect(screen.getByRole("alert")).toHaveTextContent("Falha ao listar");
     });
@@ -155,7 +220,7 @@ describe("PRJ-14 | Home pós-login (Listar Projetos)", () => {
       });
 
       setup();
-
+      await openModal();
       const dialog = screen.getByRole("dialog");
 
       await userEvent.click(within(dialog).getByText(PROJECT_B.name));

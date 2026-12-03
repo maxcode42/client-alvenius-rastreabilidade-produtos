@@ -6,6 +6,7 @@ const {
   findProject,
   isValidProjectId,
 } = require("./project-fixtures");
+const noProjects = require("./no-projects");
 
 function send(res, httpStatus, body) {
   res.writeHead(httpStatus, { "Content-Type": "application/json" });
@@ -19,6 +20,11 @@ function sendProtheusError(res, status, statusCode, message) {
 
 function resolveProject(res, query) {
   const id = query.id;
+
+  if (noProjects.enabled() && isValidProjectId(id)) {
+    sendProtheusError(res, "NotFound", 404, "Projeto não encontrado");
+    return null;
+  }
 
   if (!isValidProjectId(id)) {
     sendProtheusError(res, "BadRequest", 400, "Projeto inválido");
@@ -48,7 +54,9 @@ function registerProjectRoutes({ on }) {
   /* MOCK: PROJECT (lista, ou find quando há ?id=) */
   on("GET", "/wsrastreio/project", async (_req, res, { query }) => {
     if (!Object.hasOwn(query || {}, "id")) {
-      return send(res, STATUS_CODE.SUCCESS, { objects: PROJECTS });
+      return send(res, STATUS_CODE.SUCCESS, {
+        objects: noProjects.enabled() ? [] : PROJECTS,
+      });
     }
 
     const project = resolveProject(res, query);

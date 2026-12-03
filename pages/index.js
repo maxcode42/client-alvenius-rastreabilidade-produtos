@@ -1,104 +1,87 @@
-// "use client";
+import { ListIcon } from "lucide-react";
+
 import PanelDefault from "components/ui/panel-default";
 import ButtonsMenu from "components/ui/buttons-menu";
 import LayoutPage from "components/layout-page";
-import Separator from "components/ui/separator";
+import PagePrompt from "components/ui/page-prompt";
+import ScrollArea from "components/ui/scroll-area";
 import Button from "components/ui/button";
 import ProjectBanner from "components/ui/project/project-banner";
 import ProjectsModal from "components/ui/project/projects-modal";
-import { ListIcon } from "lucide-react";
-
-import { useEffect, useState } from "react";
 
 import { useMenu } from "hooks/menu-context";
-import { useProject } from "hooks/use-project";
+import { useProjectPicker } from "hooks/use-project-picker";
 
 import withAuth from "../auth/auth-with";
 
 function Home() {
   const { itens } = useMenu();
-  const {
-    activeProject,
-    projects,
-    status,
-    error,
-    selectProject,
-    loadProjects,
-  } = useProject();
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const hasProject = Boolean(activeProject?.id);
+  const { activeProject, openProjects, modalProps } = useProjectPicker({
+    navigateOnSelect: true,
+  });
 
-  useEffect(() => {
-    if (!hasProject) {
-      loadProjects();
-      setIsModalOpen(true);
-    }
-  }, [hasProject, loadProjects]);
+  const validateItem = itens?.defaults
+    ?.flatMap((group) => group.item)
+    .find((item) => item.key === "valid");
+  const siteItem = itens?.defaults
+    ?.flatMap((group) => group.item)
+    .find((item) => item.key === "site-alvenius");
 
-  function openProjects() {
-    loadProjects();
-    setIsModalOpen(true);
-  }
-
-  const renderType = {
-    link: "panel",
-    button: "button",
-  };
   return (
-    <LayoutPage>
-      <PanelDefault>
-        <div className="w-full">
-          <h3 className="text-2xl text-center font-semibold py-4">
-            Clique no que deseja fazer
-          </h3>
-        </div>
-        <Separator />
+    <LayoutPage fit>
+      <PanelDefault fit innerScroll>
+        <PagePrompt />
 
-        <div className="flex w-full flex-col gap-3 pb-4">
-          <ProjectBanner
-            project={activeProject}
-            onChangeProject={openProjects}
-          />
-          <Button
-            type="button"
-            onClick={openProjects}
-            className="mt-0 h-16 rounded-sm border-2 border-blue-950/50 bg-stone-100 font-semibold uppercase text-blue-950 hover:bg-blue-800 hover:text-blue-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
-          >
-            <ListIcon className="size-6" aria-hidden="true" />
-            Listar Projetos
-          </Button>
-        </div>
+        {activeProject?.id && (
+          <div className="w-full shrink-0 pb-2">
+            <ProjectBanner
+              project={activeProject}
+              onChangeProject={openProjects}
+            />
+          </div>
+        )}
 
-        <ul className="flex flex-col w-full min-w-full">
-          {itens?.defaults?.map((l, index) => (
-            <li
-              key={index}
-              className={`w-full h-1/2 flex flex-col lg:flex-row gap-2 ${l.classCss}`}
+        {!activeProject?.id && (
+          <div className="w-full shrink-0 pb-2">
+            <p
+              role="status"
+              className="flex min-h-14 w-full items-center rounded-sm border-l-4 border-blue-600 bg-white px-3 py-2 text-sm text-stone-700 shadow-md shadow-stone-200"
             >
-              {l?.item?.map((item, index) => (
-                <div
-                  key={`${item?.key}-${index}`}
-                  className="w-full lg:w-1/2 h-32 bg-red"
-                >
-                  <ButtonsMenu
-                    item={item}
-                    renderType={renderType[item.type ?? "button"]}
-                  />
-                </div>
-              ))}
+              Nenhum projeto selecionado. Clique em &quot;Listar projetos&quot;
+              para selecionar.
+            </p>
+          </div>
+        )}
+
+        <ScrollArea>
+          <ul className="grid w-full min-w-full grid-cols-1 gap-4 lg:grid-cols-2">
+            <li className="flex min-h-28 w-full">
+              <Button
+                type="button"
+                onClick={openProjects}
+                className="h-auto min-h-28 flex-col gap-2 p-3 rounded-sm border-blue-950/50 bg-white text-lg uppercase text-stone-900 hover:bg-stone-100 hover:text-stone-900"
+              >
+                <ListIcon className="size-8" aria-hidden="true" />
+                Listar projetos
+                <p className="text-xs font-normal normal-case sm:text-sm">
+                  Listar e selecionar o projeto / consultar spools e componentes
+                </p>
+              </Button>
             </li>
-          ))}
-        </ul>
+            {validateItem && (
+              <li className="flex min-h-28 w-full">
+                <ButtonsMenu item={validateItem} renderType="panel" />
+              </li>
+            )}
+            {siteItem && (
+              <li className="flex min-h-28 w-full lg:col-span-2">
+                <ButtonsMenu item={siteItem} renderType="panel" />
+              </li>
+            )}
+          </ul>
+        </ScrollArea>
       </PanelDefault>
-      <ProjectsModal
-        isOpen={isModalOpen}
-        status={status}
-        projects={projects}
-        activeProject={activeProject}
-        error={error}
-        onSelect={selectProject}
-        onClose={() => setIsModalOpen(false)}
-      />
+      <ProjectsModal {...modalProps} />
     </LayoutPage>
   );
 }

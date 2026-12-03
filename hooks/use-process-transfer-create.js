@@ -2,12 +2,33 @@ import { useCallback, useEffect, useState } from "react";
 
 import { STATUS_CODE } from "types/status-code";
 import { PROCESS_FLOW } from "types/process-flow";
+import { INTERNAL_SUPPLIER } from "types/internal-supplier";
 
 import { useQRCode } from "hooks/qr-code-context";
 import { useAlert } from "hooks/alert-context";
 import { useProject } from "hooks/use-project";
 
 import api from "infra/provider/api-web";
+
+// `third=true` = serviço NÃO realizado por terceiro: Origem é o fornecedor fictício Alvenius (automático).
+// `third=false` = serviço por terceiro (SIM): Origem e Destino obrigatórios.
+export function isTransferSaveAllowed(data, items) {
+  if (!items?.length) return false;
+  if (data?.third) return true;
+
+  return Boolean(
+    data?.supplier_origin?.code && data?.supplier_destination?.code,
+  );
+}
+
+export function getTransferSuppliers(data) {
+  return {
+    origin: data?.third
+      ? INTERNAL_SUPPLIER.code
+      : (data?.supplier_origin?.code ?? ""),
+    destination: data?.supplier_destination?.code ?? "",
+  };
+}
 
 export function useProcessTransferCreate({
   route,

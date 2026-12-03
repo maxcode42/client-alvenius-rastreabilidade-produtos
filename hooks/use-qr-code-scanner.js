@@ -79,9 +79,8 @@ export function useQRCodeScanner({
   const closeAlertQRCodeBase = useCallback(() => {
     processingRef.current = false;
     setScannerLocked(false);
-    setResult(null);
     onAlertClose?.();
-  }, [onAlertClose, setResult, setScannerLocked]);
+  }, [onAlertClose, setScannerLocked]);
 
   const checkIfCodeExists = useCallback(
     async (code) => {
@@ -293,7 +292,9 @@ export function useQRCodeScanner({
         if (extraction.errorMessage) {
           setMessage(extraction.errorMessage);
         }
-        if (!extraction.hasPendingItem) {
+        if (extraction.hasPendingItem) {
+          playAudio(beepCapture);
+        } else {
           playAudio(beepError);
         }
         return;

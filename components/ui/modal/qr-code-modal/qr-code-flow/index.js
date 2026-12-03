@@ -57,7 +57,7 @@ export default function QRCodeFlow() {
     >
       <div className="flex flex-col gap-2">
         <div className="flex flex-row justify-center item-center">
-          <p className="z-50 capitalize text-center min-w-20 text-xs sm:text-sm md:text-base text-stone-800">
+          <p className="z-50 capitalize text-center min-w-20 text-xs text-stone-800">
             <span
               className={twMerge(
                 `p-1 text-xs rounded-full flex flex-row justify-center items-center border-r`,

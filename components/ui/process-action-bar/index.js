@@ -11,34 +11,38 @@ export default function ProcessActionBar({
   saveDisabled = false,
   loading = false,
 }) {
+  const clearOff = clearDisabled;
+  const saveOff = saveDisabled || loading;
+  const dim = (off) => (off ? "opacity-30" : "");
+
   return (
-    <section className="w-full sm:w-full h-16 flex gap-2 flex-row">
+    <section className="sticky bottom-0 z-20 mt-auto w-full min-h-16 flex gap-2 flex-row py-2 max-lg:bg-stone-100">
       <QRCodeTriggerButton onClick={onReadQRCode} />
 
       <Button
         onClick={onClear}
         disabled={clearDisabled}
         className={
-          "bg-red-500 text-red-100  hover:bg-red-700 hover:text-stone-100 hover:shadow-red-600 disabled:bg-stone-300 disabled:shadow-none"
+          "min-h-16 flex-col gap-1.5 px-1 text-sm sm:flex-row sm:gap-2 sm:text-base bg-red-600 text-white hover:bg-red-700 disabled:text-stone-400"
         }
       >
-        <Trash2Icon className="size-6 sm:size-8" />
-        <span className="text-xs sm:text-base truncate"> Limpar</span>
+        <Trash2Icon className={`size-6 ${dim(clearOff)}`} aria-hidden="true" />
+        <span className={`truncate ${dim(clearOff)}`}> Limpar</span>
       </Button>
 
       <Button
         disabled={saveDisabled || loading}
         onClick={onSave}
         className={
-          "bg-green-500 text-green-100  hover:bg-green-700 hover:text-stone-100 hover:shadow-green-600 disabled:bg-stone-300 disabled:shadow-none"
+          "min-h-16 flex-col gap-1.5 px-1 text-sm sm:flex-row sm:gap-2 sm:text-base bg-green-700 text-white hover:bg-green-800 disabled:text-stone-400"
         }
       >
         {loading ? (
           <span className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
         ) : (
-          <span className="flex flex-row gap-2 justify-center items-center">
-            <SaveIcon className="size-6 sm:size-8" />
-            <span className="text-xs sm:text-base truncate">Gravar</span>
+          <span className="flex flex-col sm:flex-row gap-1.5 sm:gap-2 justify-center items-center">
+            <SaveIcon className={`size-6 ${dim(saveOff)}`} aria-hidden="true" />
+            <span className={`truncate ${dim(saveOff)}`}>Gravar</span>
           </span>
         )}
       </Button>

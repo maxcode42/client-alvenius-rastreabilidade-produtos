@@ -320,3 +320,30 @@ ul.cards-grid { list-style: none; margin: 0; padding: 0; }
 .actbar { position: sticky; bottom: 0; display: flex; gap: 8px; padding: 8px 0; margin-top: 8px; background: var(--page); }
 .actbar .abtn { flex: 1; }
 .abtn:disabled { background: #e7e5e4; color: #57534e; border-color: #d6d3d1; cursor: not-allowed; }
+
+/* ================= v7 — Botões padronizados + ProjectsModal altura total ================= */
+/* Variantes (classes Tailwind exatas na SPEC v7). rounded-sm = 2px. Foco: ring-2 blue-600. */
+.b { display: inline-flex; align-items: center; justify-content: center; border: 2px solid transparent; border-radius: 2px; font: inherit; font-weight: 600; cursor: pointer; transition: background-color .15s, color .15s; min-width: 44px; }
+.b:focus-visible { outline: none; box-shadow: 0 0 0 2px #fff, 0 0 0 4px #2563eb; }
+.b--primary { background: #1d4ed8; color: #fff; } .b--primary:hover { background: #1e40af; }                 /* blue-700 / hover blue-800 (= Button atual) */
+.b--secondary { background: #fff; color: #1c1917; border-color: #d6d3d1; } .b--secondary:hover { background: #f5f5f4; }
+.b--danger { background: #dc2626; color: #fff; } .b--danger:hover { background: #b91c1c; }
+.b--success { background: #15803d; color: #fff; } .b--success:hover { background: #166534; }             /* green-700 — ver pergunta Q7 */
+.b:disabled { background: #e7e5e4; color: #78716c; border-color: transparent; cursor: not-allowed; box-shadow: none; }
+/* Tamanhos: ícone ≈ 1,25–1,5× o corpo do texto (inline); empilhado: 2× */
+.b--sm { min-height: 44px; padding: 0 12px; gap: 6px; font-size: 14px; } .b--sm .ico { width: 16px; height: 16px; }
+.b--md { min-height: 48px; padding: 0 16px; gap: 8px; font-size: 14px; } .b--md .ico { width: 20px; height: 20px; }
+.b--lg { min-height: 64px; padding: 0 12px; gap: 8px; font-size: 16px; } .b--lg .ico { width: 24px; height: 24px; }
+.b--stack { flex-direction: column; gap: 4px; font-size: 12px; padding: 4px; } .b--stack .ico { width: 24px; height: 24px; }  /* <sm: ícone acima (3 botões na linha) */
+.b--xl { flex-direction: column; min-height: 112px; gap: 8px; padding: 12px; width: 100%; font-size: 18px; text-transform: uppercase; } .b--xl .ico { width: 32px; height: 32px; } .b--xl small { font-size: 12px; font-weight: 400; text-transform: none; }
+.b-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 4px 0; }
+.b-bar { display: flex; gap: 8px; } .b-bar .b { flex: 1; }
+@container frame (min-width: 640px) { .b--stack { flex-direction: row; gap: 8px; font-size: 16px; min-height: 64px; } .b--stack .ico { width: 24px; height: 24px; } }
+/* ProjectsModal: quase toda a altura */
+.vp { position: relative; height: 560px; background: rgb(28 25 23 / .6); display: flex; align-items: center; justify-content: center; padding: 16px; border-radius: 6px; overflow: hidden; }
+.vp .pm { display: flex; flex-direction: column; width: 100%; max-width: 28rem; height: calc(100% ); background: #fff; border: 1px solid #e7e5e4; border-radius: 2px; box-shadow: 0 20px 25px -5px rgb(0 0 0 / .2); padding: 16px; }
+.vp .pm h4 { margin: 0; padding: 0 32px 8px; text-align: center; font-size: 18px; flex: none; }
+.vp .pm .pm-list { flex: 1 1 0; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 8px 4px; overscroll-behavior: contain; }
+.vp .pm .pm-foot { flex: none; border-top: 1px solid #e7e5e4; padding-top: 16px; }
+.vp .pm .pm-foot .b { width: 100%; }
+.vp .pm .pm-x { position: absolute; top: 4px; right: 4px; width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: transparent; color: #78716c; }

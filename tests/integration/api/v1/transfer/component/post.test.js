@@ -14,6 +14,7 @@ beforeAll(async () => {
 });
 
 const objectDefaultComponent = {
+  projectId: "PRJ-2026-0414",
   itens: [
     {
       codigo: "TJPLPL50K000311",

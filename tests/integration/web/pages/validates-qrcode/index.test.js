@@ -1,5 +1,5 @@
 import userEvent from "@testing-library/user-event";
-import { render, screen, waitFor } from "libs/test-utils";
+import { act, render, screen, waitFor } from "libs/test-utils";
 
 import {
   mockedUseAuth,
@@ -25,6 +25,15 @@ jest.mock("next/navigation", () => ({
 }));
 
 import ValidatesQrcode from "pages/validates-qrcode";
+import { useProject, useActiveProject } from "hooks/use-project";
+import { mockMatchMedia } from "tests/helpers/match-media";
+import { buildProjectState } from "tests/helpers/project-state";
+
+jest.mock("hooks/use-project", () => ({
+  ...jest.requireActual("hooks/use-project"),
+  useProject: jest.fn(),
+  useActiveProject: jest.fn(),
+}));
 
 describe("QRCode page rendering and functionalities (Page)", () => {
   const signInMock = jest.fn();
@@ -32,6 +41,9 @@ describe("QRCode page rendering and functionalities (Page)", () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    mockMatchMedia(false);
+    useProject.mockReturnValue(buildProjectState());
+    useActiveProject.mockReturnValue(null);
 
     mockedUseAuth.mockReturnValue({
       user: {
@@ -69,13 +81,15 @@ describe("QRCode page rendering and functionalities (Page)", () => {
       ).toBeVisible();
 
       expect(screen.getByRole("button", { name: /ler qrcode/i })).toBeVisible();
-      expect(screen.getByRole("button", { name: /fechar/i })).toBeVisible();
+      expect(
+        screen.getAllByRole("button", { name: /^fechar$/i })[0],
+      ).toBeVisible();
 
       expect(screen.getByText(/último qrcode lido:/i)).toBeVisible();
       expect(screen.getByText(/aguardando leitura/i)).toBeVisible();
     });
 
-    test("should render QRCode camera container when active", () => {
+    test("should render QRCode camera container when active", async () => {
       mockQRCodeBase({
         openQRCodeBase: true,
         openQRCode: true,
@@ -85,6 +99,11 @@ describe("QRCode page rendering and functionalities (Page)", () => {
 
       expect(screen.getByTestId("qr-reader")).toBeInTheDocument();
       expect(startMock).toHaveBeenCalledTimes(1);
+
+      // deixa o start assíncrono da câmera assentar dentro do act
+      await act(async () => {
+        await Promise.resolve();
+      });
     });
 
     test("should open QRCode camera when clicking 'Ler QRCode'", async () => {
@@ -98,12 +117,16 @@ describe("QRCode page rendering and functionalities (Page)", () => {
 
       render(<ValidatesQrcode />);
 
+      // a página abre a câmera sozinha ao montar
+      expect(setOpenQRCodeMock).toHaveBeenCalledTimes(1);
+      expect(setOpenQRCodeMock).toHaveBeenLastCalledWith(true);
+
       const button = screen.getByRole("button", { name: /ler qrcode/i });
 
       await user.click(button);
 
-      expect(setOpenQRCodeMock).toHaveBeenCalledTimes(1);
-      expect(setOpenQRCodeMock).toHaveBeenCalledWith(true);
+      expect(setOpenQRCodeMock).toHaveBeenCalledTimes(2);
+      expect(setOpenQRCodeMock).toHaveBeenLastCalledWith(true);
 
       mockQRCodeBase({
         openQRCodeBase: true,

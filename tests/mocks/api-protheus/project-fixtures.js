@@ -6,6 +6,8 @@
  * containers protheus-mock-1/2 (mesmo start-mock.js) e pelos testes Jest (orchestrator).
  */
 
+const noProjects = require("./no-projects");
+
 const PROJECT_ID_PATTERN = /^[A-Za-z0-9._-]{1,30}$/;
 
 /* R6 (cópia CommonJS da regra de util/project, que é ESM e roda só no app) */
@@ -79,6 +81,24 @@ const PROJECTS = [
     QTDSPOOL: 20,
     QTDSPOOLOK: 5,
   },
+  /*
+   * Projeto vazio para preview: aparece na lista/seleção e nenhum item
+   * (caldeiraria, revestimento, pintura, transferência, spool) o referencia;
+   * as listas respondem objects: [] (transferência com STATUS_LIST).
+   */
+  {
+    ID: "PRJ-VAZIO",
+    NUMERO: "0005",
+    STATUS: "Planejamento",
+    CODIGO: "PRJ-VAZIO",
+    NOME: "Projeto Vazio",
+    CLIENTE: "Cliente de Teste",
+    DTINIC: "20270201",
+    DTPREV: "20271231",
+    DESCRI: "Projeto sem nenhum item, para preview de estados vazios.",
+    QTDSPOOL: 0,
+    QTDSPOOLOK: 0,
+  },
 ];
 
 /* Itens vinculados (project/items): PROJETO = ID (string); DTFIM vazio = em trânsito */
@@ -106,6 +126,7 @@ const PROJECT_ITEMS = {
     buildItem("SP042700000002 ", "PRJ-2026-0427", "2026-05-03"),
   ],
   "PRJ-2026-0450": [],
+  "PRJ-VAZIO": [],
   "PRJ-2026-0501": [
     buildItem("SP050100000001 ", "PRJ-2026-0501"),
     buildItem("SP050100000002 ", "PRJ-2026-0501"),
@@ -128,6 +149,8 @@ const TRANSFER_PROJECT_BY_CODE = {
   "000001": { id: "PRJ-2026-0414", dateEnd: "" },
   "000002": { id: "PRJ-2026-0414", dateEnd: "2026-09-10" },
   "000003": { id: "PRJ-2026-0427", dateEnd: "" },
+  "000004": { id: "PRJ-2026-0414", dateEnd: "2026-08-20" },
+  "000005": { id: "PRJ-2026-0427", dateEnd: "" },
 };
 
 function findProject(id) {
@@ -139,6 +162,8 @@ function findProject(id) {
  * `projeto` é informado, filtra por ele (R4) e aplica o DTFIM do cenário.
  */
 function applyProjectToTransfer(data, projectId) {
+  if (projectId && noProjects.enabled()) return { ...data, objects: [] };
+
   const objects = (data?.objects ?? []).map((item) => {
     const link = TRANSFER_PROJECT_BY_CODE[String(item.CODIGO).trim()];
     const project = link ? findProject(link.id) : null;

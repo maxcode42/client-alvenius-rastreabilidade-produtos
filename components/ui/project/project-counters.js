@@ -18,7 +18,7 @@ export default function ProjectCounters({ counters }) {
           key={key}
           className="flex flex-col items-center gap-1 rounded-sm bg-stone-200/50 px-2 py-2 shadow-md shadow-stone-300"
         >
-          <span className="flex flex-row items-center gap-1 text-xs text-stone-700">
+          <span className="flex flex-row items-center gap-1 whitespace-nowrap text-[11px] sm:text-xs text-stone-700">
             <span
               className={`size-2 rounded-full ${color}`}
               aria-hidden="true"

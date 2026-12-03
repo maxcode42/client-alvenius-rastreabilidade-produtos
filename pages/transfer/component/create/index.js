@@ -7,7 +7,7 @@ import withAuth from "auth/auth-with";
 function TransferComponentCreate() {
   return (
     <ProcessTransferComponentCreate
-      title={"Transfêrencia"}
+      title={"Transferência"}
       route={PROCESS_FLOW.route.component.name}
       textModal={"Realiza registro Componentes para transferência."}
       info={"Criar o registro do processo de transferência."}

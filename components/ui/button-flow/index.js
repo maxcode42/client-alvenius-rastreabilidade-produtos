@@ -54,21 +54,19 @@ export default function ButtonFlow({
             disabled={attribute?.disabled}
             onClick={(e) => execute(e, item, attribute?.process_next)}
             className={twMerge(
-              `w-1/2 min-w-20 h-16 gap-1 flex flex-row px-3 py-1 
-            truncate text-sm text-center items-center justify-center rounded-md 
-            disable:cursor-not-allowed disabled:shadow-none hover:shadow-md
-            `,
+              "w-1/2 min-w-20 gap-2 truncate text-sm md:text-base",
               attribute?.class_name,
               props.className,
             )}
           >
-            {Icon && <Icon className="size-4" />}
+            {Icon && (
+              <Icon
+                className={displayButtonsOnCard ? "size-4" : "size-5"}
+                aria-hidden="true"
+              />
+            )}
 
-            <span
-              className={`${displayButtonsOnCard ? "text-xs" : "text-sm"} sm:text-base truncate`}
-            >
-              {attribute?.name}
-            </span>
+            <span className="truncate">{attribute?.name}</span>
           </Button>
         );
       })}

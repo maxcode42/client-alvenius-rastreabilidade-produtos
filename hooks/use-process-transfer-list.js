@@ -13,13 +13,17 @@ export function useProcessTransferList({ route, fetchFn, filterFn }) {
   const [status, setStatus] = useState(null);
   const [itens, setItens] = useState(null);
   const [counters, setCounters] = useState(null);
+  const [quantities, setQuantities] = useState(null);
+  const [total, setTotal] = useState(0);
 
   const fetchData = useCallback(async () => {
     const response = await fetchFn(projectId);
 
-    setItens(response?.results);
-    setStatus(response?.status_list);
+    setItens(response?.results ?? []);
+    setStatus(response?.status_list ?? []);
     setCounters(response?.counters ?? null);
+    setQuantities(response?.quantities ?? null);
+    setTotal(response?.total ?? 0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projectId]);
 
@@ -63,6 +67,8 @@ export function useProcessTransferList({ route, fetchFn, filterFn }) {
     setItens(null);
     setItensFiltered(null);
     setCounters(null);
+    setQuantities(null);
+    setTotal(0);
     fetchData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [route, projectId]);
@@ -83,5 +89,7 @@ export function useProcessTransferList({ route, fetchFn, filterFn }) {
     loading,
     status,
     counters,
+    quantities,
+    total,
   };
 }

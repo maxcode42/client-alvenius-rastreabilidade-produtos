@@ -60,7 +60,7 @@ describe("PRJ-19 | Lista de transferência por projeto", () => {
   test("mostra a faixa Projeto ativo sem Trocar projeto", () => {
     render(<ProcessTransferListLayout {...listProps()} />);
 
-    expect(screen.getByText("Projeto ativo")).toBeInTheDocument();
+    expect(screen.getByText("Projeto")).toBeInTheDocument();
     expect(screen.getAllByText(PROJECT_A.id).length).toBeGreaterThan(0);
     expect(
       screen.queryByRole("button", { name: /Trocar/i }),
@@ -125,7 +125,7 @@ describe("PRJ-19 | Criação de transferência por projeto", () => {
       />,
     );
 
-    expect(screen.getByText("Projeto ativo")).toBeInTheDocument();
+    expect(screen.getByText("Projeto")).toBeInTheDocument();
     expect(screen.getByText(PROJECT_A.id)).toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: /Trocar/i }),
@@ -143,6 +143,6 @@ describe("PRJ-19 | Criação de transferência por projeto", () => {
       />,
     );
 
-    expect(screen.queryByText("Projeto ativo")).not.toBeInTheDocument();
+    expect(screen.queryByText("Projeto")).not.toBeInTheDocument();
   });
 });

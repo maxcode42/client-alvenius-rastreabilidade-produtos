@@ -1,11 +1,16 @@
 import ProcessTransferCreateLayout from "components/container/process-transfer/shared/create-layout";
 import QRCodeTransfer from "components/ui/modal/qr-code-modal/qr-code-transfer-component";
 
+import { formatComponentTransferTitle } from "util/formatters/transfer";
 import { QRCODE_TYPES } from "types/qr-code-reading";
 import { PROCESS_FLOW } from "types/process-flow";
 
 import { useQRCode } from "hooks/qr-code-context";
-import { useProcessTransferCreate } from "hooks/use-process-transfer-create";
+import {
+  getTransferSuppliers,
+  isTransferSaveAllowed,
+  useProcessTransferCreate,
+} from "hooks/use-process-transfer-create";
 
 import api from "infra/provider/api-web";
 
@@ -18,7 +23,6 @@ export default function ProcessTransferComponentCreate({
 
   const { params } = "CA";
   const routeAcronym = "";
-  const routeName = "";
 
   const {
     data,
@@ -49,7 +53,7 @@ export default function ProcessTransferComponentCreate({
       process: null,
       spools: null,
       itens: null,
-      third: true,
+      third: false,
     },
     clearExtra: () => {
       setResult(null);
@@ -59,24 +63,27 @@ export default function ProcessTransferComponentCreate({
       current: "CA",
       next: "RR",
     }),
-    submitTransfer: (currentData, acronym, projectId) =>
-      api.execute[PROCESS_FLOW.route.transfer.name].component.create({
+    submitTransfer: (currentData, acronym, projectId) => {
+      const suppliers = getTransferSuppliers(currentData);
+
+      return api.execute[PROCESS_FLOW.route.transfer.name].component.create({
         data: {
           itens: currentData?.itens,
           process: acronym,
           third: currentData?.third ? "S" : "N",
-          supplier_origin: currentData?.supplier_origin?.code,
-          supplier_destination: currentData?.supplier_destination.code,
+          supplier_origin: suppliers.origin,
+          supplier_destination: suppliers.destination,
         },
         params: acronym,
         projectId,
-      }),
+      });
+    },
   });
 
   return (
     <ProcessTransferCreateLayout
-      subTitle={routeName}
-      title={title}
+      subTitle="Transferência"
+      title={formatComponentTransferTitle(title)}
       info={info}
       data={data}
       project={activeProject}
@@ -90,11 +97,7 @@ export default function ProcessTransferComponentCreate({
         !data?.supplier_origin &&
         !data?.supplier_destination
       }
-      saveDisabled={
-        !data?.itens?.length ||
-        !data?.supplier_origin ||
-        !data?.supplier_destination
-      }
+      saveDisabled={!isTransferSaveAllowed(data, data?.itens)}
       loading={loading}
       openQRCode={openQRCode}
     >

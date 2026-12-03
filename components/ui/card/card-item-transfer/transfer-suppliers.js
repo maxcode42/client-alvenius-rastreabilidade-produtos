@@ -1,13 +1,15 @@
 function SupplierLine({ label, supplier }) {
   return (
-    <p className="w-full flex flex-row text-left px-2 gap-1 text-xs sm:text-sm md:text-base">
-      <small className="flex flex-row gap-1">
+    <p className="w-full min-w-0 flex flex-row text-left px-2 gap-1 text-xs sm:text-sm md:text-base">
+      <small className="flex min-w-0 flex-row gap-1">
         <strong>{label}</strong>
-        <span className="max-w-8 min-w-8">{supplier?.code}</span>
+        <span className="shrink-0">{supplier?.code}</span>
         {" - "}
-        <span className="max-w-4 min-w-4 text-center">{supplier?.store}</span>
+        <span className="shrink-0 text-center">{supplier?.store}</span>
         {" - "}
-        <span className="truncate w-fit max-w-[60%]">{supplier?.name}</span>
+        <span className="min-w-0 truncate" title={supplier?.name}>
+          {supplier?.name}
+        </span>
       </small>
     </p>
   );

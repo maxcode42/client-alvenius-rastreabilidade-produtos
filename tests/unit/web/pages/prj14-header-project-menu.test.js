@@ -7,6 +7,7 @@ import { useProject } from "hooks/use-project";
 import { MenuProvider } from "hooks/menu-context";
 
 import Header from "components/header";
+import { mockMatchMedia } from "tests/helpers/match-media";
 
 jest.mock("auth/auth-context", () => ({ useAuth: jest.fn() }));
 jest.mock("hooks/use-project", () => ({
@@ -34,6 +35,7 @@ function setup() {
 describe("PRJ-14 | Header/drawer com projeto ativo", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockMatchMedia(false);
     usePathname.mockReturnValue("/register");
     signOut = jest.fn().mockResolvedValue(undefined);
     useAuth.mockReturnValue({ user: { id: 1, username: "user" }, signOut });
@@ -49,31 +51,46 @@ describe("PRJ-14 | Header/drawer com projeto ativo", () => {
     useProject.mockReturnValue(project);
   });
 
-  test("mostra o ID do projeto ativo e o botão Trocar projeto", () => {
+  test("não exibe linha de projeto nem Trocar projeto no header", () => {
     setup();
 
-    expect(screen.getByText(PROJECT_A.id)).toBeInTheDocument();
+    expect(screen.queryByText(PROJECT_A.id)).not.toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Trocar projeto" }),
-    ).toBeInTheDocument();
+      screen.queryByRole("button", { name: "Trocar projeto" }),
+    ).not.toBeInTheDocument();
   });
 
-  test("Trocar projeto carrega a lista e abre a modal de seleção", async () => {
+  test("com projeto ativo exibe Validar QRCode e os demais itens do menu", () => {
     setup();
 
-    await userEvent.click(
-      screen.getByRole("button", { name: "Trocar projeto" }),
-    );
-
-    expect(project.loadProjects).toHaveBeenCalledTimes(1);
-    expect(screen.getByRole("dialog")).toBeInTheDocument();
-  });
-
-  test("não exibe Validar QRCode no menu do projeto", () => {
-    setup();
-
-    expect(screen.queryByText("Validar QRCode")).not.toBeInTheDocument();
+    expect(screen.getByText("Validar QRCode")).toBeInTheDocument();
     expect(screen.getByText("Cadastro")).toBeInTheDocument();
+  });
+
+  test("Processos aparece logo após Início no menu, fora da Home", () => {
+    setup();
+
+    const labels = screen
+      .getAllByText(/^(Início|Processos|Cadastro)$/)
+      .map((el) => el.textContent);
+
+    expect(labels.indexOf("Início")).toBeGreaterThanOrEqual(0);
+    expect(labels.indexOf("Processos")).toBe(labels.indexOf("Início") + 1);
+    expect(screen.getAllByText("Processos")[0].closest("a")).toHaveAttribute(
+      "href",
+      "/processes",
+    );
+  });
+
+  test("na Home sem projeto ativo o menu não exibe Processos", () => {
+    usePathname.mockReturnValue("/");
+    useProject.mockReturnValue({ ...project, activeProject: null });
+
+    setup();
+
+    expect(
+      screen.getByText("Processos").closest('[aria-hidden="true"]'),
+    ).not.toBeNull();
   });
 
   test("Sair limpa o projeto ativo (R5) e encerra a sessão", async () => {

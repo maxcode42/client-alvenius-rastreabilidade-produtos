@@ -5,8 +5,7 @@ import Separator from "components/ui/separator";
 import PanelDefault from "components/ui/panel-default";
 import PanelPrimary from "components/ui/panel-primary";
 import HeaderPageTitle from "components/header-page-title";
-import HeaderPageText from "components/header-page-text";
-import TextSupplier from "components/ui/text-supplier";
+import SupplierInfo from "components/ui/supplier-info";
 import TableTransfer from "components/ui/table-transfer";
 import ProjectBanner from "components/ui/project/project-banner";
 import ProcessActionBar from "components/ui/process-action-bar";
@@ -29,8 +28,8 @@ export default function ProcessTransferCreateLayout({
   children,
 }) {
   return (
-    <LayoutPage title={true} subTitle={subTitle}>
-      <PanelDefault>
+    <LayoutPage title={true} subTitle={subTitle} fit>
+      <PanelDefault fit>
         <HeaderPageTitle title={title} text={info} />
 
         <Separator />
@@ -41,27 +40,26 @@ export default function ProcessTransferCreateLayout({
           </div>
         )}
 
-        <HeaderPageText>
-          <h2 className="text-md sm:text-lg break-all font-bold pb-2">
-            FORNECEDOR
-          </h2>
-          <TextSupplier title="Origem" supplier={data?.supplier_origin} />
-          <br />
-          <TextSupplier title="Destino" supplier={data?.supplier_destination} />
-        </HeaderPageText>
+        <h2 className="w-full shrink-0 text-md sm:text-lg break-all font-bold">
+          FORNECEDOR
+        </h2>
 
-        <div className={`flex flex-col justify-center gap-1 py-4`}>
-          <label className="w-full flex flex-row item-center gap-2 font-semibold">
-            <CircleQuestionMarkIcon
-              className="text-stone-400 mr-2 mt-0.5"
-              size={18}
-            />
-            Serviço realizado por terceiro?
-          </label>
-          <p className="px-8">{!data?.third ? "SIM" : "NÃO"}</p>
+        <div className="w-full shrink-0 grid grid-cols-1 md:grid-cols-2 gap-2">
+          <SupplierInfo title="Origem" supplier={data?.supplier_origin} />
+          <SupplierInfo title="Destino" supplier={data?.supplier_destination} />
         </div>
 
-        <PanelPrimary className="mt-2">
+        <p className="w-full shrink-0 flex flex-row items-center gap-2 text-sm">
+          <CircleQuestionMarkIcon
+            className="shrink-0 text-stone-400"
+            size={18}
+            aria-hidden="true"
+          />
+          <span className="font-semibold">Serviço realizado por terceiro?</span>
+          <strong>{!data?.third ? "SIM" : "NÃO"}</strong>
+        </p>
+
+        <PanelPrimary fit className="mt-2">
           <TableTransfer items={tableItems} title={tableTitle} />
         </PanelPrimary>
 

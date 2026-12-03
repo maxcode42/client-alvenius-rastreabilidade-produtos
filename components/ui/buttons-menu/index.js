@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 
 import ButtonPanel from "components/ui/button-panel";
 import Button from "components/ui/button";
@@ -13,6 +13,7 @@ import {
   MenuIcon,
   NavItemLabel,
   IconTransition,
+  runWithTempMobileDelay,
 } from "./menu-parts";
 
 export default function ButtonsMenu({ item, renderType }) {
@@ -71,10 +72,10 @@ function ButtonMenuCustom({ item, props }) {
       disabled={isActive}
       onClick={(e) => props.handleButton(e, item?.key)}
       className={`
-        flex flex-col w-full h-28 py-4 rounded-sm text-lg text-center
-        gap-2 justify-center items-center text-blue-950 font-semibold uppercase
-        border-blue-950/50 border-2 bg-stone-100-700
-        hover:bg-blue-800 hover:text-blue-100 hover:shadow-blue-600/50 hover:shadow-md
+        flex flex-col w-full h-auto min-h-28 p-3 rounded-sm text-lg text-center
+        gap-2 justify-center items-center text-stone-900 font-semibold uppercase
+        border-blue-950/50 border-2 bg-white
+        hover:bg-stone-100 hover:text-stone-900
         transition mt-0
         ${disabledClass}`}
     >
@@ -105,7 +106,7 @@ function ButtonMenuPanel({ item, props }) {
       target={item?.target}
       disabled={isActive}
       onClick={(e) => props.handleButton(e, item?.key)}
-      className={disabledClass}
+      className={`h-auto min-h-28 px-2 ${disabledClass}`}
     >
       {isActive ? (
         <LoadingSpinner />
@@ -128,7 +129,9 @@ function ButtonMenuPanel({ item, props }) {
 function ButtonMenuHeader({ item, props }) {
   return (
     <Button
-      onClick={(e) => props.handleButton(e, item?.key)}
+      onClick={(e) =>
+        runWithTempMobileDelay(e, () => props.handleButton(e, item?.key))
+      }
       className={getNavItemClassName(item, props.currentRoute)}
     >
       <NavItemLabel item={item} />
@@ -137,10 +140,18 @@ function ButtonMenuHeader({ item, props }) {
 }
 
 function LinkCustom({ item, props }) {
+  const router = useRouter();
   return (
     <Link
       href={item?.href}
       target={item?.target}
+      onClick={(e) =>
+        // TEMP: delay mobile; remover junto com runWithTempMobileDelay
+        runWithTempMobileDelay(e, () => {
+          if (item?.target === "_blank") window.open(item?.href, "_blank");
+          else router.push(item?.href);
+        })
+      }
       className={`${getNavItemClassName(item, props.currentRoute)} truncate`}
     >
       <NavItemLabel item={item} />

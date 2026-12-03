@@ -153,3 +153,4 @@ AGENTS.md
 # GitHub configuration files
 .github/
 !.github/workflows
+test-results

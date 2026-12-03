@@ -12,10 +12,8 @@ export default function TransferExpandableCodes({
 
   return (
     <div>
-      <div className="flex flex-row w-full gap-4 justify-start items-center">
-        <p
-          className={`${types === "process" ? "w-10 lg:w-12" : "w-16 lg:w-24"} px-2 text-xs sm:text-sm md:text-base text-left`}
-        >
+      <div className="flex flex-row w-full gap-2 justify-start items-center">
+        <p className="shrink-0 whitespace-nowrap px-2 text-xs sm:text-sm md:text-base text-left">
           <small>
             <strong>{types === "process" ? "Spools" : "Componentes"}:</strong>
           </small>
@@ -23,16 +21,19 @@ export default function TransferExpandableCodes({
         <Button
           type="button"
           title="Expandir detalhes"
+          aria-label="Expandir detalhes"
+          aria-expanded={isExpanded}
           onClick={(e) => onExpandDetails(e, itemKey)}
           className={`
             ${isExpanded ? "border-stone-300/50 mb-1" : "border-blue-600/50"}
-            flex flex-col border-2 w-fit px-2 py-1 mt-0 border-2 
+            flex flex-col border-2 w-fit min-h-8 min-w-8 px-2 py-1 mt-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 
             bg-transparent rounded-md items-center justify-center text-blue-800 
             hover:text-blue-950/50 hover:bg-transparent focus:bg-transparent transition`}
         >
           {isExpanded ? (
             <svg
-              className="w-2 h-2"
+              className="size-3"
+              aria-hidden="true"
               fill="none"
               stroke="currentColor"
               strokeWidth="2"
@@ -42,7 +43,8 @@ export default function TransferExpandableCodes({
             </svg>
           ) : (
             <svg
-              className="w-2 h-2"
+              className="size-3"
+              aria-hidden="true"
               fill="none"
               stroke="currentColor"
               strokeWidth="2"

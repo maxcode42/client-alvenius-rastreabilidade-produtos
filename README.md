@@ -46,6 +46,7 @@ Aplicação web para rastreio de produtos industriais, gerenciamento e cadastro 
 - [🔥 Como executar](#-como-executar)
 - [📑 Padronização](#-padronização)
 - [🧪 Testes](#-testes)
+- [🎭 Simulados do mock Protheus](#-simulados-do-mock-protheus)
 - [⚙️ CI/CD](#-CI/CD)
 - [🚀 Build](#-build)
 - [🔖 Version](#-version)
@@ -339,6 +340,39 @@ ou
 ```bash
 npm run test:report
 ```
+
+<br/>
+
+#### 🎭 Simulados do mock Protheus
+
+---
+
+- Suba o ambiente (postgres, mocks, migrations e `next dev`) com `npm run dev:test`.
+- Mocks nas portas `4001` e `4002`. O login de teste usa as variáveis `USERNAME_TEST` e `PASSWORD_TEST` de `.env.development`.
+
+```bash
+npm run dev:test
+```
+
+- Spool rotativo: com `MOCK_ROTATING_SPOOL=true` (flag no `infra/compose.yaml`), cada `GET /wsrastreio/lista` acrescenta o spool `SP-0415-00345-003` com o STATUS seguinte do ciclo `RE → EX → PU → CO → FI → RV → SU → RO`.
+
+```bash
+curl localhost:4001/__mock/rotating-spool
+curl -X POST localhost:4001/__mock/rotating-spool/reset
+```
+
+- Projeto vazio: `PRJ-VAZIO` ("Projeto Vazio") não tem itens; as listas vêm vazias, mas com `STATUS_LIST`.
+- Nenhum projeto cadastrado: suba com `MOCK_NO_PROJECTS=true` e recrie os mocks, ou alterne em runtime nos dois mocks.
+
+```bash
+MOCK_NO_PROJECTS=true docker compose -f infra/compose.yaml up -d --force-recreate protheus-mock-1 protheus-mock-2
+
+curl -X POST localhost:4001/__mock/no-projects -H 'Content-Type: application/json' -d '{"enabled":true}'
+curl -X POST localhost:4002/__mock/no-projects -H 'Content-Type: application/json' -d '{"enabled":true}'
+curl localhost:4001/__mock/no-projects
+```
+
+- Use `{"enabled":false}` para voltar ao normal. Depois de alternar, recarregue (F5) ou limpe o projeto ativo no `sessionStorage`.
 
 <br/>
 

@@ -1,4 +1,3 @@
-import userEvent from "@testing-library/user-event";
 import { render, screen, within } from "libs/test-utils";
 
 import {
@@ -8,16 +7,24 @@ import {
 } from "tests/mocks/index.js";
 
 import Home from "pages/index";
-import { ITENS_MENU } from "types/menu-itens";
+import { useProject, useActiveProject } from "hooks/use-project";
+import { mockMatchMedia } from "tests/helpers/match-media";
+import { buildProjectState } from "tests/helpers/project-state";
 
-const pushMock = jest.fn();
+jest.mock("hooks/use-project", () => ({
+  ...jest.requireActual("hooks/use-project"),
+  useProject: jest.fn(),
+  useActiveProject: jest.fn(),
+}));
 
 describe("Home (Page)", () => {
   const signInMock = jest.fn();
-  const user = userEvent.setup();
 
   beforeEach(() => {
     jest.clearAllMocks();
+    mockMatchMedia(false);
+    useProject.mockReturnValue(buildProjectState());
+    useActiveProject.mockReturnValue(null);
 
     mockedUseAuth.mockReturnValue({
       user: {
@@ -33,21 +40,7 @@ describe("Home (Page)", () => {
     mockAlertBase();
   });
   describe("Default user", () => {
-    test("should render home with menu for valid session", async () => {
-      const itensMenuFilter = ITENS_MENU.reduce((acc, group) => {
-        const items = group.item.filter((item) => item.hidden !== true);
-
-        if (items.length > 0) {
-          acc.push({
-            ...group,
-            item: items,
-          });
-        }
-
-        return acc;
-      }, []);
-
-      const itens = itensMenuFilter;
+    test("should render home with the three cards for valid session", async () => {
       mockQRCodeBase({
         openQRCodeBase: false,
         openQRCode: false,
@@ -60,37 +53,25 @@ describe("Home (Page)", () => {
       render(<Home />);
 
       expect(screen.getByText(/clique no que deseja fazer/i)).toBeVisible();
-      expect(screen.getByText(/rastreio de produtos/i)).toBeVisible();
+      expect(
+        screen.getAllByText(/rastreio de produtos/i).length,
+      ).toBeGreaterThan(0);
 
       const main = screen.getByRole("main");
-      const menuItens = screen.getByRole("list");
-      const items = screen.getAllByRole("listitem");
 
-      expect(menuItens).toBeVisible();
-      expect(items).toHaveLength(itens.length);
-
-      /* eslint-disable jest/no-conditional-expect */
-      itens.forEach((group) => {
-        group.item.forEach(async (item) => {
-          pushMock.mockClear();
-          const name = new RegExp(item.name, "i");
-          const element =
-            within(main).queryByRole("button", { name }) ||
-            within(main).queryByRole("link", { name });
-
-          expect(element).toBeInTheDocument();
-          expect(element).toBeVisible();
-
-          if (item.type === "link") {
-            expect(element).toHaveAttribute("href", item.href);
-          } else {
-            expect(element).toBeEnabled();
-
-            await user.click(element);
-            expect(element).not.toBeEnabled();
-          }
-        });
-      });
+      expect(
+        within(main).getByRole("button", { name: /listar projetos/i }),
+      ).toBeEnabled();
+      expect(
+        within(main).getByRole("link", { name: /validar qrcode/i }),
+      ).toHaveAttribute("href", "/validates-qrcode");
+      expect(
+        within(main).getByRole("link", { name: /ir para site alvenius/i }),
+      ).toHaveAttribute("href", "https://alvenius.ind.br/");
+      expect(within(main).getAllByRole("listitem")).toHaveLength(3);
+      expect(within(main).getByRole("status")).toHaveTextContent(
+        /nenhum projeto selecionado/i,
+      );
     });
   });
 });

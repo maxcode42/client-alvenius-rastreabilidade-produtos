@@ -1,6 +1,7 @@
 import { twMerge } from "tailwind-merge";
 import CardItemsDate from "../card-items-date";
 import CardItemsHeader from "../card-items-header";
+import ProjectTag from "components/ui/project/project-tag";
 
 import { formatCodeDefault } from "util/formatters/code";
 
@@ -14,6 +15,11 @@ export default function CardItem({ item, index, className, children }) {
         status={item?.status}
         acronym={item?.status_acronym}
         bgSubStatus={item?.bgSubStatus}
+        className="flex-wrap"
+        middleClassName="order-last basis-full pt-1"
+        middle={
+          item?.project?.id ? <ProjectTag project={item.project} /> : null
+        }
       />
 
       <div className="flex flex-col w-full justify-center order-1">

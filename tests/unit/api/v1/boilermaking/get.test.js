@@ -79,6 +79,7 @@ describe("GET '/api/v1/boilermaking' (controller unit)", () => {
       );
       expect(boilermaking.findAll).toHaveBeenCalledWith(
         mockResponseSession.token_protheus,
+        undefined,
       );
 
       expect(response.status).toBe(STATUS_CODE.SUCCESS);
@@ -138,6 +139,7 @@ describe("GET '/api/v1/boilermaking' (controller unit)", () => {
       );
       expect(boilermaking.findAll).toHaveBeenCalledWith(
         mockSession.token_protheus,
+        undefined,
       );
 
       expect(response.status).toBe(STATUS_CODE.SERVER_ERROR);

@@ -1,5 +1,10 @@
+import { CheckIcon } from "lucide-react";
+
 import { formatToPtBR } from "util/formatters/date";
-import { styleColorStatus } from "types/styles-color-status";
+import Badge from "components/ui/badge";
+import CardBase from "components/ui/card/card-base";
+import CardItemsHeader from "components/ui/card/card-items-header";
+import CardItemsDate from "components/ui/card/card-items-date";
 
 function progressOf(spools) {
   const total = Number(spools?.total) || 0;
@@ -29,59 +34,85 @@ export default function ProjectCard({
     }
   }
 
-  return (
-    <li
-      role="option"
-      tabIndex={0}
-      aria-selected={Boolean(selected)}
-      onClick={() => onSelect?.(project)}
-      onKeyDown={handleKeyDown}
-      className={`w-full min-h-11 cursor-pointer list-none overflow-hidden rounded-lg border-2 bg-white px-3 py-2 shadow-lg shadow-stone-200 transition
-        hover:bg-stone-50 hover:shadow-md hover:shadow-blue-600/50
-        focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600
-        ${selected ? "border-blue-600" : "border-stone-200"}`}
-    >
-      <div className="flex flex-row items-center justify-between gap-2">
-        <span className="text-xs text-stone-600">
-          {String(index + 1).padStart(6, "0")}
-        </span>
-        {project?.status ? (
-          <span
-            className={`rounded-full px-2 text-xs leading-5 font-semibold ${styleColorStatus(project.status)}`}
-          >
-            {project.status}
-          </span>
-        ) : null}
-      </div>
+  const isSelected = Boolean(selected);
 
-      <p className="mt-1 font-semibold text-stone-900 break-all">
+  return (
+    <CardBase
+      role="option"
+      tabIndex={isSelected ? -1 : 0}
+      aria-selected={isSelected}
+      aria-disabled={isSelected ? "true" : undefined}
+      onClick={isSelected ? undefined : () => onSelect?.(project)}
+      onKeyDown={isSelected ? undefined : handleKeyDown}
+      className={`w-full min-h-11 list-none rounded-md ${
+        isSelected
+          ? "cursor-not-allowed border-blue-600 bg-blue-50 text-stone-700 opacity-90 shadow-none hover:bg-blue-50 hover:shadow-none"
+          : "cursor-pointer bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+      }`}
+    >
+      <CardItemsHeader
+        index={index}
+        text=""
+        status={project?.status}
+        acronym={project?.status}
+        className="flex-wrap items-center gap-y-1"
+        middle={
+          isSelected ? (
+            <Badge
+              variant="solid"
+              icon={CheckIcon}
+              iconClassName="size-3.5"
+              className="rounded-md px-2 py-1 leading-4"
+            >
+              Selecionado
+            </Badge>
+          ) : null
+        }
+      />
+
+      <p className="w-full px-2 py-2 text-left text-xs sm:text-sm md:text-base break-all">
+        <strong>Código: </strong>
         {project?.code || project?.id}
       </p>
+
       {project?.name ? (
-        <p className="truncate text-sm text-stone-800" title={project.name}>
+        <p
+          className="w-full truncate px-2 text-left text-xs sm:text-sm md:text-base"
+          title={project.name}
+        >
+          <strong>Projeto: </strong>
           {project.name}
         </p>
       ) : null}
       {project?.client ? (
-        <p className="truncate text-sm text-stone-700" title={project.client}>
+        <p
+          className="w-full truncate px-2 text-left text-xs sm:text-sm md:text-base"
+          title={project.client}
+        >
+          <strong>Cliente: </strong>
           {project.client}
         </p>
       ) : null}
 
       {project?.dateStart || project?.dateForecast ? (
-        <p className="mt-1 text-xs text-stone-700">
-          {formatToPtBR(project.dateStart) ?? "--"} →{" "}
-          {formatToPtBR(project.dateForecast) ?? "--"}
-        </p>
+        <CardItemsDate
+          item={{
+            dateStart: project.dateStart,
+            dateEnd: project.dateForecast,
+          }}
+          labelEnd="Previsão:"
+          formatDate={(date) => formatToPtBR(date) ?? "‒‒/‒‒/‒‒‒‒"}
+        />
       ) : null}
 
       {project?.description ? (
-        <p className="mt-1 line-clamp-2 text-xs text-stone-700">
+        <p className="w-full px-2 py-1 text-left text-xs sm:text-sm md:text-base line-clamp-2">
+          <strong>Descrição: </strong>
           {project.description}
         </p>
       ) : null}
 
-      <div className="mt-2 flex flex-col gap-1">
+      <div className="mt-1 flex flex-col gap-1 px-2 pb-1">
         <span className="text-xs text-stone-700">
           {`${done} / ${total} (${percent}%)`}
         </span>
@@ -99,6 +130,6 @@ export default function ProjectCard({
           />
         </div>
       </div>
-    </li>
+    </CardBase>
   );
 }

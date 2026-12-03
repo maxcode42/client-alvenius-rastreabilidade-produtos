@@ -4,6 +4,7 @@ import { useCallback, useMemo } from "react";
 import ProcessTransferListLayout from "components/container/process-transfer/shared/list-layout";
 
 import { formatToPtBR } from "util/formatters/date";
+import { formatSpoolTransferTitle } from "util/formatters/transfer";
 import { PROCESS_FLOW } from "types/process-flow";
 import { useProcessTransferList } from "hooks/use-process-transfer-list";
 
@@ -23,8 +24,6 @@ export default function ProcessTransferFlow({ title = "", info = "", route }) {
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [route]);
-
-  const routeName = PROCESS_FLOW.name[routeAcronym];
 
   const fetchFn = useCallback(
     (projectId) => api.execute[route].process.read(routeAcronym, projectId),
@@ -55,13 +54,15 @@ export default function ProcessTransferFlow({ title = "", info = "", route }) {
     loading,
     status,
     counters,
+    quantities,
+    total,
   } = useProcessTransferList({ route, fetchFn, filterFn });
 
   return (
     <ProcessTransferListLayout
-      title={title}
+      title={formatSpoolTransferTitle(params, title)}
       info={info}
-      subTitle={routeName}
+      subTitle="Transferência"
       createHref={`/transfer/process/${params}/create`}
       searchText={searchText}
       setSearchText={setSearchText}
@@ -72,6 +73,8 @@ export default function ProcessTransferFlow({ title = "", info = "", route }) {
       types="process"
       project={activeProject}
       counters={counters}
+      quantities={quantities}
+      total={total}
     />
   );
 }

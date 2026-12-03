@@ -1,3 +1,4 @@
+import { usePathname } from "next/navigation";
 import { useAlert } from "hooks/alert-context";
 import * as Icons from "lucide-react";
 import { twMerge } from "tailwind-merge";
@@ -28,6 +29,9 @@ export default function AlertCustom({
     content,
   } = useAlert();
 
+  const pathname = usePathname();
+  const compact = pathname?.startsWith("/transfer") ?? false;
+
   const title = titleProp ?? titleState;
   const type = typeProp ?? typeState;
   const action = actionProp ?? actionState;
@@ -36,7 +40,9 @@ export default function AlertCustom({
   const alertButtonTypes = {
     success: <ButtonAlertClose actionClose={handlerActionAlertClose} />,
     alert: <ButtonAlertClose actionClose={handlerActionAlertClose} />,
-    error: <ButtonAlertClose actionClose={handlerActionAlertClose} />,
+    error: (
+      <ButtonAlertClose actionClose={handlerActionAlertClose} variant="error" />
+    ),
     info: <ButtonAlertClose actionClose={handlerActionAlertClose} />,
     form: (
       <ButtonAlertForm
@@ -104,8 +110,12 @@ export default function AlertCustom({
   }
 
   return (
-    <AlertPanel openAlert={isOpen}>
-      <AlertHeader title={title} setOpenAlert={handlerActionAlertClose}>
+    <AlertPanel openAlert={isOpen} compact={compact}>
+      <AlertHeader
+        title={title}
+        setOpenAlert={handlerActionAlertClose}
+        compact={compact}
+      >
         {Icon && (
           <Icon
             size={64}
@@ -118,9 +128,11 @@ export default function AlertCustom({
         )}
       </AlertHeader>
 
-      <AlertBody message={message}>{content || children}</AlertBody>
+      <AlertBody message={message} compact={compact}>
+        {content || children}
+      </AlertBody>
 
-      <AlertFooter>{buttonFooter}</AlertFooter>
+      <AlertFooter compact={compact}>{buttonFooter}</AlertFooter>
     </AlertPanel>
   );
 }

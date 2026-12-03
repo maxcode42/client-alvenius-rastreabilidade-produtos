@@ -1,13 +1,15 @@
 import { QrCodeIcon } from "lucide-react";
 
+import { twMerge } from "tailwind-merge";
+
 import Button from "components/ui/button";
 
 export default function QRCodeTriggerButton({
   onClick,
   title,
   label = "Ler QRCode",
-  labelClassName = "text-xs sm:text-base truncate",
-  iconClassName = "size-6 sm:size-8",
+  labelClassName = "truncate",
+  iconClassName = "size-6",
   className,
   disabled,
 }) {
@@ -16,10 +18,13 @@ export default function QRCodeTriggerButton({
       type="button"
       onClick={onClick}
       title={title}
-      className={className}
+      className={twMerge(
+        "min-h-16 flex-col gap-1.5 px-1 text-sm sm:flex-row sm:gap-2 sm:text-base",
+        className,
+      )}
       disabled={disabled}
     >
-      <QrCodeIcon className={iconClassName} />
+      <QrCodeIcon className={iconClassName} aria-hidden="true" />
       <span className={labelClassName}>{label}</span>
     </Button>
   );

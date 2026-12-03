@@ -1,5 +1,6 @@
 import {
   HomeIcon,
+  LayoutGridIcon,
   PackagePlusIcon,
   ComponentIcon,
   PackageOpenIcon,
@@ -16,6 +17,7 @@ import {
 
 const Icons = {
   HomeIcon,
+  LayoutGridIcon,
   PackagePlusIcon,
   ComponentIcon,
   PackageOpenIcon,
@@ -40,22 +42,41 @@ export function getButtonState(item, props) {
   };
 }
 
+// TEMP: delay de teste (ms) para o efeito de toque ficar perceptível no mobile.
+// Remover esta constante e o helper `runWithTempMobileDelay` (e seus usos) após o teste.
+export const TEMP_MOBILE_CLICK_DELAY_MS = 600;
+
+// TEMP: no mobile (<1024px) adia a ação do clique; no desktop executa direto.
+export function runWithTempMobileDelay(e, action) {
+  const isMobile =
+    typeof window !== "undefined" &&
+    window.matchMedia("(max-width: 1023px)").matches;
+  if (!isMobile || e?.metaKey || e?.ctrlKey || e?.shiftKey) {
+    return action(e);
+  }
+  e?.preventDefault?.();
+  setTimeout(() => action(e), TEMP_MOBILE_CLICK_DELAY_MS);
+}
+
+const NAV_TOUCH_MOBILE =
+  "max-lg:hover:bg-transparent max-lg:focus-visible:outline-none max-lg:active:bg-white/50 max-lg:focus-visible:bg-white/50";
+
 export function getNavItemClassName(item, currentRoute) {
   const minW = Math.min(Math.ceil((item?.name?.length ?? 0) * 1.25), 20);
   const maxW = Math.min(Math.ceil((item?.name?.length ?? 0) * 1.5), 34);
 
   const activeOrHover =
     currentRoute === item?.href
-      ? "pointer-events-none opacity-40 cursor-not-allowed lg:border-zinc-500 font-extrabold lg:border-b-4 lg:inline-block"
-      : "hover:text-zinc-500 cursor-pointer hover:bg-transparent hover:shadow-none";
+      ? "pointer-events-none opacity-40 cursor-not-allowed lg:border-b-zinc-500 font-extrabold lg:inline-block"
+      : `${NAV_TOUCH_MOBILE} font-normal lg:hover:text-zinc-500 cursor-pointer lg:hover:bg-transparent lg:hover:shadow-none`;
 
   return `
     ${activeOrHover}
-    w-full lg:w-fit flex flex-row items-center justify-between lg:justify-center px-4 lg:px-0 pt-3
-    lg:pt-5 pb-4 lg:min-w-[${minW}ch] lg:max-w-[${maxW}ch] shrink-0
-    text-center text-lg lg:text-md bg-transparent text-stone-900 m-0
-    lg:inline-block lg:border-b-4 lg:border-transparent transition-all duration-300
-    hover:scale-120 hover:font-extrabold hover:border-zinc-500
+    border-0 min-h-0 w-full lg:w-fit flex flex-row items-center justify-between lg:justify-center px-4 lg:px-0 pt-3
+    lg:pt-0 pb-4 lg:pb-0 lg:min-w-[${minW}ch] lg:max-w-[${maxW}ch] shrink-0
+    text-center text-lg lg:text-xs xl:text-sm bg-transparent text-stone-900 m-0
+    lg:inline-block lg:border-y-4 lg:border-transparent transition-all duration-300 ease-in-out
+    relative origin-center lg:hover:z-10 lg:hover:scale-[1.2] lg:hover:[text-shadow:0_0_.6px_currentColor] lg:hover:border-b-zinc-500
   `;
 }
 

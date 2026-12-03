@@ -18,14 +18,17 @@ const TOKEN = "token-protheus";
 const PROJECT_ID = "PRJ-2026-0414";
 const OTHER_ID = "PRJ-2026-0427";
 
-const STATUS_LIST = [{ SIGLA: "NF", ORDEM: 1, STATUS: "Aguardando NF" }];
+const STATUS_LIST = [
+  { SIGLA: "SC", ORDEM: 1, STATUS: "Aguardando SC" },
+  { SIGLA: "NF", ORDEM: 2, STATUS: "Aguardando NF" },
+];
 
-function rawTransfer(code, projectId, dateEnd = "") {
+function rawTransfer(code, projectId, sigla = "SC") {
   return {
     CODIGO: code,
-    SIGLA: "NF",
+    SIGLA: sigla,
     SPOOLS: ["SP1"],
-    DTFIM: dateEnd,
+    DTFIM: "",
     ...(projectId ? { PROJETO: { id: projectId, nome: "Nome" } } : {}),
   };
 }
@@ -95,7 +98,7 @@ describe("projeto nos models existentes", () => {
         STATUS_LIST,
         objects: [
           rawTransfer("T1", PROJECT_ID),
-          rawTransfer("T2", PROJECT_ID, "20261001"),
+          rawTransfer("T2", PROJECT_ID, "NF"),
           rawTransfer("T3", OTHER_ID),
           rawTransfer("T4", null),
         ],
