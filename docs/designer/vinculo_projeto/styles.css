@@ -45,10 +45,12 @@ small, .xs { font-size: 12px; }
 .card.is-blocked { opacity: .95; border-left: 4px solid var(--warn-border); }
 .idx { background: rgb(214 211 209 / .5); border-radius: 9999px; padding: 0 8px; font-size: 12px; }
 .status { padding: 4px 8px; border-radius: 9999px; font-size: 12px; text-transform: capitalize; }
-.st-EX { background: #2dd4bf; color: #ccfbf1; } .st-RE { background: #fbbf24; color: #fef3c7; }
-.st-PU { background: #fb923c; color: #ffedd5; } .st-FI { background: #22c55e; color: #dcfce7; }
-.st-RV { background: #a3e635; color: #ecfccb; } .st-RO { background: #0ea5e9; color: #e0f2fe; }
+/* v4: texto ESCURO sobre o fundo do status (antes claro, ~1,6:1). Mesmo fundo do styleColorStatus; todos >= 4,5:1 */
+.st-EX { background: #2dd4bf; color: #042f2e; } .st-RE { background: #fbbf24; color: #451a03; }
+.st-PU { background: #fb923c; color: #431407; } .st-FI { background: #22c55e; color: #052e16; }
+.st-RV { background: #a3e635; color: #1a2e05; } .st-RO { background: #0ea5e9; color: #082f49; }
 .st-def { background: #a8a29e; color: #0c0a09; }
+.status { font-weight: 600; }
 .kv { display: grid; grid-template-columns: 84px 1fr; gap: 2px 8px; font-size: 12px; }
 .kv dt { color: var(--text-muted); } .kv dd { margin: 0; font-weight: 600; }
 .desc { font-size: 12px; color: var(--text-muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -238,3 +240,83 @@ ul.cards-grid { list-style: none; margin: 0; padding: 0; }
   .cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
   .toast { margin-inline: auto 0; }  /* canto direito, abaixo da barra */
 }
+
+/* ================= v4 — Home, Header, Menu, Modal QR, Stepper ================= */
+/* Header: SEM projeto. Mobile: logo + hambúrguer. lg: logo + usuário + Sair inline. */
+.hdr { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 64px; padding: 8px 12px; background: #d6d3d1; border-bottom: 2px solid #2563eb; border-radius: 6px 6px 0 0; }
+.hdr .logo { display: flex; align-items: center; gap: 8px; min-width: 0; font-weight: 700; font-size: 14px; }
+.hdr .logo small { display: block; color: #57534e; }
+.hdr .logo-name { display: block; min-width: 0; font-size: 13px; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* v6: 1 linha, truncado (não quebra em 2); tipografia atual */
+.hdr .h-user, .hdr .h-sair { display: none; }              /* <lg: vão para o menu */
+.hdr .h-menu { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 0; background: transparent; color: rgb(23 37 84 / .5); border-radius: 6px; cursor: pointer; } /* MenuIcon text-blue-950/50 (existente) */
+.hdr .h-menu:focus-visible, .h-sair:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+.page-chip { margin: -8px auto 8px; width: fit-content; max-width: calc(100% - 24px); padding: 8px 16px; background: #fff; border-radius: 6px; box-shadow: 0 4px 6px -1px rgb(37 99 235 / .4); font-weight: 700; text-align: center; position: relative; }
+/* Menu aberto (existente: drawer lista, bg-zinc-300). v6: fundo OPACO (era /95: conteúdo atrás visível), cobrindo a viewport (prod: fixed inset-0) */
+.menu-wrap { position: relative; height: 380px; overflow: hidden; border-radius: 6px; border: 1px solid #d6d3d1; }
+.menu-panel { position: absolute; inset: 0; background: #d4d4d8; padding: 8px 16px 16px; color: #1c1917; }
+.menu-panel .m-top { display: flex; justify-content: flex-end; align-items: center; min-height: 44px; }
+.menu-panel .m-x-red { color: rgb(248 113 113 / .5); }                                    /* XIcon text-red-400/50 (existente) */
+.m-list { list-style: none; margin: 0; padding: 0; }
+.m-item { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 16px; border-bottom: 2px solid #7188a4; font-size: 18px; color: #1c1917; }
+.m-item > span { display: flex; align-items: center; gap: 8px; }
+.m-item .ico { color: #000; }                                                            /* ícones Lucide pretos */
+.m-item.is-active { opacity: .45; pointer-events: none; }                                /* item ativo */
+.menu-panel .m-user { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 2px solid #7188a4; font-size: 18px; }
+.menu-panel .m-sair { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; width: 100%; margin-top: 12px; border: 2px solid #7188a4; border-radius: 0; background: transparent; color: #dc2626; font-weight: 600; font-size: 16px; } /* retangular, borda 2px #7188a4, texto red-600 existente */
+
+
+@container frame (min-width: 1024px) {
+  .hdr { padding: 8px 32px; }
+  .hdr .h-menu { display: none; }
+  .hdr .h-user { display: flex; align-items: center; gap: 8px; margin-left: auto; font-size: 12px; padding-left: 16px; border-left: 2px solid #7188a4; }
+  .hdr .h-sair { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; margin-left: 16px; border: 0; border-left: 2px solid #7188a4; background: transparent; color: #dc2626; font-weight: 600; cursor: pointer; }
+}
+@container frame (min-width: 768px) { .hdr { padding: 8px 24px; } }
+.home-list-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 64px; margin-top: 12px; background: #f5f5f4; border: 2px solid rgb(23 37 84 / .5); border-radius: 2px; color: #172554; font: inherit; font-weight: 600; text-transform: uppercase; cursor: pointer; } /* Button "Listar Projetos" existente (h-16) */
+.home-list-btn:hover { background: #1e40af; color: #dbeafe; }
+
+.home-btns { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: 12px; } /* card atual; 1 col <lg */
+.home-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 100%; min-height: 112px; height: auto; padding: 12px; background: #f5f5f4; border: 2px solid rgb(23 37 84 / .5); border-radius: 2px; color: #172554; font: inherit; text-align: center; cursor: pointer; }
+.home-btn b { font-size: 16px; text-transform: uppercase; letter-spacing: .02em; }
+.home-btn small { color: #172554; font-size: 12px; }
+.home-btn:hover { background: #fff; box-shadow: 0 4px 6px -1px rgb(37 99 235 / .4); }
+.home-btn:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+.home-btn.is-tbd { border-style: dashed; }
+@container frame (min-width: 1024px) { .home-btns { grid-template-columns: repeat(2, minmax(0, 1fr)); } .home-btns:not(.home-btns--mod) { grid-template-columns: 1fr; } }
+
+/* Modal de leitura de QR (item): identificação do projeto ativo logo abaixo do título */
+.qr-proj { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 12px; margin: 0 0 12px; background: #eff6ff; border: 1px solid #bfdbfe; border-left: 4px solid #2563eb; border-radius: 6px; color: #1e3a8a; min-width: 0; }
+.qr-proj .ico { color: #2563eb; flex: none; }
+.qr-proj .q-l { font-size: 11px; letter-spacing: .05em; text-transform: uppercase; color: #44403c; display: block; }
+.qr-proj .q-id { font-weight: 700; white-space: nowrap; }
+.qr-proj .q-n { font-size: 13px; color: #44403c; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+.qr-view { aspect-ratio: 1 / 1; max-height: 200px; margin: 0 auto 12px; border: 2px dashed #a8a29e; border-radius: 8px; display: grid; place-items: center; color: #78716c; background: #fafaf9; }
+
+/* Stepper de status (card de transferência): nunca encosta nas bordas do card */
+.stepper-wrap { margin: 8px 0 0; padding: 0 8px; }               /* respiro lateral = padding do card */
+.stepper { list-style: none; margin: 0; padding: 4px 0 8px; display: flex; gap: 4px; overflow-x: auto; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
+.stepper li { flex: 0 0 auto; min-width: 76px; padding: 6px 8px; border-radius: 9999px; background: #e7e5e4; color: #57534e; font-size: 11px; text-align: center; white-space: nowrap; scroll-snap-align: center; }
+.stepper li.done { background: #2dd4bf; color: #042f2e; font-weight: 600; }
+.stepper li.now { background: #0ea5e9; color: #082f49; font-weight: 700; box-shadow: 0 0 0 2px #fff, 0 0 0 4px #0ea5e9; }
+@container frame (min-width: 768px) { .stepper { overflow: visible; } .stepper li { flex: 1 1 0; min-width: 0; } }
+
+/* Contadores de transferência em 360: 3 colunas sem quebra do rótulo */
+.counters--row { flex-direction: row; max-width: none; gap: 8px; }
+.counters--row li { flex: 1; flex-direction: column; align-items: flex-start; background: #fff; padding: 8px; border-radius: 6px; }
+.counters--row .row b { white-space: nowrap; font-size: 11px; }
+.counters--row .total { border-top: 0; padding-top: 8px; }
+
+/* v6 — banner, nav desktop (existente), barra de ações */
+.banner { flex-wrap: wrap; }
+.banner .info { flex: 1 1 10rem; }
+.link-btn { display: inline-flex; align-items: center; gap: 4px; }
+.hdr .h-nav { display: none; }
+@container frame (min-width: 1024px) {
+  .hdr--nav .h-nav { display: flex; gap: 16px; margin-inline: auto; }
+  .h-nav a { padding: 8px 0; font-size: 16px; color: #1c1917; border-bottom: 4px solid transparent; cursor: pointer; }
+  .h-nav a.on { font-weight: 800; border-bottom-color: #71717a; opacity: .45; }   /* item ativo existente: opacidade .45 + border-b-4 zinc-500 */
+  .hdr--nav .h-user { margin-left: 0; }
+}
+.actbar { position: sticky; bottom: 0; display: flex; gap: 8px; padding: 8px 0; margin-top: 8px; background: var(--page); }
+.actbar .abtn { flex: 1; }
+.abtn:disabled { background: #e7e5e4; color: #57534e; border-color: #d6d3d1; cursor: not-allowed; }
