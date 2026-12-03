@@ -4,6 +4,7 @@ import { twMerge } from "tailwind-merge";
 
 import Button from "components/ui/button";
 import { Z_LAYERS } from "types/z-layers";
+import { useModalRegistration } from "hooks/use-modal-open";
 
 const TONES = {
   light: {
@@ -76,6 +77,8 @@ export default function ModalShell({
   const colors = TONES[tone] ?? TONES.light;
   const titleId = useId();
   const dialogRef = useRef(null);
+
+  useModalRegistration();
 
   useEffect(() => {
     const previous = document.body.style.overflow;

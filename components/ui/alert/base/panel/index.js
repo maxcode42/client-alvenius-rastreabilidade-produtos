@@ -1,6 +1,9 @@
 import { Z_LAYERS } from "types/z-layers";
+import { useModalRegistration } from "hooks/use-modal-open";
 
 export function AlertPanel({ openAlert, compact = false, children }) {
+  useModalRegistration(Boolean(openAlert));
+
   return (
     <div
       className={`

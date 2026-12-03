@@ -1,7 +1,65 @@
+import { useEffect, useState } from "react";
 import { twMerge } from "tailwind-merge";
+
+import { useModalOpen } from "hooks/use-modal-open";
+
+// Último título exibido (o Body remonta a cada rota): permite animar a saída
+// do texto anterior antes da entrada do novo.
+let lastTitle = null;
+const EXIT_MS = 400;
+
+function prefersReducedMotion() {
+  return (
+    typeof window !== "undefined" &&
+    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+  );
+}
 
 export default function Body({ children, title, fit = false, ...props }) {
   const titleDefault = !title ? "Rastreio de produtos" : title;
+  const modalOpen = useModalOpen();
+  const [shown, setShown] = useState(() =>
+    !modalOpen &&
+    lastTitle &&
+    lastTitle !== titleDefault &&
+    !prefersReducedMotion()
+      ? lastTitle
+      : titleDefault,
+  );
+  // "wait": modal aberta — título pendente (oculto) até a última modal fechar.
+  const [phase, setPhase] = useState(() =>
+    modalOpen ? "wait" : shown !== titleDefault ? "exit" : "enter",
+  );
+
+  useEffect(() => {
+    if (modalOpen) {
+      if (phase === "enter" && shown !== titleDefault) {
+        setShown(titleDefault);
+        setPhase("wait");
+      }
+      return;
+    }
+    if (phase === "wait") setPhase("enter");
+  }, [modalOpen, phase, shown, titleDefault]);
+
+  useEffect(() => {
+    lastTitle = shown;
+  }, [shown]);
+
+  useEffect(() => {
+    if (shown === titleDefault || modalOpen || phase === "wait") return;
+    if (prefersReducedMotion()) {
+      setShown(titleDefault);
+      setPhase("enter");
+      return;
+    }
+    setPhase("exit");
+    const timer = setTimeout(() => {
+      setShown(titleDefault);
+      setPhase("enter");
+    }, EXIT_MS);
+    return () => clearTimeout(timer);
+  }, [titleDefault, shown, modalOpen, phase]);
 
   return (
     <main
@@ -18,7 +76,18 @@ export default function Body({ children, title, fit = false, ...props }) {
             props.className,
           )}
         >
-          {titleDefault}
+          <span
+            key={`${shown}-${phase}`}
+            className={
+              phase === "exit"
+                ? "badge-title-fall"
+                : phase === "wait"
+                  ? "badge-title-pending"
+                  : "badge-title-rise"
+            }
+          >
+            {shown}
+          </span>
         </h2>
         {children}
       </div>
