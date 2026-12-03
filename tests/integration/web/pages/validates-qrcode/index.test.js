@@ -1,5 +1,5 @@
 import userEvent from "@testing-library/user-event";
-import { render, screen, waitFor } from "libs/test-utils";
+import { act, render, screen, waitFor } from "libs/test-utils";
 
 import {
   mockedUseAuth,
@@ -89,7 +89,7 @@ describe("QRCode page rendering and functionalities (Page)", () => {
       expect(screen.getByText(/aguardando leitura/i)).toBeVisible();
     });
 
-    test("should render QRCode camera container when active", () => {
+    test("should render QRCode camera container when active", async () => {
       mockQRCodeBase({
         openQRCodeBase: true,
         openQRCode: true,
@@ -99,6 +99,11 @@ describe("QRCode page rendering and functionalities (Page)", () => {
 
       expect(screen.getByTestId("qr-reader")).toBeInTheDocument();
       expect(startMock).toHaveBeenCalledTimes(1);
+
+      // deixa o start assíncrono da câmera assentar dentro do act
+      await act(async () => {
+        await Promise.resolve();
+      });
     });
 
     test("should open QRCode camera when clicking 'Ler QRCode'", async () => {
