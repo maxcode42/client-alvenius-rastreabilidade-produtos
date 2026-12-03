@@ -42,22 +42,6 @@ export function getButtonState(item, props) {
   };
 }
 
-// TEMP: delay de teste (ms) para o efeito de toque ficar perceptível no mobile.
-// Remover esta constante e o helper `runWithTempMobileDelay` (e seus usos) após o teste.
-export const TEMP_MOBILE_CLICK_DELAY_MS = 600;
-
-// TEMP: no mobile (<1024px) adia a ação do clique; no desktop executa direto.
-export function runWithTempMobileDelay(e, action) {
-  const isMobile =
-    typeof window !== "undefined" &&
-    window.matchMedia("(max-width: 1023px)").matches;
-  if (!isMobile || e?.metaKey || e?.ctrlKey || e?.shiftKey) {
-    return action(e);
-  }
-  e?.preventDefault?.();
-  setTimeout(() => action(e), TEMP_MOBILE_CLICK_DELAY_MS);
-}
-
 const NAV_TOUCH_MOBILE =
   "max-lg:hover:bg-transparent max-lg:focus-visible:outline-none max-lg:active:bg-white/50 max-lg:focus-visible:bg-white/50";
 

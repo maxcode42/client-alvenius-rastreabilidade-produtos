@@ -3,500 +3,217 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Vínculo de Projeto — layout (mobile-first, responsivo)</title>
-<link rel="stylesheet" href="styles.css?v=4">
+<title>Vínculo de Projeto — preview (espelha o código)</title>
+<link rel="stylesheet" href="styles.css?v=6">
 </head>
 <body>
-<!-- Barra opcional de preview: alterna a largura do frame (não faz parte do layout). Use ?w=360|768|1024 na URL ou "Fluido". -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+  <symbol id="i-xc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 12h16"/><path d="M4 6h16"/><path d="M4 18h16"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M3 12h.01M3 18h.01M3 6h.01M8 12h13M8 18h13M8 6h13"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 12h8M12 8v8"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7M7 3v4a1 1 0 0 0 1 1h7"/></symbol>
+  <symbol id="i-qr" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v.01M14 21h3M21 17v4"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M8 3 4 7l4 4M4 7h16M16 21l4-4-4-4M20 17H4"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+  <symbol id="i-truck" viewBox="0 0 24 24"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2M15 18H9M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></symbol>
+  <symbol id="i-folderx" viewBox="0 0 24 24"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/><path d="m9.5 10.5 5 5M14.5 10.5l-5 5"/></symbol>
+  <symbol id="i-archx" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M9.5 17l5-5M9.5 12l5 5"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-load" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></symbol>
+</svg>
+
 <nav class="viewbar" aria-label="Largura do preview">
   <span>Largura:</span>
   <button type="button" data-w="0" aria-pressed="true">Fluido</button>
   <button type="button" data-w="360" aria-pressed="false">360</button>
   <button type="button" data-w="768" aria-pressed="false">768</button>
   <button type="button" data-w="1024" aria-pressed="false">1024</button>
+  <button type="button" data-w="1440" aria-pressed="false">1440</button>
 </nav>
-<div id="frame" class="frame">
-<main class="app">
 
-  <!-- Toast (novo, topo) -->
-  <!-- DESCARTADO: toast "outro projeto"
-  <div id="toast" class="toast" role="alert" hidden>
-    <svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
-    <div><strong>Spool de outro projeto</strong>Este spool pertence ao projeto PRJ-2026-0031. Troque o projeto ativo para movimentá-lo.</div>
-    <button class="x" type="button" aria-label="Fechar" onclick="hideToast()"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
-  </div>
-  -->
+<div id="frame" class="frame"><main class="app">
+<h1 style="font-size:16px;margin:8px 0 0">Vínculo de Projeto — preview do que está implementado</h1>
+<p class="note">Mobile-first: 360 · sm 640 · md 768 · lg 1024. Textos e classes espelham o código. Ver SPEC.md.</p>
 
-  <h1 style="font-size:16px;margin:8px 0 0">Projetos, itens e transferências</h1>
-  <p class="xs muted" style="margin:0">Preview · mobile-first (base 360) · md 768 · lg 1024 · Escopo: projetos, itens e transferências do projeto ativo (listas/contadores já filtrados; item de outro projeto não é exibido).</p>
+<!-- 1. Header -->
+<h2 class="sec">1. Header — &lt;1024: logo + hambúrguer · ≥1024: nav + usuário + Sair (fixo, 144px)</h2>
+<header class="hdr">
+  <div class="logo"><div class="mark">alvenius</div><h2>Rastreio de produtos</h2></div>
+  <button class="burger only-mob" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="header-drawer"><svg class="ico ico-8"><use href="#i-menu"/></svg></button>
+  <nav class="nav" aria-label="Módulos"><a>Início</a><a>Processos</a><a>Cadastro</a><a>Caldeiraria</a><a>Revestimento</a><a>Pintura</a><a>Validar QRCode</a><a class="on" aria-current="page">Transferência</a></nav>
+  <div class="usr"><svg class="ico ico-8"><use href="#i-user"/></svg><span><b>Bem vindo,</b><br>operador</span></div>
+  <button class="out" type="button"><svg class="ico"><use href="#i-out"/></svg>Sair</button>
+</header>
+<p class="note">Projeto ativo não aparece no header. Título "RASTREIO DE PRODUTOS": 1 linha; invisível na Home; oculto de lg a &lt;2xl. Ao entrar em tela interna ≥1024 (sem reduced-motion) links novos "saltam" da linha azul (<code>nav-reveal</code>, 1400ms, 160ms entre links); links que saem afundam (<code>nav-ghost</code>); o título voa da badge da página; &lt;1024 sem efeitos.</p>
 
-  <h2 class="sec-title">1. ProjectTag</h2>
-  <div class="stack">
-    <div class="row"><span class="ptag"><svg class="ico" aria-hidden="true"><use href="#i-folder"/></svg><span class="t">PRJ-2026-0042</span></span><small class="muted">normal</small></div>
-    <div class="row"><span class="ptag" title="PRJ-2026-0042 · Ampliação da Unidade de Processamento de Gás Natural"><svg class="ico" aria-hidden="true"><use href="#i-folder"/></svg><span class="t">PRJ-2026-0042 · Ampliação da Unidade de Processamento de Gás Natural</span></span><small class="muted">nome longo (truncado)</small></div>
-  </div>
-<!-- DESCARTADO (ver SPEC "Futuro/descartado"): tags outro projeto / sem projeto
-  <details class="future"><summary>Futuro · fora de escopo — tags "sem projeto" / "outro projeto" (ver Pendente de decisão)</summary>
-  <div class="stack">
-    <div class="row"><span class="ptag ptag--none"><svg class="ico" aria-hidden="true"><use href="#i-folderx"/></svg><span class="t">Sem projeto</span></span><small class="muted">sem projeto</small></div>
-    <div class="row"><span class="ptag ptag--other"><svg class="ico ico-sm" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span class="t">PRJ-2026-0031</span></span><small class="muted">outro projeto</small></div>
-  </div>
-  </details>
--->
-
-  <h2 class="sec-title">2a. Faixa "Projeto ativo" — etapa/lista</h2>
-  <div class="banner">
-    <div class="info"><div class="lbl"><svg class="ico ico-14" aria-hidden="true"><use href="#i-kanban"/></svg>Projeto ativo</div><div class="nm"><b class="pid">PRJ-2026-0042</b><span class="pname" title="Unidade de Processamento de Gás Natural">Unidade de Processamento de Gás Natural</span></div></div>
-  </div>
-
-  <h2 class="sec-title">2b. Faixa "Projeto ativo" — home</h2>
-  <div class="banner">
-    <div class="info"><div class="lbl"><svg class="ico ico-14" aria-hidden="true"><use href="#i-kanban"/></svg>Projeto ativo</div><div class="nm"><b class="pid">PRJ-2026-0042</b><span class="pname" title="Unidade de Processamento de Gás Natural">Unidade de Processamento de Gás Natural</span></div></div>
-    <button class="link-btn" type="button" aria-label="Trocar projeto" title="Trocar projeto"><svg class="ico" aria-hidden="true"><use href="#i-swap"/></svg><span class="lb-s" aria-hidden="true">Trocar</span><span class="lb-l" aria-hidden="true">Trocar projeto</span></button>
-  </div>
-
-  <h2 class="sec-title">3. ProjectCard</h2>
-  <article class="card selected">
-    <div class="row between">
-      <span class="idx">000001</span>
-      <span class="status st-EX">Execução</span>
-    </div>
-    <div class="row between"><strong class="row"><svg class="ico" aria-hidden="true"><use href="#i-hash"/></svg>PRJ-2026-0042</strong><small class="muted">Selecionado</small></div>
-    <dl class="kv">
-      <dt><svg class="ico ico-14" aria-hidden="true"><use href="#i-file"/></svg>Código</dt><dd>UPGN-2026-A</dd>
-      <dt><svg class="ico ico-14" aria-hidden="true"><use href="#i-bldg"/></svg>Cliente</dt><dd>Petrobras S.A.</dd>
-      <dt><svg class="ico ico-14" aria-hidden="true"><use href="#i-cal"/></svg>Início</dt><dd>05/01/2026</dd>
-      <dt><svg class="ico ico-14" aria-hidden="true"><use href="#i-cal"/></svg>Previsão</dt><dd>30/11/2026</dd>
-    </dl>
-    <p class="desc">Ampliação da unidade com fabricação e montagem de spools de tubulação em aço carbono e inox.</p>
-    <div class="row between xs"><span class="muted row"><svg class="ico ico-14" aria-hidden="true"><use href="#i-layers"/></svg>Spools</span><b>128 / 200 (64%)</b></div>
-    <div class="progress" role="progressbar" aria-valuenow="64" aria-valuemin="0" aria-valuemax="100"><i style="width:64%"></i></div>
-  </article>
-
-  <h2 class="sec-title">4. ProjectsModal (lista do Protheus; card clicável seleciona e fecha; só Fechar)</h2>
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="pm-t">
-    <div class="m-head"><div class="m-x"><button class="x-btn" type="button" aria-label="Fechar"><svg class="ico ico-lg" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div><h3 id="pm-t" class="m-title">Selecionar projeto</h3></div>
-    <div class="list" role="listbox" aria-label="Projetos">
-      <article class="card selected" role="option" aria-selected="true" tabindex="0">
-        <div class="row between"><strong>PRJ-2026-0042</strong><span class="status st-EX">Execução</span></div>
-        <small class="muted">UPGN-2026-A · Petrobras S.A.</small>
-        <div class="progress"><i style="width:64%"></i></div>
-        <small>128 / 200 spools</small>
-      </article>
-      <article class="card" role="option" aria-selected="false" tabindex="0">
-        <div class="row between"><strong>PRJ-2026-0031</strong><span class="status st-EX">Execução</span></div>
-        <small class="muted">REF-2026-C · Vale S.A.</small>
-        <div class="progress"><i style="width:12%"></i></div>
-        <small>24 / 200 spools</small>
-      </article>
-    </div>
-    <div class="m-foot"><div class="abtns">
-      <button class="abtn abtn--close" type="button"><svg class="ico" aria-hidden="true"><use href="#i-xcircle"/></svg>Fechar</button>
-    </div></div>
-  </div>
-
-  <h2 class="sec-title">4b. ProjectsModal — vazio</h2>
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="pm-t2">
-    <div class="m-head"><div class="m-x"><button class="x-btn" type="button" aria-label="Fechar"><svg class="ico ico-lg" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div><h3 id="pm-t2" class="m-title">Selecionar projeto</h3></div>
-    <div class="empty"><svg class="ico ico-48" aria-hidden="true"><use href="#i-foldersearch"/></svg><b>Nenhum projeto disponível</b>O Protheus não retornou projetos. Tente novamente mais tarde.</div>
-    <div class="m-foot"><div class="abtns">
-      <button class="abtn abtn--close" type="button"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>Fechar</button>
-    </div></div>
-  </div>
-
-  <h2 class="sec-title">5. Contadores por etapa</h2>
-  <ul class="counters">
-    <li><span class="row"><span class="dot st-RE"></span><b class="xs">Recebido</b></span><span class="qty">000012</span></li>
-    <li><span class="row"><span class="dot st-EX"></span><b class="xs">Execução</b></span><span class="qty">000045</span></li>
-    <li><span class="row"><span class="dot st-PU"></span><b class="xs">Pintura</b></span><span class="qty">000030</span></li>
-    <li><span class="row"><span class="dot st-FI"></span><b class="xs">Finalizado</b></span><span class="qty">000041</span></li>
-  </ul>
-  <small class="muted">Somente itens do projeto ativo (leitura).</small>
-
-  <h2 class="sec-title">5b. Contadores de transferência (projeto ativo)</h2>
-  <ul class="counters">
-    <li><span class="row"><svg class="ico ico-14" aria-hidden="true"><use href="#i-truck"/></svg><b class="xs">Em Trânsito</b></span><span class="qty">000008</span></li>
-    <li><span class="row"><svg class="ico ico-14" aria-hidden="true"><use href="#i-ok"/></svg><b class="xs">Concluído</b></span><span class="qty">000022</span></li>
-    <li class="total"><span class="row"><svg class="ico ico-14" aria-hidden="true"><use href="#i-sigma"/></svg><b class="xs">TOTAL</b></span><span class="qty qty--total">000030</span></li>
-  </ul>
-  <small class="muted">Somente transferências do projeto ativo.</small>
-
-  <h2 class="sec-title">6a. Transferência — lista (clicável, filtrada pelo projeto ativo)</h2>
-  <div class="banner" role="status">
-    <div class="info"><div class="lbl"><svg class="ico ico-14" aria-hidden="true"><use href="#i-kanban"/></svg>Projeto ativo</div><div class="nm"><b class="pid">PRJ-2026-0042</b><span class="pname">Unidade de Processamento de Gás Natural</span></div></div>
-  </div>
-  <ul class="cards-grid" style="margin-top:8px">
-    <li class="spool">
-      <button class="spool-btn" type="button" title="Abrir transferência 000015">
-        <div class="row between w-full"><span class="idx row"><svg class="ico ico-14" aria-hidden="true"><use href="#i-truck"/></svg>000015</span><span class="status st-RE">Em Trânsito</span></div>
-        <div class="row between w-full"><strong>3 itens</strong><span class="ptag"><svg class="ico" aria-hidden="true"><use href="#i-folder"/></svg><span class="t">PRJ-2026-0042</span></span></div>
-        <small class="muted row"><svg class="ico ico-14" aria-hidden="true"><use href="#i-cal"/></svg>02/12/2026</small>
-      </button>
-    </li>
-    <li class="spool">
-      <button class="spool-btn" type="button" title="Abrir transferência 000014">
-        <div class="row between w-full"><span class="idx row"><svg class="ico ico-14" aria-hidden="true"><use href="#i-truck"/></svg>000014</span><span class="status st-FI">Concluído</span></div>
-        <div class="row between w-full"><strong>1 item</strong><span class="ptag"><svg class="ico" aria-hidden="true"><use href="#i-folder"/></svg><span class="t">PRJ-2026-0042</span></span></div>
-        <small class="muted row"><svg class="ico ico-14" aria-hidden="true"><use href="#i-cal"/></svg>28/11/2026</small>
-      </button>
-    </li>
-  </ul>
-  <div class="empty" style="margin-top:8px"><svg class="ico ico-48" aria-hidden="true"><use href="#i-truck"/></svg><b>Nenhuma transferência neste projeto</b>Crie uma transferência para começar.</div>
-
-  <h2 class="sec-title">6b. Transferência — criação (página atual: ProcessTransferCreateLayout; só acrescenta a faixa "Projeto ativo")</h2>
-  <div class="banner" role="status">
-    <div class="info"><div class="lbl"><svg class="ico ico-14" aria-hidden="true"><use href="#i-kanban"/></svg>Projeto ativo</div><div class="nm"><b class="pid">PRJ-2026-0042</b><span class="pname">Unidade de Processamento de Gás Natural</span></div></div>
-  </div>
-  <div class="modal" style="margin-top:8px;align-items:stretch">
-    <h3 class="m-title" style="padding:0 0 8px">Nova transferência</h3>
-    <div class="a-kv" style="margin:0">
-      <div><dt>Origem</dt><dd>Fornecedor de origem</dd></div>
-      <div><dt>Destino</dt><dd>Fornecedor de destino</dd></div>
-      <div><dt>Serviço realizado por terceiro?</dt><dd>NÃO</dd></div>
-    </div>
-    <article class="card" style="margin-top:8px"><div class="row between"><strong>SP-1001</strong><span class="ptag"><svg class="ico" aria-hidden="true"><use href="#i-folder"/></svg><span class="t">PRJ-2026-0042</span></span></div><small class="muted">Tubo 6" · Aço carbono (tabela TableTransfer: itens lidos por QR)</small></article>
-    <!-- ProcessActionBar atual: [Ler QR | Limpar | Gravar] em linha, flex gap-2, h-16. Sem Confirmar/Cancelar na página. -->
-    <div class="abtns abtns--two" style="margin-top:8px;gap:8px">
-      <button class="abtn abtn--cancel" type="button"><svg class="ico" aria-hidden="true"><use href="#i-qr"/></svg>Ler QR</button>
-      <button class="abtn abtn--cancel" type="button"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg>Limpar</button>
-      <button class="abtn abtn--confirm" type="button"><svg class="ico" aria-hidden="true"><use href="#i-ok"/></svg>Gravar</button>
-    </div>
-    <p class="muted" style="font-size:12px;margin:8px 0 0">Confirmar/Cancelar existem só no alerta "Questão" ao tocar em Limpar (AlertCustom, type confirm).</p>
-  </div>
-
-  <h2 class="sec-title">6. Item (spool) do projeto — somente leitura, sem clique/botão</h2>
-  <ul class="cards-grid">
-    <li class="spool is-readonly">
-      <div class="spool-btn">
-        <div class="row between w-full"><span class="idx row"><svg class="ico ico-14" aria-hidden="true"><use href="#i-qr"/></svg>000001</span><span class="status st-EX">Execução</span></div>
-        <div class="row between w-full"><strong>SP-1001</strong><span class="ptag"><svg class="ico" aria-hidden="true"><use href="#i-folder"/></svg><span class="t">PRJ-2026-0042</span></span></div>
-        <small class="muted">Tubo 6" · Aço carbono</small>
-      </div>
-    </li>
-  </ul>
-
-<!-- DESCARTADO (SPEC "Futuro/descartado"): 7/8 bloqueio 409 e spool sem projeto
-  <details class="future pending"><summary>Pendente de decisão do usuário — 7. Bloqueio por outro projeto (409) × filtro, e 8. Spool sem projeto</summary>
-  <h2 class="sec-title">7. Bloqueio — outro projeto (card desabilitado; clique mostra o toast)</h2>
-  <ul class="cards-grid">
-    <li class="spool is-disabled">
-      <button class="spool-btn" type="button" aria-disabled="true" title="Spool de outro projeto" onclick="showToast()">
-        <div class="row between w-full"><span class="idx row"><svg class="ico ico-14" aria-hidden="true"><use href="#i-qr"/></svg>000002</span><span class="status st-EX">Execução</span></div>
-        <div class="row between w-full"><strong>SP-2040</strong><span class="ptag ptag--other"><svg class="ico ico-sm" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span class="t">PRJ-2026-0031</span></span></div>
-        <div class="alert w-full" role="note"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><div><strong>Spool de outro projeto</strong>Projeto ativo: PRJ-2026-0042. Troque o projeto para movimentar.</div></div>
-      </button>
-    </li>
-  </ul>
-
-  <h2 class="sec-title">8. Spool sem projeto (clicável; só aviso)</h2>
-  <ul class="cards-grid">
-    <li class="spool">
-      <button class="spool-btn" type="button" title="Ler QRCode produto código SP-3007">
-        <div class="row between w-full"><span class="idx row"><svg class="ico ico-14" aria-hidden="true"><use href="#i-qr"/></svg>000003</span><span class="status st-RE">Recebido</span></div>
-        <div class="row between w-full"><strong>SP-3007</strong><span class="ptag ptag--none"><svg class="ico" aria-hidden="true"><use href="#i-folderx"/></svg><span class="t">Sem projeto</span></span></div>
-        <div class="alert w-full" role="note"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><div>Spool sem projeto vinculado</div></div>
-        <small class="muted">Tubo 4" · Inox</small>
-      </button>
-    </li>
-  </ul>
-
-  </details>
--->
-
-  <h2 class="sec-title">9. Empty state (projeto sem itens)</h2>
-  <div class="empty"><svg class="ico ico-48" aria-hidden="true"><use href="#i-scan"/></svg><b>Nenhum item neste projeto</b>O Protheus não retornou itens para o projeto ativo.</div>
-
-  <h2 class="sec-title">9b. Carregando (lista de projetos / itens)</h2>
-  <div class="empty" role="status" aria-live="polite" aria-busy="true"><svg class="ico ico-48 spin" aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg><b>Carregando…</b>Consultando o Protheus.</div>
-
-  <h2 class="sec-title">9c. Erro de API / 503 (inline, com "Tentar novamente")</h2>
-  <div class="empty" role="alert"><svg class="ico ico-48" aria-hidden="true"><use href="#i-alert"/></svg><b>Serviço indisponível</b>Não foi possível consultar o Protheus (503). Tente novamente em instantes.
-    <div class="abtns" style="margin-top:12px"><button class="abtn abtn--confirm" type="button"><svg class="ico" aria-hidden="true"><use href="#i-refresh"/></svg>Tentar novamente</button></div></div>
-
-  <h2 class="sec-title">9d. Projeto não encontrado (404) e ID inválido (400)</h2>
-  <div class="empty" role="alert"><svg class="ico ico-48" aria-hidden="true"><use href="#i-foldersearch"/></svg><b>Projeto não encontrado</b>O projeto <span class="chip">PRJ-2026-9999</span> não existe no Protheus.</div>
-  <div class="empty" role="alert" style="margin-top:8px"><svg class="ico ico-48" aria-hidden="true"><use href="#i-folderx"/></svg><b>ID de projeto inválido</b>Use o formato <span class="chip">PRJ-AAAA-NNNN</span> (até 30 caracteres: letras, números, ponto, hífen e sublinhado).</div>
-
-  <h2 class="sec-title">9e. Cadastro EXISTENTE — com "Projeto ativo" (informativo)</h2>
-  <div class="banner" role="status">
-    <div class="info"><div class="lbl"><svg class="ico ico-14" aria-hidden="true"><use href="#i-kanban"/></svg>Projeto ativo</div><div class="nm"><b class="pid">PRJ-2026-0042</b><span class="pname" title="Unidade de Processamento de Gás Natural">Unidade de Processamento de Gás Natural</span></div></div>
-  </div>
-  <div class="empty" style="margin-top:8px"><b>Formulário de cadastro atual (inalterado)</b>O ID do projeto ativo é enviado junto com os demais dados. Sem campo editável, sem botão de vínculo.</div>
-
-  <h2 class="sec-title">9f. Cadastro sem projeto ativo (400) — orientar a selecionar na tela inicial</h2>
-  <div class="empty" role="alert"><svg class="ico ico-48" aria-hidden="true"><use href="#i-folderx"/></svg><b>Nenhum projeto ativo</b>Selecione um projeto na tela inicial para cadastrar itens.
-    <div class="abtns" style="margin-top:12px"><button class="abtn abtn--confirm" type="button"><svg class="ico" aria-hidden="true"><use href="#i-kanban"/></svg>Ir para seleção de projeto</button></div></div>
-
-<!-- DESCARTADO (SPEC "Futuro/descartado"): 10a alerta spool de outro projeto
-  <details class="future pending"><summary>Pendente de decisão do usuário — 10a. Alerta "Spool de outro projeto" (409)</summary>
-  <h2 class="sec-title">10a. Alerta — 1 botão (tipo alert/error/info/success)</h2>
-  <div class="overlay">
-    <div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="al1">
-      <div class="m-head"><div class="m-x"><button class="x-btn" type="button" aria-label="Fechar"><svg class="ico ico-lg" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
-        <section class="m-title"><svg class="ico-64 c-yellow" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><h3 id="al1">Spool de outro projeto</h3></section></div>
-      <section class="a-body"><div class="a-in">
-        <p class="a-main">Não é possível movimentar este spool.</p>
-        <dl class="a-kv">
-          <div><dt>Projeto do spool</dt><dd><span class="chip chip--warn">PRJ-2026-0031</span></dd></div>
-          <div><dt>Projeto ativo</dt><dd><span class="chip">PRJ-2026-0042</span></dd></div>
-        </dl>
-        <p class="a-detail">Troque o projeto ativo para continuar.</p>
-      </div></section>
-      <section class="m-foot"><div class="abtns">
-        <button class="abtn abtn--close" type="button"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>Fechar</button>
-      </div></section>
-    </div>
-  </div>
-
-  </details>
--->
-
-  <h2 class="sec-title">10b. Alerta — 2 botões (trocar projeto ativo = só contexto de visualização)</h2>
-  <div class="overlay">
-    <div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="al2">
-      <div class="m-head"><div class="m-x"><button class="x-btn" type="button" aria-label="Fechar"><svg class="ico ico-lg" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
-        <section class="m-title"><svg class="ico-64 c-blue" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.82 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg><h3 id="al2">Trocar projeto ativo?</h3></section></div>
-      <section class="a-body"><div class="a-in">
-        <p class="a-main">Você passará a trabalhar em outro projeto.</p>
-        <dl class="a-kv">
-          <div><dt>Projeto atual</dt><dd><span class="chip">PRJ-2026-0042</span></dd></div>
-          <div><dt>Novo projeto</dt><dd><span class="chip">PRJ-2026-0031</span></dd></div>
-        </dl>
-        <p class="a-detail">Listas e contadores serão atualizados.</p>
-      </div></section>
-      <section class="m-foot"><div class="abtns abtns--two">
-        <button class="abtn abtn--confirm" type="button"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Confirmar</button>
-        <button class="abtn abtn--cancel" type="button"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>Cancelar</button>
-      </div></section>
-    </div>
-  </div>
-  <h2 class="sec-title">10c. Alerta — error (API / ID inválido, 1 botão)</h2>
-  <div class="overlay">
-    <div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="al3">
-      <div class="m-head"><div class="m-x"><button class="x-btn" type="button" aria-label="Fechar"><svg class="ico ico-lg" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-x"/></svg></button></div>
-        <section class="m-title"><svg class="ico-64 c-red" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-xcircle"/></svg><h3 id="al3">Não foi possível carregar o projeto</h3></section></div>
-      <section class="a-body"><div class="a-in">
-        <p class="a-main">O Protheus não respondeu.</p>
-        <p class="a-detail">Verifique sua conexão e tente novamente. Se o problema continuar, informe o código <span class="chip">503</span>.</p>
-      </div></section>
-      <section class="m-foot"><div class="abtns"><button class="abtn abtn--danger" type="button"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-xcircle"/></svg>Fechar</button></div></section>
-    </div>
-  </div>
-
-  <h2 class="sec-title">10d. Alerta — success (texto curto)</h2>
-  <div class="overlay">
-    <div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="al4">
-      <div class="m-head"><div class="m-x"><button class="x-btn" type="button" aria-label="Fechar"><svg class="ico ico-lg" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-x"/></svg></button></div>
-        <section class="m-title"><svg class="ico-64 c-green" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-ok"/></svg><h3 id="al4">Projeto ativo alterado</h3></section></div>
-      <section class="a-body"><div class="a-in">
-        <p class="a-main">Você já pode consultar os itens deste projeto.</p>
-        <dl class="a-kv">
-          <div><dt>Projeto ativo</dt><dd><span class="chip">PRJ-2026-0031</span></dd></div>
-        </dl>
-        <p class="a-detail">Listas e contadores mostram apenas este projeto.</p>
-      </div></section>
-      <section class="m-foot"><div class="abtns"><button class="abtn abtn--close" type="button"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-xcircle"/></svg>Fechar</button></div></section>
-    </div>
-  </div>
-
-<!-- DESCARTADO (SPEC "Futuro/descartado"): 10e confirmação com item de outro projeto
-  <details class="future pending"><summary>Pendente de decisão do usuário — 10e. Confirmação de transferência com item de outro projeto (texto longo)</summary>
-  <h2 class="sec-title">10e. Alerta — confirm com texto LONGO (título 2 linhas, corpo rola, rodapé fixo)</h2>
-  <div class="overlay">
-    <div class="dlg" style="max-height: 24rem" role="alertdialog" aria-modal="true" aria-labelledby="al5">
-      <div class="m-head"><div class="m-x"><button class="x-btn" type="button" aria-label="Fechar"><svg class="ico ico-lg" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-x"/></svg></button></div>
-        <section class="m-title"><svg class="ico-64 c-blue" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-help"/></svg><h3 id="al5" title="Transferir spool de outro projeto entre fornecedores durante a etapa de revestimento e pintura final?">Transferir spool de outro projeto entre fornecedores durante a etapa de revestimento e pintura final?</h3></section></div>
-      <section class="a-body" tabindex="0"><div class="a-in">
-        <p class="a-main">Esta transferência não pode ser concluída agora.</p>
-        <dl class="a-kv">
-          <div><dt>Spool</dt><dd><span class="chip" title="SP-2040-ESTRUTURA-PRINCIPAL-LINHA-AGUA-RESFRIADA-0042">SP-2040-ESTRUTURA-PRINCIPAL-LINHA-AGUA-RESFRIADA-0042</span></dd></div>
-          <div><dt>Projeto do spool</dt><dd><span class="chip chip--warn">PRJ-2026-0031</span></dd></div>
-          <div><dt>Projeto ativo</dt><dd><span class="chip">PRJ-2026-0042</span></dd></div>
-        </dl>
-        <p class="a-detail">Ao confirmar, o vínculo atual será mantido e a transferência só será registrada após a troca do projeto ativo. Esta ação não altera o cadastro do spool nem os contadores de outros projetos.</p>
-        <p class="a-detail">Se precisar de ajuda, procure o responsável pelo projeto antes de continuar, pois o histórico de movimentações permanece vinculado ao projeto de origem e pode ser consultado a qualquer momento nas listas do projeto correspondente.</p>
-      </div></section>
-      <section class="m-foot"><div class="abtns abtns--two">
-        <button class="abtn abtn--confirm" type="button"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-ok"/></svg>Confirmar</button>
-        <button class="abtn abtn--cancel" type="button"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-xcircle"/></svg>Cancelar</button>
-      </div></section>
-    </div>
-  </div>
-  </details>
--->
-
-  <h2 class="sec-title">10f. Item não transferível (leitura de QR) — usar o alerta EXISTENTE do app</h2>
-  <div class="empty"><b>Sem layout novo</b>O frontend reutiliza o alerta atual (item que não pode ser transferido pelas regras vigentes, ex.: não está em status de romaneio). Sem 409, sem toast, sem aviso "outro projeto".</div>
-  <h2 class="sec-title">11. Header (existente, SEM projeto) — 360/768: logo + hambúrguer · lg: logo + nav + usuário + Sair</h2>
-  <header class="hdr">
-    <div class="logo"><svg class="ico ico-lg" aria-hidden="true"><use href="#i-glasses"/></svg><b class="logo-name">RASTREIO DE PRODUTOS</b></div>
-    <div class="h-user"><svg class="ico" aria-hidden="true"><use href="#i-user"/></svg><span><b>Bem vindo,</b> operador</span></div>
-    <button class="h-sair" type="button"><svg class="ico" aria-hidden="true"><use href="#i-logout"/></svg>Sair</button>
-    <button class="h-menu" type="button" aria-label="Abrir menu" aria-expanded="false"><svg class="ico ico-lg" aria-hidden="true"><use href="#i-menu"/></svg></button>
-  </header>
-  <small class="muted">Título do logo: 1 linha, truncado (em 360 quebrava em 2 linhas). O projeto ativo NÃO aparece no header nem no menu: único local = ProjectBanner no corpo.</small>
-
-  <h2 class="sec-title">11b. Menu aberto (&lt;lg, telas internas) — lista existente; só muda: fundo opaco, sem linha do projeto</h2>
-  <div class="menu-wrap">
-    <nav class="menu-panel" aria-label="Menu">
-      <div class="m-top"><button class="x-btn m-x-red" type="button" aria-label="Fechar menu"><svg class="ico ico-lg" aria-hidden="true"><use href="#i-x"/></svg></button></div>
-      <ul class="m-list">
-        <li class="m-item is-active"><span><svg class="ico" aria-hidden="true"><use href="#i-home"/></svg>INÍCIO</span><svg class="ico" aria-hidden="true"><use href="#i-next"/></svg></li>
-        <li class="m-item"><span><svg class="ico" aria-hidden="true"><use href="#i-pkgplus"/></svg>CADASTRO</span><svg class="ico" aria-hidden="true"><use href="#i-next"/></svg></li>
-        <li class="m-item"><span><svg class="ico" aria-hidden="true"><use href="#i-qr"/></svg>VALIDAR QRCODE</span><svg class="ico" aria-hidden="true"><use href="#i-next"/></svg></li>
-        <li class="m-item"><span><svg class="ico" aria-hidden="true"><use href="#i-truck"/></svg>TRANSFERÊNCIA</span><svg class="ico" aria-hidden="true"><use href="#i-next"/></svg></li>
-      </ul>
-      <div class="m-user"><svg class="ico" aria-hidden="true"><use href="#i-user"/></svg><span><b>Bem vindo,</b> operador</span></div>
-      <button class="m-sair" type="button"><svg class="ico" aria-hidden="true"><use href="#i-logout"/></svg>Sair</button>
-    </nav>
-  </div>
-  <small class="muted">Itens ilustrativos: os que o menu atual já lista (hook useMenu) + "Validar QRCode" quando há projeto ativo (D4). Ícones pretos, divisórias 2px #7188a4, item ativo com opacidade .45, Sair retangular com borda 2px #7188a4, X vermelho suave. Na Home o menu mostra só o que existe hoje.</small>
-
-  <h2 class="sec-title">12. Home — APENAS 2 botões (Listar projetos + Validar QRCode)</h2>
-  <div class="banner">
-    <div class="info"><div class="lbl"><svg class="ico ico-14" aria-hidden="true"><use href="#i-kanban"/></svg>Projeto ativo</div><div class="nm"><b class="pid">PRJ-2026-0042</b><span class="pname" title="Unidade de Processamento de Gás Natural">Unidade de Processamento de Gás Natural</span></div></div>
-    <button class="link-btn" type="button" aria-label="Trocar projeto" title="Trocar projeto"><svg class="ico" aria-hidden="true"><use href="#i-swap"/></svg><span class="lb-s" aria-hidden="true">Trocar</span><span class="lb-l" aria-hidden="true">Trocar projeto</span></button>
-  </div>
-  <button class="home-list-btn" type="button"><svg class="ico ico-lg" aria-hidden="true"><use href="#i-list"/></svg>Listar Projetos</button>
-  <ul class="home-btns">
-    <li><button class="home-btn" type="button"><svg class="ico ico-lg" aria-hidden="true"><use href="#i-qr"/></svg><b>Validar QRCode</b><small>Ler QRCode e validar / campos spool e componentes</small></button></li>
-  </ul>
-  <small class="muted">Home atual sem os outros 6 cards. Sem projeto ativo o ProjectsModal abre sozinho (comportamento existente).</small>
-
-  <h2 class="sec-title">12b. 2ª tela — demais cards (Cadastro, Caldeiraria, Revestimento, Pintura, Transferência, Site)</h2>
-  <div class="banner">
-    <div class="info"><div class="lbl"><svg class="ico ico-14" aria-hidden="true"><use href="#i-kanban"/></svg>Projeto ativo</div><div class="nm"><b class="pid">PRJ-2026-0042</b><span class="pname" title="Unidade de Processamento de Gás Natural">Unidade de Processamento de Gás Natural</span></div></div>
-    <button class="link-btn" type="button" aria-label="Trocar projeto" title="Trocar projeto"><svg class="ico" aria-hidden="true"><use href="#i-swap"/></svg><span class="lb-s" aria-hidden="true">Trocar</span><span class="lb-l" aria-hidden="true">Trocar projeto</span></button>
-  </div>
-  <ul class="home-btns home-btns--mod">
-    <li><button class="home-btn" type="button"><svg class="ico ico-lg" aria-hidden="true"><use href="#i-pkgplus"/></svg><b>Cadastro</b><small>Cadastro Spool e componentes</small></button></li>
-    <li><button class="home-btn" type="button"><svg class="ico ico-lg" aria-hidden="true"><use href="#i-bucket"/></svg><b>Caldeiraria</b><small>Ler QRCode Spool caldeiraria / próximas etapas processo</small></button></li>
-    <li><button class="home-btn" type="button"><svg class="ico ico-lg" aria-hidden="true"><use href="#i-spray"/></svg><b>Revestimento</b><small>Ler QRCode Spool revestimento / próximas etapas processo</small></button></li>
-    <li><button class="home-btn" type="button"><svg class="ico ico-lg" aria-hidden="true"><use href="#i-roller"/></svg><b>Pintura</b><small>Ler QRCode Spool pintura / próximas etapas processo</small></button></li>
-    <li><button class="home-btn" type="button"><svg class="ico ico-lg" aria-hidden="true"><use href="#i-truck"/></svg><b>Transferência</b><small>Ler QRCode e criar transferência / próximas etapas processo</small></button></li>
-    <li><button class="home-btn" type="button"><svg class="ico ico-lg" aria-hidden="true"><use href="#i-globe"/></svg><b>Ir para site Alvenius</b><small>Empresa, Produtos, Orçamento, Catálogos, Contato, etc.</small></button></li>
-  </ul>
-  <small class="muted">Cards idênticos aos atuais (ícone, título, descrição). 1 coluna &lt;lg; 2 colunas lg (como a Home atual). Voltar = item "Início" do menu existente. Título da página: ver pergunta Q3.</small>
-
-  <h2 class="sec-title">12c. Header desktop (≥lg, existente) — nav + usuário + Sair, SEM projeto</h2>
-  <header class="hdr hdr--nav">
-    <div class="logo"><svg class="ico ico-lg" aria-hidden="true"><use href="#i-glasses"/></svg><b class="logo-name">RASTREIO DE PRODUTOS</b></div>
-    <nav class="h-nav" aria-label="Módulos"><a>INÍCIO</a><a class="on" aria-current="page">CADASTRO</a><a>CALDEIRARIA</a><a>REVESTIMENTO</a><a>PINTURA</a><a>TRANSFERÊNCIA</a><a>VALIDAR QRCODE</a></nav>
-    <div class="h-user"><svg class="ico" aria-hidden="true"><use href="#i-user"/></svg><span><b>Bem vindo,</b> operador</span></div>
-    <button class="h-sair" type="button"><svg class="ico" aria-hidden="true"><use href="#i-logout"/></svg>Sair</button>
-  </header>
-
-  <h2 class="sec-title">12d. Cadastro (existente) — banner único com "Trocar" + barra de ações legível</h2>
-  <div class="page-chip">Cadastro</div>
-  <div class="banner" role="status">
-    <div class="info"><div class="lbl"><svg class="ico ico-14" aria-hidden="true"><use href="#i-kanban"/></svg>Projeto ativo</div><div class="nm"><b class="pid">PRJ-2026-0042</b><span class="pname">Unidade de Processamento de Gás Natural</span></div></div>
-    <button class="link-btn" type="button" aria-label="Trocar projeto" title="Trocar projeto"><svg class="ico" aria-hidden="true"><use href="#i-swap"/></svg><span class="lb-s" aria-hidden="true">Trocar</span><span class="lb-l" aria-hidden="true">Trocar projeto</span></button>
-  </div>
-  <div class="empty" style="margin-top:8px;min-height:96px"><b>COMPONENTES</b>Tabela atual (ITENS / DESCRIÇÃO / QTD.) — altura mínima menor, sem texto novo.</div>
-  <div class="actbar"><button class="abtn abtn--confirm" type="button"><svg class="ico" aria-hidden="true"><use href="#i-qr"/></svg>Ler QRCode</button><button class="abtn abtn--cancel" type="button" disabled><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg>Limpar</button><button class="abtn abtn--cancel" type="button" disabled><svg class="ico" aria-hidden="true"><use href="#i-ok"/></svg>Gravar</button></div>
-
-  <h2 class="sec-title">13. Modal de leitura de QR (item) — identifica o projeto ativo</h2>
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="qr-t">
-    <div class="m-head"><div class="m-x"><button class="x-btn" type="button" aria-label="Fechar"><svg class="ico ico-lg" aria-hidden="true"><use href="#i-x"/></svg></button></div><h3 id="qr-t" class="m-title">Ler QR Code</h3></div>
-    <div class="qr-proj" role="status"><svg class="ico" aria-hidden="true"><use href="#i-kanban"/></svg><div style="min-width:0"><span class="q-l">Projeto ativo</span><span class="q-id">PRJ-2026-0042</span><span class="q-n" title="Unidade de Processamento de Gás Natural">Unidade de Processamento de Gás Natural</span></div></div>
-    <div class="qr-view"><svg class="ico ico-48" aria-hidden="true"><use href="#i-qr"/></svg></div>
-    <div class="m-foot"><div class="abtns"><button class="abtn abtn--cancel" type="button"><svg class="ico" aria-hidden="true"><use href="#i-xcircle"/></svg>Fechar</button></div></div>
-  </div>
-
-  <h2 class="sec-title">14. Card de transferência — status (pílula contrastada) + stepper com respiro</h2>
-  <ul class="cards-grid">
-    <li class="spool">
-      <div class="row between w-full"><span class="idx row"><svg class="ico ico-14" aria-hidden="true"><use href="#i-truck"/></svg>0001</span><span class="status st-RE">Em Trânsito</span></div>
-      <div class="stepper-wrap"><ul class="stepper" aria-label="Etapas">
-        <li class="done">Aguardando SC</li><li class="done">Aprovado</li><li class="now" aria-current="step">Nota Fiscal</li><li>Enviado</li><li>Recebido</li>
-      </ul></div>
-    </li>
-  </ul>
-  <h2 class="sec-title">14b. Contadores de transferência (360: 3 colunas, rótulo sem quebra)</h2>
-  <ul class="counters counters--row">
-    <li><span class="row"><svg class="ico ico-14" aria-hidden="true"><use href="#i-truck"/></svg><b>Em Trânsito</b></span><span class="qty">000001</span></li>
-    <li><span class="row"><svg class="ico ico-14" aria-hidden="true"><use href="#i-ok"/></svg><b>Concluído</b></span><span class="qty">000001</span></li>
-    <li class="total"><span class="row"><svg class="ico ico-14" aria-hidden="true"><use href="#i-sigma"/></svg><b>Total</b></span><span class="qty qty--total">000002</span></li>
-  </ul>
-
-  <h2 class="sec-title">15. Botões padronizados — variantes (cores) × tamanhos (ícone/texto)</h2>
-  <div class="b-row"><button class="b b--md b--primary" type="button"><svg class="ico" aria-hidden="true"><use href="#i-ok"/></svg>Primário</button><button class="b b--md b--secondary" type="button"><svg class="ico" aria-hidden="true"><use href="#i-xcircle"/></svg>Secundário</button><button class="b b--md b--danger" type="button"><svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg>Perigo</button><button class="b b--md b--success" type="button"><svg class="ico" aria-hidden="true"><use href="#i-save"/></svg>Sucesso (Q7)</button><button class="b b--md b--primary" type="button" disabled><svg class="ico" aria-hidden="true"><use href="#i-ok"/></svg>Desabilitado</button></div>
-  <div class="b-row"><button class="b b--sm b--secondary" type="button"><svg class="ico" aria-hidden="true"><use href="#i-swap"/></svg>Trocar</button><small class="muted">sm · 44px · ícone 16 · texto 14 · gap 6 (Trocar)</small></div>
-  <div class="b-row"><button class="b b--md b--primary" type="button"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>Criar Nova Transferência</button><small class="muted">md · 48px · ícone 20 · texto 14 · gap 8 (Criar Nova Transferência, Fechar, Confirmar)</small></div>
-  <div class="b-row" style="display:block"><button class="b b--lg b--secondary" type="button" style="width:100%"><svg class="ico" aria-hidden="true"><use href="#i-list"/></svg>LISTAR PROJETOS</button><small class="muted">lg · 64px · ícone 24 · texto 16 · gap 8 (Listar Projetos, barra de ações ≥sm)</small></div>
-  <div style="margin:8px 0"><button class="b b--xl b--secondary" type="button"><svg class="ico" aria-hidden="true"><use href="#i-qr"/></svg>Validar QRCode<small>Ler QRCode e validar / campos spool e componentes</small></button><small class="muted">xl (card Home/Processos) · ≥112px · ícone 32 acima · título 18 · descrição 12 · gap 8</small></div>
-  <h2 class="sec-title">15b. Barra de ações [Ler QRCode | Limpar | Gravar] — &lt;640: ícone acima; ≥640: ao lado</h2>
-  <div class="b-bar"><button class="b b--stack b--primary" type="button"><svg class="ico" aria-hidden="true"><use href="#i-qr"/></svg>Ler QRCode</button><button class="b b--stack b--danger" type="button"><svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg>Limpar</button><button class="b b--stack b--success" type="button"><svg class="ico" aria-hidden="true"><use href="#i-save"/></svg>Gravar</button></div>
-  <div class="b-bar" style="margin-top:8px"><button class="b b--stack b--primary" type="button"><svg class="ico" aria-hidden="true"><use href="#i-qr"/></svg>Ler QRCode</button><button class="b b--stack" type="button" disabled><svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg>Limpar</button><button class="b b--stack" type="button" disabled><svg class="ico" aria-hidden="true"><use href="#i-save"/></svg>Gravar</button></div>
-  <h2 class="sec-title">15c. ProjectsModal — quase toda a altura (viewport simulada); cabeçalho e Fechar fixos, lista rola</h2>
-  <div class="vp">
-    <div class="pm" role="dialog" aria-modal="true" aria-labelledby="pm15">
-      <button class="pm-x" type="button" aria-label="Fechar janela"><svg class="ico ico-lg" aria-hidden="true"><use href="#i-x"/></svg></button>
-      <h4 id="pm15">Selecione o projeto</h4>
-      <div class="pm-list" role="listbox" aria-label="Projetos">
-        <article class="card selected" role="option" aria-selected="true" tabindex="0"><div class="row between"><strong>PRJ-2026-0042</strong><span class="status st-EX">Execução</span></div><small class="muted">UPGN-2026-A · Petrobras S.A.</small><div class="progress"><i style="width:64%"></i></div></article>
-        <article class="card" role="option" aria-selected="false" tabindex="0"><div class="row between"><strong>PRJ-2026-0031</strong><span class="status st-EX">Execução</span></div><small class="muted">REF-2026-C · Vale S.A.</small><div class="progress"><i style="width:12%"></i></div></article>
-        <article class="card" role="option" aria-selected="false" tabindex="0"><div class="row between"><strong>PRJ-2026-0027</strong><span class="status st-FI">Concluído</span></div><small class="muted">EST-2026-B · Saneamento Norte</small><div class="progress"><i style="width:100%"></i></div></article>
-        <article class="card" role="option" aria-selected="false" tabindex="0"><div class="row between"><strong>PRJ-2026-0050</strong><span class="status st-PU">Planejamento</span></div><small class="muted">LIN-2026-D · Usina Paraná</small><div class="progress"><i style="width:0%"></i></div></article>
-      </div>
-      <div class="pm-foot"><button class="b b--md b--primary" type="button"><svg class="ico" aria-hidden="true"><use href="#i-xcircle"/></svg>Fechar</button></div>
-    </div>
-  </div>
-  <small class="muted">Painel: <code>h-[calc(100dvh-2rem)]</code> (altura total útil) em 360/768/1024; largura <code>max-w-md</code>.</small>
-
-</main>
+<h2 class="sec only-mob">1b. Menu aberto (&lt;1024) — <code>bg-zinc-300/95</code>, <code>fixed inset-0</code> sob o header, desliza (translate-x + opacity, 300ms)</h2>
+<div class="only-mob" style="display:flex;flex-direction:column;gap:8px">
+  <div style="display:flex;justify-content:flex-end"><button class="hdr burger x" style="height:44px;padding:0;box-shadow:none;background:none" type="button" aria-label="Fechar menu"><svg class="ico ico-8"><use href="#i-x"/></svg></button></div>
+  <nav id="header-drawer" class="drawer" aria-label="Menu">
+    <div class="u"><svg class="ico ico-8"><use href="#i-user"/></svg><span><b>Bem vindo,</b> operador</span></div>
+    <ul>
+      <li class="act"><span><svg class="ico"><use href="#i-home"/></svg>Início</span><svg class="ico"><use href="#i-next"/></svg></li>
+      <li><span><svg class="ico"><use href="#i-grid"/></svg>Processos</span><svg class="ico"><use href="#i-next"/></svg></li>
+      <li><span><svg class="ico"><use href="#i-plus"/></svg>Cadastro</span><svg class="ico"><use href="#i-next"/></svg></li>
+      <li><span><svg class="ico"><use href="#i-qr"/></svg>Validar QRCode</span><svg class="ico"><use href="#i-next"/></svg></li>
+      <li><span><svg class="ico"><use href="#i-truck"/></svg>Transferência</span><svg class="ico"><use href="#i-next"/></svg></li>
+    </ul>
+    <button class="out" type="button"><svg class="ico ico-8"><use href="#i-out"/></svg>Sair</button>
+  </nav>
 </div>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
-  <!-- Paths copiados de lucide-react 0.563.0 (dist/esm/icons/*.js, __iconNode). viewBox obrigatório. -->
-  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
-  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
-  <symbol id="i-save" viewBox="0 0 24 24"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/></symbol>
-  <symbol id="i-plus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></symbol>
-  <symbol id="i-home" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
-  <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
-  <symbol id="i-back" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
-  <symbol id="i-pkgplus" viewBox="0 0 24 24"><path d="M16 16h6"/><path d="M19 13v6"/><path d="M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14"/><path d="m7.5 4.27 9 5.15"/><polyline points="3.29 7 12 12 20.71 7"/><line x1="12" x2="12" y1="22" y2="12"/></symbol>
-  <symbol id="i-bucket" viewBox="0 0 24 24"><path d="M11 7 6 2"/><path d="M18.992 12H2.041"/><path d="M21.145 18.38A3.34 3.34 0 0 1 20 16.5a3.3 3.3 0 0 1-1.145 1.88c-.575.46-.855 1.02-.855 1.595A2 2 0 0 0 20 22a2 2 0 0 0 2-2.025c0-.58-.285-1.13-.855-1.595"/><path d="m8.5 4.5 2.148-2.148a1.205 1.205 0 0 1 1.704 0l7.296 7.296a1.205 1.205 0 0 1 0 1.704l-7.592 7.592a3.615 3.615 0 0 1-5.112 0l-3.888-3.888a3.615 3.615 0 0 1 0-5.112L5.67 7.33"/></symbol>
-  <symbol id="i-spray" viewBox="0 0 24 24"><path d="M3 3h.01"/><path d="M7 5h.01"/><path d="M11 7h.01"/><path d="M3 7h.01"/><path d="M7 9h.01"/><path d="M3 11h.01"/><rect width="4" height="4" x="15" y="5"/><path d="m19 9 2 2v10c0 .6-.4 1-1 1h-6c-.6 0-1-.4-1-1V11l2-2"/><path d="m13 14 8-2"/><path d="m13 19 8-2"/></symbol>
-  <symbol id="i-roller" viewBox="0 0 24 24"><rect width="16" height="6" x="2" y="2" rx="2"/><path d="M10 16v-2a2 2 0 0 1 2-2h8a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect width="4" height="6" x="8" y="16" rx="1"/></symbol>
-  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></symbol>
-  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 12h16"/><path d="M4 6h16"/><path d="M4 18h16"/></symbol>
-  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></symbol>
-  <symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
-  <symbol id="i-list" viewBox="0 0 24 24"><path d="M3 5h.01"/><path d="M3 12h.01"/><path d="M3 19h.01"/><path d="M8 5h13"/><path d="M8 12h13"/><path d="M8 19h13"/></symbol>
-  <symbol id="i-glasses" viewBox="0 0 24 24"><circle cx="6" cy="15" r="4"/><circle cx="18" cy="15" r="4"/><path d="M14 15a2 2 0 0 0-2-2 2 2 0 0 0-2 2"/><path d="M2.5 13 5 7c.7-1.3 1.4-2 3-2"/><path d="M21.5 13 19 7c-.7-1.3-1.5-2-3-2"/></symbol>
-  <symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
-  <symbol id="i-xcircle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></symbol>
-  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></symbol>
-  <symbol id="i-kanban" viewBox="0 0 24 24"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/><path d="M8 10v4"/><path d="M12 10v2"/><path d="M16 10v6"/></symbol>
-  <symbol id="i-folderx" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/><path d="m9.5 10.5 5 5"/><path d="m14.5 10.5-5 5"/></symbol>
-  <symbol id="i-foldersearch" viewBox="0 0 24 24"><path d="M10.7 20H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H20a2 2 0 0 1 2 2v4.1"/><path d="m21 21-1.9-1.9"/><circle cx="17" cy="17" r="3"/></symbol>
-  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></symbol>
-  <symbol id="i-hash" viewBox="0 0 24 24"><line x1="4" x2="20" y1="9" y2="9"/><line x1="4" x2="20" y1="15" y2="15"/><line x1="10" x2="8" y1="3" y2="21"/><line x1="16" x2="14" y1="3" y2="21"/></symbol>
-  <symbol id="i-cal" viewBox="0 0 24 24"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/></symbol>
-  <symbol id="i-bldg" viewBox="0 0 24 24"><path d="M10 12h4"/><path d="M10 8h4"/><path d="M14 21v-3a2 2 0 0 0-4 0v3"/><path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2"/><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/></symbol>
-  <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
-  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></symbol>
-  <symbol id="i-truck" viewBox="0 0 24 24"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></symbol>
-  <symbol id="i-sigma" viewBox="0 0 24 24"><path d="M18 7V5a1 1 0 0 0-1-1H6.5a.5.5 0 0 0-.4.8l4.5 6a2 2 0 0 1 0 2.4l-4.5 6a.5.5 0 0 0 .4.8H17a1 1 0 0 0 1-1v-2"/></symbol>
-  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
-  <symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></symbol>
-  <symbol id="i-qr" viewBox="0 0 24 24"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/></symbol>
-  <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
-  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
-  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol>
-</defs></svg>
+<p class="note only-mob">Lista = itens de <code>useMenu</code> + "Início" e "Processos"; item da rota atual com opacidade .4; X = <code>text-red-400/50</code>; hambúrguer = <code>text-blue-950/50</code>; alvo 44px. Itens já oferecidos por /processes ficam ocultos nessa rota.</p>
+
+<!-- 2. Home -->
+<h2 class="sec">2. Home (<code>/</code>) — com projeto ativo</h2>
+<div class="pagebadge root">Rastreio de produtos</div>
+<div class="banner">
+  <div class="info"><div class="lbl"><svg class="ico ico-4"><use href="#i-folder"/></svg>Projeto ativo</div><div class="nm"><b>PRJ-2026-0042</b><span class="sep" style="color:#60a5fa;font-weight:700">·</span><span class="n">Unidade de Processamento de Gás Natural</span></div></div>
+  <button class="btn btn--sm btn--sec" type="button" aria-label="Trocar projeto" title="Trocar projeto"><svg class="ico ico-4"><use href="#i-swap"/></svg>Trocar</button>
+</div>
+<ul class="grid-home">
+  <li><button class="btn btn--card" type="button"><svg class="ico ico-8"><use href="#i-list"/></svg>Listar projetos<small>Listar e selecionar o projeto / consultar spools e componentes</small></button></li>
+  <li><a class="btn btn--card"><svg class="ico ico-8"><use href="#i-qr"/></svg>Validar QRCode<small>Ler QRCode e validar / campos spool e componentes</small></a></li>
+  <li class="span2"><a class="btn btn--card"><svg class="ico ico-8"><use href="#i-globe"/></svg>IR PARA SITE ALVENIUS<small>Empresa, Produtos, Orçamento, Catálogos, Contato, etc.</small></a></li>
+</ul>
+<h2 class="sec">2b. Home — sem projeto ativo (o modal NÃO abre sozinho; header sem nav)</h2>
+<p class="banner banner--info" role="status">Nenhum projeto selecionado. Clique em "Listar projetos" para selecionar.</p>
+<p class="note">Grid 1 col &lt;1024; 2 col ≥1024 (site ocupa as 2). Selecionar projeto no modal fecha e navega para /processes.</p>
+
+<!-- 3. Processos -->
+<h2 class="sec">3. Processos (<code>/processes</code>) — exige projeto ativo (senão volta para /)</h2>
+<div class="pagebadge">Processos</div>
+<div class="banner">
+  <div class="info"><div class="lbl"><svg class="ico ico-4"><use href="#i-folder"/></svg>Projeto ativo</div><div class="nm"><b>PRJ-2026-0042</b><span class="n">· Unidade de Processamento de Gás Natural</span></div></div>
+  <button class="btn btn--sm btn--sec" type="button" aria-label="Trocar projeto"><svg class="ico ico-4"><use href="#i-swap"/></svg>Trocar</button>
+</div>
+<ul class="grid-home">
+  <li><a class="btn btn--card"><svg class="ico ico-8"><use href="#i-plus"/></svg>Cadastro<small>Cadastro Spool e componentes</small></a></li>
+  <li><a class="btn btn--card"><svg class="ico ico-8"><use href="#i-grid"/></svg>Caldeiraria<small>Ler QRCode Spool caldeiraria / próximas etapas processo</small></a></li>
+  <li><a class="btn btn--card"><svg class="ico ico-8"><use href="#i-grid"/></svg>Revestimento<small>Ler QRCode Spool revestimento / próximas etapas processo</small></a></li>
+  <li><a class="btn btn--card"><svg class="ico ico-8"><use href="#i-grid"/></svg>Pintura<small>Ler QRCode Spool pintura / próximas etapas processo</small></a></li>
+  <li><a class="btn btn--card"><svg class="ico ico-8"><use href="#i-qr"/></svg>Validar QRCode<small>Ler QRCode e validar / campos spool e componentes</small></a></li>
+  <li><button class="btn btn--card" type="button"><svg class="ico ico-8"><use href="#i-truck"/></svg>Transferência<small>Ler QRCode e criar transferência / próximas etapas processo</small></button></li>
+</ul>
+<p class="note">Cards = itens do menu exceto o site; "Trocar" abre o modal na própria tela; último card ímpar ocupa 2 col ≥1024. (Componente/Spool ficam ocultos; Transferência abre o modal de tipo/processo.)</p>
+
+<!-- 4. ProjectBanner / Tag -->
+<h2 class="sec">4. ProjectBanner (sem "Trocar" em listas) e ProjectTag</h2>
+<div class="banner"><div class="info"><div class="lbl"><svg class="ico ico-4"><use href="#i-folder"/></svg>Projeto ativo</div><div class="nm"><b>PRJ-2026-0042</b><span class="n">· Unidade de Processamento de Gás Natural</span></div></div></div>
+<div class="banner banner--compact" role="status"><div class="info"><div class="lbl" style="font-size:11px"><svg class="ico" style="width:14px;height:14px"><use href="#i-folder"/></svg>Projeto ativo</div><div class="nm"><b>PRJ-2026-0042</b><span class="n">· Unidade de Processamento de Gás Natural</span></div></div></div>
+<p class="note">Acima: padrão; abaixo: <code>compact</code> (usado no leitor de QR). ID nunca truncado; nome truncado com <code>title</code>.</p>
+<div><span class="tag"><svg class="ico" style="width:12px;height:12px"><use href="#i-folder"/></svg><b>PRJ-2026-0042</b><span class="sep">·</span><span class="n">Unidade de Processamento de Gás Natural</span></span></div>
+
+<!-- 5. ProjectsModal -->
+<h2 class="sec">5. ProjectsModal — lista (card seleciona e fecha; só Fechar)</h2>
+<div class="ovl"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="pm1">
+  <button class="x" type="button" aria-label="Fechar janela"><svg class="ico"><use href="#i-x"/></svg></button>
+  <h3 id="pm1">Selecione o projeto</h3>
+  <div class="tb">
+    <div class="info-total"><span>Total de projetos</span><span class="badge-n" aria-label="Total de projetos: 2">000002</span></div>
+    <label class="search"><svg class="ico"><use href="#i-search"/></svg>Buscar projeto</label>
+    <div class="sep"></div>
+  </div>
+  <div class="body"><ul class="cards" role="listbox" aria-label="Projetos">
+    <li class="card sel" role="option" aria-selected="true" aria-disabled="true">
+      <div class="hd"><span class="ix">000001</span><span class="solid"><svg class="ico" style="width:14px;height:14px"><use href="#i-check"/></svg>Selecionado</span><span class="pill st-EX">Execução</span></div>
+      <p><b>Código: </b>PRJ-2026-0042</p><p><b>Projeto: </b>Unidade de Processamento de Gás Natural</p><p><b>Cliente: </b>Petrobras</p>
+      <p><b>Início: </b>01/03/2026 &nbsp; <b>Previsão: </b>30/11/2026</p><p class="clamp2"><b>Descrição: </b>Ampliação da unidade com novos spools de tubulação e componentes.</p>
+      <p style="font-size:12px;color:var(--st700)">12 / 40 (30%)</p><div class="prog" role="progressbar" aria-valuenow="30" aria-valuemin="0" aria-valuemax="100"><i style="width:30%"></i></div>
+    </li>
+    <li class="card" role="option" aria-selected="false" tabindex="0">
+      <div class="hd"><span class="ix">000002</span><span class="pill st-SC">Planejado</span></div>
+      <p><b>Código: </b>PRJ-2026-0031</p><p><b>Projeto: </b>Linha de Vapor B</p><p><b>Cliente: </b>Braskem</p>
+      <p style="font-size:12px;color:var(--st700)">0 / 18 (0%)</p><div class="prog" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"><i style="width:0"></i></div>
+    </li>
+  </ul></div>
+  <div class="ft"><button class="btn" type="button"><svg class="ico"><use href="#i-xc"/></svg>Fechar</button></div>
+</div></div>
+<p class="note">Card: <code>role=option</code>, Enter/Espaço selecionam, hover <code>shadow-blue-600/50 bg-stone-50</code>, selecionado = borda blue-600, bg blue-50, sem hover, não clicável. Busca: código, projeto, cliente ou data. Painel <code>h-[calc(100dvh-2rem)] max-w-md</code>; só a lista rola; Esc fecha; body sem scroll.</p>
+
+<h2 class="sec">5b. ProjectsModal — estados</h2>
+<div class="sheet"><b>Carregando</b>
+  <div class="empty" role="status" aria-busy="true" style="padding:24px"><svg class="ico ico-8 spin"><use href="#i-load"/></svg><b style="color:var(--st900)">Carregando projetos…</b>Consultando o Protheus.</div></div>
+<div class="sheet"><b>Erro</b> (busca desabilitada)
+  <div class="alert-inline" role="alert">Não foi possível carregar os projetos.<br><button class="btn btn--sec" type="button" style="margin-top:12px;color:var(--b700);border-color:var(--b700)">Tentar novamente</button></div></div>
+<div class="sheet"><b>Busca sem resultado</b>
+  <div class="empty" style="padding:32px 12px">Nenhum projeto encontrado</div></div>
+<div class="sheet"><b>Vazio</b> (total 000000)
+  <div class="empty" role="status"><i class="circ"><svg class="ico ico-8"><use href="#i-folderx"/></svg></i><b style="color:var(--st900)">Nenhum projeto cadastrado.</b><span style="font-size:14px">Procure o responsável pelo cadastro.</span></div></div>
+
+<!-- 6. Transferência -->
+<h2 class="sec">6. Transferência — lista (filtrada pelo projeto ativo)</h2>
+<div class="pagebadge">Transferência</div>
+<div class="banner"><div class="info"><div class="lbl"><svg class="ico ico-4"><use href="#i-folder"/></svg>Projeto ativo</div><div class="nm"><b>PRJ-2026-0042</b><span class="n">· Unidade de Processamento de Gás Natural</span></div></div></div>
+<ul class="counters">
+  <li><span class="l"><span class="d" style="background:var(--amber)"></span>Em Trânsito</span><span class="v">000003</span></li>
+  <li><span class="l"><span class="d" style="background:var(--g500)"></span>Concluído</span><span class="v">000007</span></li>
+  <li><span class="l"><span class="d" style="background:var(--b600)"></span>Total</span><span class="v">000010</span></li>
+</ul>
+<div style="display:flex;gap:8px;align-items:stretch"><div class="search" style="flex:1">Buscar</div>
+  <a class="btn btn--bar" style="width:50%;text-align:center"><svg class="ico ico-6"><use href="#i-plus"/></svg><span>Criar Nova Transferência</span></a></div>
+<ul class="cards">
+  <li class="card" style="box-shadow:none">
+    <div class="hd"><span class="ix">000001</span><div class="mid last"><span class="tag"><svg class="ico" style="width:12px;height:12px"><use href="#i-folder"/></svg><b>PRJ-2026-0042</b><span class="sep">·</span><span class="n">Unidade de Processamento…</span></span></div><span class="pill st-RE">Em trânsito</span></div>
+    <p><b>Código: </b>000015</p><p><b>Início: </b>10/10/2026 &nbsp; <b>Fim: </b>‒‒/‒‒/‒‒‒‒</p><div class="stepper-wrap"><p class="stepper-lbl"><small><strong>Status:</strong></small></p>
+    <div class="stepper-bar"><div class="stepper"><span class="s-SC"><b>Sc</b></span><span class="s-PV"><b>Pv</b></span><span><b>Romaneio</b></span><span><b>Nf</b></span><span><b>Em trânsito</b></span></div></div></div>
+  </li>
+</ul>
+<p class="note">Card: índice · status ("Em trânsito" RE / "Finalizado" FI) · ProjectTag na 2ª linha · código · datas · fornecedores · códigos expansíveis · stepper de 5 etapas (concluídas coloridas, demais stone-200). Painel "Status" com quantidades (oculto quando vazio). Lista e contadores usam <code>projectId</code>.</p>
+
+<h2 class="sec">6b. Transferência — estados vazios</h2>
+<div class="empty empty--big"><i class="circ"><svg class="ico ico-8"><use href="#i-archx"/></svg></i>Nenhuma transferência neste projeto.</div>
+<div class="empty empty--big" style="min-height:0"><i class="circ"><svg class="ico ico-8"><use href="#i-archx"/></svg></i>Nenhum registro cadastrado ou encontrado no sistema!</div>
+<p class="note">Acima: com projeto ativo; abaixo: sem projeto.</p>
+
+<h2 class="sec">6c. Criação (Cadastro/Transferência) — banner + tabela + barra de ações sticky</h2>
+<div class="banner"><div class="info"><div class="lbl"><svg class="ico ico-4"><use href="#i-folder"/></svg>Projeto ativo</div><div class="nm"><b>PRJ-2026-0042</b><span class="n">· Unidade de Processamento de Gás Natural</span></div></div></div>
+<div class="panelpri"><table class="table"><thead><tr><th>Itens</th><th>Descrição</th><th>Qtd.</th></tr></thead></table>
+  <p class="note" style="padding:24px;text-align:center">Nenhum item lido. Leia o QRCode para adicionar componentes.</p></div>
+<div class="actbar">
+  <button class="btn btn--bar" type="button"><svg class="ico ico-6"><use href="#i-qr"/></svg><span>Ler QRCode</span></button>
+  <button class="btn btn--bar btn--danger" type="button" disabled><svg class="ico ico-6"><use href="#i-trash"/></svg><span>Limpar</span></button>
+  <button class="btn btn--bar btn--ok" type="button" disabled><svg class="ico ico-6"><use href="#i-save"/></svg><span>Gravar</span></button>
+</div>
+<p class="note">&lt;640px ícone acima do texto; ≥640 ao lado. Desabilitado: stone-200/stone-400 com ícone/texto a 30%. Limpar abre alerta de confirmação; Gravar sem projeto → 400.</p>
+
+<!-- 7. Leitor QR -->
+<h2 class="sec">7. Leitor de QRCode (modal escuro)</h2>
+<div class="ovl"><div class="modal dark" role="dialog" aria-modal="true" aria-labelledby="qr1">
+  <button class="x" type="button" aria-label="Fechar"><svg class="ico"><use href="#i-x"/></svg></button>
+  <h3 id="qr1">Leitor de QRCode</h3>
+  <div class="body" style="display:flex;flex-direction:column;align-items:center;gap:12px">
+    <div class="banner banner--compact" role="status" style="width:100%;color:var(--st900)"><div class="info"><div class="lbl" style="font-size:11px">Projeto ativo</div><div class="nm"><b>PRJ-2026-0042</b><span class="n">· Unidade de Processamento…</span></div></div></div>
+    <div class="qrbox"><i></i><i></i><i></i><i></i><span class="scan"></span>câmera (html5-qrcode)</div>
+    <div class="last"><p><b>Último QRCode lido:</b></p><p style="margin-top:8px;word-break:break-all;text-align:center">PRJ-2026-0042|SP-000123</p></div>
+  </div>
+  <div class="ft" style="display:flex;gap:8px"><button class="btn btn--sec" type="button" style="width:100%"><svg class="ico"><use href="#i-x"/></svg>Fechar</button></div>
+</div></div>
+<div class="sheet"><b>Câmera — estados</b> (sobre o quadro): "Solicitando acesso à câmera…" (<code>role=status</code>); erro (<code>role=alert</code>: ícone CameraOff vermelho + mensagem + "Tentar novamente"): HTTPS exigido, navegador sem suporte, permissão negada, câmera não encontrada, câmera em uso, genérico. Com ação extra, Fechar e a ação dividem a linha (w-1/2). Linha de varredura sem animação em reduced-motion.</div>
+
+<h2 class="sec">8. Botões (mapa único; rounded-sm; alvo ≥44px)</h2>
+<div style="display:grid;gap:8px;max-width:360px">
+  <button class="btn" type="button"><svg class="ico"><use href="#i-xc"/></svg>Primary · Fechar</button>
+  <button class="btn btn--sec" type="button"><svg class="ico"><use href="#i-swap"/></svg>Secondary</button>
+  <button class="btn btn--danger" type="button"><svg class="ico"><use href="#i-trash"/></svg>Danger · Limpar</button>
+  <button class="btn btn--ok" type="button"><svg class="ico"><use href="#i-save"/></svg>Success · Gravar</button>
+  <button class="btn" type="button" disabled>Desabilitado</button>
+</div>
+</main></div>
 <script>
-  var t;
-  function showToast(){var e=document.getElementById('toast');e.hidden=false;e.scrollIntoView({block:'nearest'});clearTimeout(t);t=setTimeout(hideToast,5000);}
-  function hideToast(){document.getElementById('toast').hidden=true;}
-  (function(){
-    var f=document.getElementById('frame'),b=document.querySelectorAll('.viewbar button');
-    function set(w){f.style.maxWidth=w?w+'px':'';f.classList.toggle('is-fixed',!!w);
-      b.forEach(function(x){x.setAttribute('aria-pressed',String(+x.dataset.w===w));});}
-    b.forEach(function(x){x.addEventListener('click',function(){set(+x.dataset.w);});});
-    var q=+new URLSearchParams(location.search).get('w');if(q)set(q);
-  })();
+(function(){var f=document.getElementById('frame'),b=document.querySelectorAll('.viewbar button');
+function s(w){f.style.maxWidth=w?w+'px':'';b.forEach(function(x){x.setAttribute('aria-pressed',String(+x.dataset.w===w))});}
+b.forEach(function(x){x.addEventListener('click',function(){s(+x.dataset.w)})});
+var q=+new URLSearchParams(location.search).get('w');if(q)s(q);})();
 </script>
 </body>
 </html>

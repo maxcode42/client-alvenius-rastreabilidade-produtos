@@ -13,7 +13,6 @@ import {
   MenuIcon,
   NavItemLabel,
   IconTransition,
-  runWithTempMobileDelay,
 } from "./menu-parts";
 
 export default function ButtonsMenu({ item, renderType }) {
@@ -129,9 +128,7 @@ function ButtonMenuPanel({ item, props }) {
 function ButtonMenuHeader({ item, props }) {
   return (
     <Button
-      onClick={(e) =>
-        runWithTempMobileDelay(e, () => props.handleButton(e, item?.key))
-      }
+      onClick={(e) => props.handleButton(e, item?.key)}
       className={getNavItemClassName(item, props.currentRoute)}
     >
       <NavItemLabel item={item} />
@@ -145,13 +142,10 @@ function LinkCustom({ item, props }) {
     <Link
       href={item?.href}
       target={item?.target}
-      onClick={(e) =>
-        // TEMP: delay mobile; remover junto com runWithTempMobileDelay
-        runWithTempMobileDelay(e, () => {
-          if (item?.target === "_blank") window.open(item?.href, "_blank");
-          else router.push(item?.href);
-        })
-      }
+      onClick={() => {
+        if (item?.target === "_blank") window.open(item?.href, "_blank");
+        else router.push(item?.href);
+      }}
       className={`${getNavItemClassName(item, props.currentRoute)} truncate`}
     >
       <NavItemLabel item={item} />
