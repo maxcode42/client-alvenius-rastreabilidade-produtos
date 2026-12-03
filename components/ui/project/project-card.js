@@ -41,7 +41,7 @@ export default function ProjectCard({
       aria-disabled={isSelected ? "true" : undefined}
       onClick={isSelected ? undefined : () => onSelect?.(project)}
       onKeyDown={isSelected ? undefined : handleKeyDown}
-      className={`w-full min-h-11 relative list-none rounded-sm border-2 px-3 py-2 transition
+      className={`w-full min-h-11 relative list-none rounded-md border-2 px-3 py-2 transition
         ${
           isSelected
             ? "mt-2 cursor-not-allowed border-blue-600 bg-blue-50 text-stone-700 opacity-90"
