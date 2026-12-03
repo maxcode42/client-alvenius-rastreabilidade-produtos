@@ -19,7 +19,7 @@ export default function Table({ items }) {
           <th colSpan={2} className={`${TH} top-10`}>
             Itens
           </th>
-          <th className={`${TH} top-10`}>Descrição</th>
+          <th className={`${TH} top-10 !text-left`}>Descrição</th>
           <th className={`${TH} top-10`}>QTD.</th>
         </tr>
       </thead>

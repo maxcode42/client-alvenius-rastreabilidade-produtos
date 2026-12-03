@@ -101,7 +101,7 @@ export default function ProjectCard({
             dateEnd: project.dateForecast,
           }}
           labelEnd="Previsão:"
-          formatDate={(date) => formatToPtBR(date) ?? "--"}
+          formatDate={(date) => formatToPtBR(date) ?? "‒‒/‒‒/‒‒‒‒"}
         />
       ) : null}
 

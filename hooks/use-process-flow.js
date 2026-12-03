@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 
 import { normalizeAlphanumeric } from "util/formatters/text";
@@ -10,6 +10,7 @@ import { PROCESS_FLOW } from "types/process-flow";
 
 import { useQRCode } from "hooks/qr-code-context";
 import { useAlert } from "hooks/alert-context";
+import { useProject } from "hooks/use-project";
 
 import api from "infra/provider/api-web";
 
@@ -34,6 +35,9 @@ export function useProcessFlow({ route }) {
   } = useQRCode();
 
   const { setIsOpen: setOpenAlert } = useAlert();
+  const { activeProject, hydrated } = useProject();
+  const projectId = activeProject?.id;
+  const lastProjectId = useRef(projectId);
 
   const [itensFiltered, setItensFiltered] = useState(null);
   const [quantities, setQuantities] = useState(null);
@@ -101,7 +105,7 @@ export function useProcessFlow({ route }) {
   }
 
   const fetchData = useCallback(async () => {
-    const results = await api.execute[route].read();
+    const results = await api.execute[route].read({ projectId });
 
     setItens([]);
     setItens(results.data);
@@ -109,7 +113,7 @@ export function useProcessFlow({ route }) {
       items: results?.quantities,
       total: results?.total,
     });
-  }, [route]);
+  }, [route, projectId]);
 
   const handleSearch = useCallback(
     async (e) => {
@@ -173,12 +177,21 @@ export function useProcessFlow({ route }) {
   }, []);
 
   useEffect(() => {
-    if (itens?.length >= 0) return;
+    if (lastProjectId.current === projectId) return;
+
+    lastProjectId.current = projectId;
+    setLoading(true);
+    setItensFiltered(null);
+    setItens(null);
+  }, [projectId]);
+
+  useEffect(() => {
+    if (!hydrated || itens?.length >= 0) return;
 
     fetchData();
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [itens]);
+  }, [itens, hydrated]);
 
   useEffect(() => {
     const time = setTimeout(() => {

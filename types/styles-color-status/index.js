@@ -9,6 +9,10 @@ export function styleColorStatus(acronym) {
     RV: "bg-lime-400 text-lime-950",
     SU: "bg-red-400 text-red-950",
     RO: "bg-sky-500 text-sky-950",
+    SC: "bg-orange-400 text-orange-950",
+    PV: "bg-teal-400 text-teal-950",
+    NF: "bg-lime-400 text-lime-950",
+    EM: "bg-stone-300 text-stone-700",
     default: "bg-stone-400 text-stone-950",
   };
 

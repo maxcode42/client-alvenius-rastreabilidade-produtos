@@ -10,10 +10,12 @@ import PanelDefault from "components/ui/panel-default";
 import PanelPrimary from "components/ui/panel-primary";
 import HeaderPageTitle from "components/header-page-title";
 import QRCodeFlow from "components/ui/modal/qr-code-modal/qr-code-flow";
-import QuantitiesItens from "components/ui/quantities-itens";
+import QuantitiesPanel from "components/ui/quantities-panel";
 import HeaderPageButtons from "components/header-page-buttons";
+import ProjectBanner from "components/ui/project/project-banner";
 
 import { useProcessFlow } from "hooks/use-process-flow";
+import { useProject } from "hooks/use-project";
 
 export default function ProcessFlow({ info = "", route }) {
   const {
@@ -28,12 +30,17 @@ export default function ProcessFlow({ info = "", route }) {
     openModalQRCode,
   } = useProcessFlow({ route });
 
+  const { activeProject } = useProject();
   const [enabled, setEnabled] = useState(false);
 
   return (
     <LayoutPage title={true} subTitle={routeName} fit>
       <PanelDefault fit>
         <HeaderPageTitle title={"Processo"} text={info} />
+
+        <div className="w-full">
+          <ProjectBanner project={activeProject} />
+        </div>
 
         <HeaderPageButtons
           searchText={searchText}
@@ -43,7 +50,7 @@ export default function ProcessFlow({ info = "", route }) {
 
         <Separator />
 
-        <PanelPrimary className={`border-none`}>
+        <PanelPrimary fit className="border-none">
           {(loading || !itens) && <Loading />}
 
           {((!loading && itens?.length === 0) ||
@@ -78,7 +85,11 @@ export default function ProcessFlow({ info = "", route }) {
 
           {!loading && (
             <CardItems items={itensFiltered} enabled={enabled}>
-              <QuantitiesItens data={quantities} />
+              <QuantitiesPanel
+                title="Processos"
+                items={quantities?.items}
+                total={quantities?.total}
+              />
 
               <div className="md:w-1/2 flex flex-row items-center px-4 md:px-4 py-2 bg-stone-200/50 rounded-sm shadow-md shadow-stone-300">
                 <Toggle
