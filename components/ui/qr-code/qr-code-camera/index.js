@@ -31,6 +31,15 @@ function resolveCameraError(error) {
   return CAMERA_ERRORS.default;
 }
 
+function isCancelledStart(error) {
+  const text = `${error?.name ?? ""} ${error?.message ?? ""} ${
+    typeof error === "string" ? error : ""
+  }`;
+  return /AbortError|removeChild|transition|already (under|in)|interrupted/i.test(
+    text,
+  );
+}
+
 function assertCameraSupport() {
   if (typeof navigator === "undefined" || !navigator.mediaDevices) {
     const error = new Error("mediaDevices indisponível");
@@ -53,7 +62,10 @@ export default function QRCodeCamera({
   const [cameraStatus, setCameraStatus] = useState("idle");
   const [cameraError, setCameraError] = useState(null);
   const qrCodeRef = useRef(null);
-  const isStartingRef = useRef(false);
+  const startIdRef = useRef(0);
+  const startPromiseRef = useRef(null);
+  const desiredOpenRef = useRef(false);
+  const activeTokenRef = useRef(0);
   const lastReadRef = useRef(null);
   const scanLockRef = useRef(false);
   const isPausedRef = useRef(false);
@@ -68,27 +80,68 @@ export default function QRCodeCamera({
     onErrorRef.current = onError;
   }, [onError]);
 
+  const releaseTracks = useCallback(() => {
+    try {
+      document
+        .getElementById(regionId)
+        ?.querySelectorAll("video")
+        .forEach((video) => {
+          video.srcObject?.getTracks?.().forEach((track) => track.stop());
+          video.srcObject = null;
+        });
+    } catch (error) {
+      console.error("[QR-CODE] Erro ao liberar câmera:", error);
+    }
+  }, [regionId]);
+
+  const teardownInstance = useCallback(
+    async (instance) => {
+      try {
+        const state = instance.getState?.();
+        if (
+          state === undefined ||
+          state === Html5QrcodeScannerState.SCANNING ||
+          state === Html5QrcodeScannerState.PAUSED
+        ) {
+          await instance.stop();
+        }
+        if (document.getElementById(regionId)) await instance.clear();
+      } catch (error) {
+        console.error("[QR-CODE] Erro ao parar scanner:", {
+          error,
+          message: error?.message ?? "Erro desconhecido",
+        });
+        onErrorRef.current?.(error, { phase: "stop" });
+      } finally {
+        releaseTracks();
+      }
+    },
+    [regionId, releaseTracks],
+  );
+
   const stopScanner = useCallback(async () => {
+    startIdRef.current += 1;
+
     const instance = qrCodeRef.current;
-    if (!instance) return;
+    const pending = startPromiseRef.current;
 
     qrCodeRef.current = null;
     setCameraActive(false);
+    setCameraStatus("idle");
+    setCameraError(null);
     scanLockRef.current = false;
     lastReadRef.current = null;
     isPausedRef.current = false;
 
-    try {
-      await instance.stop();
-      await instance.clear();
-    } catch (error) {
-      console.error("[QR-CODE] Erro ao parar scanner:", {
-        error,
-        message: error?.message ?? "Erro desconhecido",
-      });
-      onErrorRef.current?.(error, { phase: "stop" });
+    if (pending) {
+      // o start em andamento detecta o token obsoleto e se desfaz sozinho
+      await pending.catch(() => {});
+    } else if (instance) {
+      await teardownInstance(instance);
     }
-  }, []);
+
+    releaseTracks();
+  }, [releaseTracks, teardownInstance]);
 
   const pauseScanner = useCallback(() => {
     const instance = qrCodeRef.current;
@@ -140,76 +193,111 @@ export default function QRCodeCamera({
   }, []);
 
   const startScanner = useCallback(async () => {
-    if (qrCodeRef.current || isStartingRef.current) return;
-
-    isStartingRef.current = true;
-    setCameraError(null);
-    setCameraStatus("requesting");
-
-    try {
-      assertCameraSupport();
-    } catch (error) {
-      isStartingRef.current = false;
-      setCameraError(resolveCameraError(error));
-      setCameraStatus("error");
-      onErrorRef.current?.(error, { phase: "permission" });
+    if (qrCodeRef.current) return;
+    if (
+      startPromiseRef.current &&
+      startIdRef.current === activeTokenRef.current
+    )
       return;
-    }
 
-    const html5QrCode = new Html5Qrcode(regionId);
-    qrCodeRef.current = html5QrCode;
+    const token = ++startIdRef.current;
+    activeTokenRef.current = token;
+    const previous = startPromiseRef.current;
+    const isStale = () =>
+      token !== startIdRef.current || !desiredOpenRef.current;
 
-    try {
-      await html5QrCode.start(
-        { facingMode },
-        {
-          fps,
-          aspectRatio,
-        },
-        (decodedText) => {
-          if (scanLockRef.current) return;
-          if (lastReadRef.current === decodedText) return;
+    const run = (async () => {
+      if (previous) await previous.catch(() => {});
+      if (isStale()) return;
 
-          scanLockRef.current = true;
-          lastReadRef.current = decodedText;
+      setCameraError(null);
+      setCameraStatus("requesting");
 
-          pauseScanner();
-
-          try {
-            onScanRef.current?.(decodedText);
-          } catch (error) {
-            console.error("[QR-CODE] Erro ao processar leitura:", {
-              error,
-              decodedText,
-              message: error?.message ?? "Erro desconhecido",
-            });
-            onErrorRef.current?.(error, { phase: "scan", decodedText });
-          }
-        },
-      );
-      if (qrCodeRef.current === html5QrCode) {
-        setCameraActive(true);
-        setCameraStatus("active");
-      }
-    } catch (error) {
-      setCameraActive(false);
-      console.error("[QR-CODE] Erro ao iniciar scanner:", {
-        error,
-        nome: error?.name,
-        message:
-          error?.message ??
-          (typeof error === "string" ? error : "Erro desconhecido"),
-      });
-      if (qrCodeRef.current === html5QrCode) {
+      try {
+        assertCameraSupport();
+      } catch (error) {
         setCameraError(resolveCameraError(error));
         setCameraStatus("error");
+        onErrorRef.current?.(error, { phase: "permission" });
+        return;
       }
-      onErrorRef.current?.(error, { phase: "start" });
-      qrCodeRef.current = null;
+
+      const html5QrCode = new Html5Qrcode(regionId);
+      qrCodeRef.current = html5QrCode;
+
+      try {
+        await html5QrCode.start(
+          { facingMode },
+          {
+            fps,
+            aspectRatio,
+          },
+          (decodedText) => {
+            if (scanLockRef.current) return;
+            if (lastReadRef.current === decodedText) return;
+
+            scanLockRef.current = true;
+            lastReadRef.current = decodedText;
+
+            pauseScanner();
+
+            try {
+              onScanRef.current?.(decodedText);
+            } catch (error) {
+              console.error("[QR-CODE] Erro ao processar leitura:", {
+                error,
+                decodedText,
+                message: error?.message ?? "Erro desconhecido",
+              });
+              onErrorRef.current?.(error, { phase: "scan", decodedText });
+            }
+          },
+        );
+
+        if (isStale()) {
+          if (qrCodeRef.current === html5QrCode) qrCodeRef.current = null;
+          await teardownInstance(html5QrCode);
+          return;
+        }
+
+        setCameraActive(true);
+        setCameraStatus("active");
+      } catch (error) {
+        if (qrCodeRef.current === html5QrCode) qrCodeRef.current = null;
+        releaseTracks();
+
+        // start cancelado (modal fechada/desmontada/reaberta): não é erro real
+        if (isStale() || isCancelledStart(error)) return;
+
+        console.error("[QR-CODE] Erro ao iniciar scanner:", {
+          error,
+          nome: error?.name,
+          message:
+            error?.message ??
+            (typeof error === "string" ? error : "Erro desconhecido"),
+        });
+        setCameraActive(false);
+        setCameraError(resolveCameraError(error));
+        setCameraStatus("error");
+        onErrorRef.current?.(error, { phase: "start" });
+      }
+    })();
+
+    startPromiseRef.current = run;
+    try {
+      await run;
     } finally {
-      isStartingRef.current = false;
+      if (startPromiseRef.current === run) startPromiseRef.current = null;
     }
-  }, [aspectRatio, facingMode, fps, pauseScanner, regionId]);
+  }, [
+    aspectRatio,
+    facingMode,
+    fps,
+    pauseScanner,
+    regionId,
+    releaseTracks,
+    teardownInstance,
+  ]);
 
   useEffect(() => {
     if (paused) {
@@ -221,16 +309,17 @@ export default function QRCodeCamera({
   }, [paused, pauseScanner, resumeScanner]);
 
   useEffect(() => {
+    desiredOpenRef.current = isOpen;
+
     if (!isOpen) {
       stopScanner();
-      setCameraStatus("idle");
-      setCameraError(null);
       return;
     }
 
     startScanner();
 
     return () => {
+      desiredOpenRef.current = false;
       stopScanner();
     };
   }, [isOpen, startScanner, stopScanner]);
@@ -239,10 +328,10 @@ export default function QRCodeCamera({
     <div className="bg-white rounded-md p-2 w-full max-w-md aspect-square relative">
       <div data-testid={regionId} id={regionId} className="w-full h-full" />
 
-      <div className="absolute rounded-tl-md top-28 left-24 w-8 h-8 border-t-4 border-l-4 border-blue-500"></div>
-      <div className="absolute rounded-tr-md top-28 right-24 w-8 h-8 border-t-4 border-r-4 border-blue-500"></div>
-      <div className="absolute rounded-bl-md bottom-28 left-24 w-8 h-8 border-b-4 border-l-4 border-blue-500"></div>
-      <div className="absolute rounded-br-md bottom-28 right-24 w-8 h-8 border-b-4 border-r-4 border-blue-500"></div>
+      <div className="absolute rounded-tl-md top-[25%] left-[21.4%] aspect-square w-[7.1%] min-w-5 border-t-4 border-l-4 border-blue-500"></div>
+      <div className="absolute rounded-tr-md top-[25%] right-[21.4%] aspect-square w-[7.1%] min-w-5 border-t-4 border-r-4 border-blue-500"></div>
+      <div className="absolute rounded-bl-md bottom-[25%] left-[21.4%] aspect-square w-[7.1%] min-w-5 border-b-4 border-l-4 border-blue-500"></div>
+      <div className="absolute rounded-br-md bottom-[25%] right-[21.4%] aspect-square w-[7.1%] min-w-5 border-b-4 border-r-4 border-blue-500"></div>
 
       {cameraStatus === "requesting" && (
         <p
