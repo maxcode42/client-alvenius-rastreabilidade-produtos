@@ -17,7 +17,9 @@ export default function CardItem({ item, index, className, children }) {
         bgSubStatus={item?.bgSubStatus}
         className="flex-wrap"
         middleClassName="order-last basis-full pt-1"
-        middle={item?.project?.id ? <ProjectTag project={item.project} /> : null}
+        middle={
+          item?.project?.id ? <ProjectTag project={item.project} /> : null
+        }
       />
 
       <div className="flex flex-col w-full justify-center order-1">

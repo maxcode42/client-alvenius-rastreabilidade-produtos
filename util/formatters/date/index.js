@@ -15,7 +15,10 @@ export function formatDateCustom(date, time) {
 
   if (digits.length < 8) return "‒‒/‒‒/‒‒‒‒ às ‒‒:‒‒h";
 
-  const clock = String(time ?? "").trim().slice(0, 5) || "00:00";
+  const clock =
+    String(time ?? "")
+      .trim()
+      .slice(0, 5) || "00:00";
 
   return `${digits.slice(6, 8)}/${digits.slice(4, 6)}/${digits.slice(0, 4)} às ${clock}h`;
 }

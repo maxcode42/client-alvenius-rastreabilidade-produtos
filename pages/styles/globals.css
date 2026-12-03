@@ -256,8 +256,7 @@ footer > * {
     transform: translateY(var(--sling-y));
     clip-path: inset(
       -24px -8px
-        max(0px, calc(var(--h, 44px) - var(--d, 90px) + var(--sling-y)))
-        -8px
+        max(0px, calc(var(--h, 44px) - var(--d, 90px) + var(--sling-y))) -8px
     );
   }
 
@@ -270,7 +269,6 @@ footer > * {
   .nav-reveal {
     animation: nav-sling 1400ms backwards;
     animation-delay: calc(var(--nav-i, 0) * 160ms + var(--nav-base, 800ms));
-
   }
 
   .nav-title-fly {

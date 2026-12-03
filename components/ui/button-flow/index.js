@@ -66,9 +66,7 @@ export default function ButtonFlow({
               />
             )}
 
-            <span className="truncate">
-              {attribute?.name}
-            </span>
+            <span className="truncate">{attribute?.name}</span>
           </Button>
         );
       })}

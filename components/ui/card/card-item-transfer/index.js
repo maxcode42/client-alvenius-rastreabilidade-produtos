@@ -20,7 +20,9 @@ export default function CardItemTransfer({
   const [expandItemIndex, setExpandItemIndex] = useState(null);
 
   const colorOf = (acronym, fallback) =>
-    styleColorStatus(acronym) !== styleColorStatus() ? styleColorStatus(acronym) : styleColorStatus(fallback);
+    styleColorStatus(acronym) !== styleColorStatus()
+      ? styleColorStatus(acronym)
+      : styleColorStatus(fallback);
 
   const statusList = useMemo(
     () => [
@@ -80,7 +82,9 @@ export default function CardItemTransfer({
         acronym={isFinished ? "FI" : "RE"}
         className="flex-wrap"
         middleClassName="order-last basis-full pt-1"
-        middle={item?.project?.id ? <ProjectTag project={item.project} /> : null}
+        middle={
+          item?.project?.id ? <ProjectTag project={item.project} /> : null
+        }
       />
 
       <div className="flex flex-col w-full justify-center">

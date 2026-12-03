@@ -6,7 +6,10 @@ function Item({ label, value, className = "" }) {
       <dt className="text-[11px] min-[480px]:text-xs leading-4 font-semibold uppercase tracking-wide text-stone-500">
         {label}
       </dt>
-      <dd className="m-0 truncate text-xs min-[480px]:text-sm font-bold text-stone-900" title={value}>
+      <dd
+        className="m-0 truncate text-xs min-[480px]:text-sm font-bold text-stone-900"
+        title={value}
+      >
         {value || <span className="font-normal text-stone-500">—</span>}
       </dd>
     </div>

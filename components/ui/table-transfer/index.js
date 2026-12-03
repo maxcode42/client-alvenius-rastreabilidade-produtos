@@ -15,7 +15,10 @@ export default function TableTransfer({ items, title = "Spools" }) {
       </colgroup>
       <thead>
         <tr>
-          <th colSpan={3} className={`${TH} top-0 border-b-[.1rem] border-stone-100`}>
+          <th
+            colSpan={3}
+            className={`${TH} top-0 border-b-[.1rem] border-stone-100`}
+          >
             {title}
           </th>
         </tr>

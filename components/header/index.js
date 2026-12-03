@@ -328,7 +328,15 @@ export default function Header() {
     if (!titleActive || dividerReady || modalOpen) return;
     const titleDone = titleAnim === "skip" || (Boolean(titleAnim) && !flying);
     if (titleDone && (!animateNav || navDone)) setDividerReady(true);
-  }, [titleActive, dividerReady, modalOpen, titleAnim, flying, animateNav, navDone]);
+  }, [
+    titleActive,
+    dividerReady,
+    modalOpen,
+    titleAnim,
+    flying,
+    animateNav,
+    navDone,
+  ]);
 
   // Atualiza o texto/posição da badge (já estável) para a "tampa" da saída.
   useEffect(() => {
@@ -387,7 +395,7 @@ export default function Header() {
       newKeys.forEach((k) => revealedNavKeys.add(k));
     }, 600);
     return () => clearTimeout(timer);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [released]);
 
   async function handlerLogout(e) {
