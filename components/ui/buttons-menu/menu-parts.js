@@ -1,5 +1,6 @@
 import {
   HomeIcon,
+  LayoutGridIcon,
   PackagePlusIcon,
   ComponentIcon,
   PackageOpenIcon,
@@ -16,6 +17,7 @@ import {
 
 const Icons = {
   HomeIcon,
+  LayoutGridIcon,
   PackagePlusIcon,
   ComponentIcon,
   PackageOpenIcon,

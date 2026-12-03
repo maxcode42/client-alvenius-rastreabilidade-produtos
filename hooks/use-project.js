@@ -24,7 +24,7 @@ export const PROJECT_ROUTES = [
   "/boilermaking",
   "/coating",
   "/painting",
-  "/modulos",
+  "/processes",
 ];
 
 export function requiresActiveProject(pathname) {

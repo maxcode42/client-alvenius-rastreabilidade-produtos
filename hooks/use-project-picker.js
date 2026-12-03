@@ -3,7 +3,7 @@ import { useRouter } from "next/navigation";
 
 import { useProject } from "hooks/use-project";
 
-export const MODULES_ROUTE = "/modulos";
+export const PROCESSES_ROUTE = "/processes";
 
 export function useProjectPicker({
   autoOpen = false,
@@ -36,7 +36,7 @@ export function useProjectPicker({
   const handleSelect = useCallback(
     (project) => {
       selectProject(project);
-      if (navigateOnSelect) router?.push(MODULES_ROUTE);
+      if (navigateOnSelect) router?.push(PROCESSES_ROUTE);
     },
     [selectProject, navigateOnSelect, router],
   );

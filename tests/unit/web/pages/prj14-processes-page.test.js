@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { useProject } from "hooks/use-project";
 import { MenuProvider } from "hooks/menu-context";
 
-import Modules from "pages/modulos";
+import Modules from "pages/processes";
 
 jest.mock("auth/auth-with", () => ({
   __esModule: true,
@@ -26,10 +26,10 @@ jest.mock("auth/auth-context", () => ({ useAuth: jest.fn() }));
 
 const PROJECT_A = { id: "PRJ-2026-0414", name: "Adutora Norte" };
 
-describe("PRJ-14 | página /modulos", () => {
+describe("PRJ-14 | página /processes", () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    usePathname.mockReturnValue("/modulos");
+    usePathname.mockReturnValue("/processes");
     useProject.mockReturnValue({
       activeProject: PROJECT_A,
       projects: [PROJECT_A],

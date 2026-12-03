@@ -26,7 +26,7 @@ function Modules() {
     .filter((item) => item.key !== "valid");
 
   return (
-    <LayoutPage title={true} subTitle="Módulos">
+    <LayoutPage title={true} subTitle="Processos">
       <PanelDefault>
         <div className="flex w-full flex-row items-center justify-between gap-2 py-2">
           <Link

@@ -65,6 +65,29 @@ describe("PRJ-14 | Header/drawer com projeto ativo", () => {
     expect(screen.getByText("Cadastro")).toBeInTheDocument();
   });
 
+  test("Processos aparece logo após Início no menu, fora da Home", () => {
+    setup();
+
+    const labels = screen
+      .getAllByText(/^(Início|Processos|Cadastro)$/)
+      .map((el) => el.textContent);
+
+    expect(labels.indexOf("Início")).toBeGreaterThanOrEqual(0);
+    expect(labels.indexOf("Processos")).toBe(labels.indexOf("Início") + 1);
+    expect(screen.getAllByText("Processos")[0].closest("a")).toHaveAttribute(
+      "href",
+      "/processes",
+    );
+  });
+
+  test("na Home o menu não exibe Processos", () => {
+    usePathname.mockReturnValue("/");
+
+    setup();
+
+    expect(screen.queryByText("Processos")).not.toBeInTheDocument();
+  });
+
   test("Sair limpa o projeto ativo (R5) e encerra a sessão", async () => {
     setup();
 

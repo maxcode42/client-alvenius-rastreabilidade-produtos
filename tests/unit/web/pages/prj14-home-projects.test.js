@@ -89,7 +89,7 @@ describe("PRJ-14 | Home pós-login (Listar Projetos)", () => {
     expect(screen.queryByText("Transferência")).not.toBeInTheDocument();
   });
 
-  test("escolher um projeto navega para /modulos", async () => {
+  test("escolher um projeto navega para /processes", async () => {
     const push = jest.fn();
     useRouter.mockReturnValue({ push });
     mockProject({ status: "success", projects: [PROJECT_A, PROJECT_B] });
@@ -100,7 +100,7 @@ describe("PRJ-14 | Home pós-login (Listar Projetos)", () => {
       within(screen.getByRole("dialog")).getByText(PROJECT_B.name),
     );
 
-    expect(push).toHaveBeenCalledWith("/modulos");
+    expect(push).toHaveBeenCalledWith("/processes");
   });
 
   test("Listar Projetos carrega os projetos e abre a modal de seleção", async () => {

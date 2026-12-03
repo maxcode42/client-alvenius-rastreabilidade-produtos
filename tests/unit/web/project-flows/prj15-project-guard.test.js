@@ -33,7 +33,7 @@ describe("PRJ-15 | useProjectGuard (sem projeto ativo → seleção)", () => {
     "/transfer",
     "/transfer/process/boilermaking",
     "/transfer/component/create",
-    "/modulos",
+    "/processes",
   ])("sem projeto ativo em %s redireciona para a seleção (/)", (pathname) => {
     usePathname.mockReturnValue(pathname);
     useProject.mockReturnValue({ activeProject: null });
