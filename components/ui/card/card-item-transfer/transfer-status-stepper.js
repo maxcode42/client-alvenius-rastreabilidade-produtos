@@ -17,10 +17,10 @@ export default function TransferStatusStepper({ statusList, itemStatus }) {
                   ? i.color
                   : "bg-stone-200 text-stone-600"
               }
-              text-[11px] md:text-xs text-left rounded-r-full
-              min-w-[76px] md:min-w-20 md:flex-1 shrink-0 md:shrink
+              text-[11px] md:text-xs text-center leading-tight rounded-r-full
+              min-w-[76px] md:min-w-24 md:flex-1 shrink-0 md:shrink
               flex items-center justify-center
-              py-1 pr-1 md:pr-1 -ml-4 
+              py-1 pr-1 -ml-4 
               ${i?.style}
             `}
             >
@@ -28,7 +28,7 @@ export default function TransferStatusStepper({ statusList, itemStatus }) {
                 <div className=" absolute left-0 top-0 h-full w-8 bg-stone-100 rounded-full -translate-x-1/2" />
               )}
 
-              <small className="capitalize truncate relative">
+              <small className="capitalize relative break-words px-1">
                 {i?.text.trim()}
               </small>
             </div>

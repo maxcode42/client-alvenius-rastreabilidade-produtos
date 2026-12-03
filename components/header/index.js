@@ -117,7 +117,7 @@ export default function Header({ title }) {
               id="header-drawer"
               className={`pt-36 lg:pt-0 fixed lg:relative inset-0 z-40 bg-zinc-300 text-zinc-900 transform transition-all 
               duration-300 ease-in-out h-dvh lg:h-full w-full lg:static lg:translate-x-0 lg:opacity-100 lg:bg-transparent 
-              lg:pointer-events-auto overflow-y-auto max-h-dvh min-h-0 lg:max-h-none lg:overflow-hidden pb-12 lg:pb-0 ${
+              lg:pointer-events-auto overflow-y-auto max-h-dvh min-h-0 lg:max-h-none lg:overflow-hidden pb-28 lg:pb-0 ${
                 open
                   ? "translate-x-0 opacity-100"
                   : "translate-x-full opacity-0 pointer-events-none"
@@ -125,7 +125,7 @@ export default function Header({ title }) {
             `}
             >
               <nav
-                className={`flex flex-col lg:flex-row w-full lg:gap-2 xl:gap-3 gap-2 py-8 lg:py-0 lg:flex-nowrap lg:justify-end justify-start items-center`}
+                className={`flex flex-col lg:flex-row w-full lg:gap-2 xl:gap-3 gap-2 py-4 lg:py-0 lg:flex-nowrap lg:justify-end justify-start items-center`}
               >
                 <div className="order-2 lg:order-1 w-full lg:w-fit lg:min-w-0 flex flex-col lg:flex-row h-full items-center justify-center px-4">
                   {currentRoute !== "/" && (
