@@ -5,6 +5,16 @@ import {
 import { PROCESS_FLOW } from "types/process-flow";
 import { STATUS_CODE } from "types/status-code";
 
+function withProjectId(data, projectId) {
+  return projectId ? { ...data, projectId } : data;
+}
+
+function withProjectQuery(path, projectId) {
+  return projectId
+    ? `${path}?projectId=${encodeURIComponent(projectId)}`
+    : path;
+}
+
 async function handleSend(path, method, dataObject) {
   const response = await fetch(`/api/v1/${path}`, {
     method,
@@ -54,8 +64,12 @@ const execute = {
     },
   },
   register: {
-    create: async ({ data }) => {
-      return await handleSend(PROCESS_FLOW.route.register.name, "POST", data);
+    create: async ({ data, projectId }) => {
+      return await handleSend(
+        PROCESS_FLOW.route.register.name,
+        "POST",
+        withProjectId(data, projectId),
+      );
     },
   },
   boilermaking: {
@@ -147,19 +161,21 @@ const execute = {
   },
   transfer: {
     process: {
-      read: async (params) => {
-        // return await handleSend(`${PROCESS_FLOW.route.supplier.name}/${params}`, "GET", null);
+      read: async (params, projectId) => {
         return await handleSend(
-          `${PROCESS_FLOW.route.transfer.name}/process/${params}`,
+          withProjectQuery(
+            `${PROCESS_FLOW.route.transfer.name}/process/${params}`,
+            projectId,
+          ),
           "GET",
           null,
         );
       },
-      create: async ({ data, params }) => {
+      create: async ({ data, params, projectId }) => {
         return await handleSend(
           `${PROCESS_FLOW.route.transfer.name}/process/${params}`,
           "POST",
-          data,
+          withProjectId(data, projectId),
         );
       },
       // find: async ({ params }) => {
@@ -171,19 +187,21 @@ const execute = {
       // },
     },
     component: {
-      read: async () => {
-        // return await handleSend(`${PROCESS_FLOW.route.supplier.name}/${params}`, "GET", null);
+      read: async ({ projectId } = {}) => {
         return await handleSend(
-          `${PROCESS_FLOW.route.transfer.name}/${PROCESS_FLOW.route.component.name}`,
+          withProjectQuery(
+            `${PROCESS_FLOW.route.transfer.name}/${PROCESS_FLOW.route.component.name}`,
+            projectId,
+          ),
           "GET",
           null,
         );
       },
-      create: async ({ data }) => {
+      create: async ({ data, projectId }) => {
         return await handleSend(
           `${PROCESS_FLOW.route.transfer.name}/${PROCESS_FLOW.route.component.name}`,
           "POST",
-          data,
+          withProjectId(data, projectId),
         );
       },
       // find: async ({ params }) => {

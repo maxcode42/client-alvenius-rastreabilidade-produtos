@@ -18,7 +18,10 @@ async function getHandler(req, res) {
 
   const sessionObject = await session.findOneValidByToken(token);
 
-  const results = await component.findAll(sessionObject.token_protheus);
+  const results = await component.findAll(
+    sessionObject.token_protheus,
+    req?.query?.projectId,
+  );
 
   await controller.setSessionCookie(res, sessionObject.token);
 

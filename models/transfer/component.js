@@ -1,6 +1,8 @@
 import responseProtheus from "adapters/api-protheus/response";
 import apiProtheus from "infra/provider/api-protheus";
 
+import { assertValidProjectId, scopeToProject } from "./project-scope";
+
 async function runInsertAPIProtheus(registerInputValues) {
   const results =
     await apiProtheus.execute.transfer.component.create(registerInputValues);
@@ -8,17 +10,22 @@ async function runInsertAPIProtheus(registerInputValues) {
   return results;
 }
 
-async function findAll(tokenProtheus) {
+async function findAll(tokenProtheus, projectId) {
+  assertValidProjectId(projectId);
+
   const response = await apiProtheus.execute.transfer.component.read({
     tokenProtheus,
+    projectId,
   });
 
-  const results = await responseProtheus.execute.parseTransfer(response);
+  const parsed = await responseProtheus.execute.parseTransfer(response);
 
-  return results;
+  return scopeToProject(parsed, projectId);
 }
 
 async function create(tokenProtheus, transferInputValues, params) {
+  assertValidProjectId(transferInputValues?.projectId);
+
   function validSupplierDestination(supplier) {
     //CODIGO ALVENIUS: SOLICITADO DEIXAR FIXO - ROGERIO LINO
     const CODE_ALVENIUS = "000052";
@@ -38,6 +45,7 @@ async function create(tokenProtheus, transferInputValues, params) {
   }
 
   const dataObject = {
+    projeto: transferInputValues.projectId,
     componentes: transferInputValues.itens,
     fornecedor: {
       origem: validSupplierDestination(
