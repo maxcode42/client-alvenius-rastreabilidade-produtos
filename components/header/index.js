@@ -5,10 +5,6 @@ import { XIcon, MenuIcon, UserRound, LogOutIcon } from "lucide-react";
 
 import ButtonsMenu from "components/ui/buttons-menu";
 
-import {
-  runWithTempMobileDelay,
-  TEMP_MOBILE_CLICK_DELAY_MS,
-} from "components/ui/buttons-menu/menu-parts";
 import { useAuth } from "../../auth/auth-context";
 import { useMenu } from "hooks/menu-context";
 import { useProject } from "hooks/use-project";
@@ -415,8 +411,7 @@ export default function Header() {
   function handleDrawerClick(e) {
     if (!open || !e.target.closest("a[href], button")) return;
 
-    // TEMP: acompanha o delay de teste do mobile (ver runWithTempMobileDelay)
-    setTimeout(() => setOpen(false), TEMP_MOBILE_CLICK_DELAY_MS);
+    setOpen(false);
   }
 
   return (
@@ -583,7 +578,7 @@ export default function Header() {
                   <button
                     className="w-full lg:w-auto m-0 p-0 text-md lg:text-sm text-red-600 font-semibold hover:underline underline-offset-2 hover:text-red-400 justify-center items-center flex flex-row gap-2 lg:border-none border-2 border-blue-950/50 py-2 lg:min-h-11 lg:focus-visible:outline-none lg:focus-visible:ring-2 lg:focus-visible:ring-blue-600"
                     type="button"
-                    onClick={(e) => runWithTempMobileDelay(e, handlerLogout)}
+                    onClick={handlerLogout}
                   >
                     <span>
                       <LogOutIcon
