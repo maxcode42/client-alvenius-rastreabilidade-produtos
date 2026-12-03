@@ -1,6 +1,3 @@
-import Link from "next/link";
-import { ArrowLeftIcon } from "lucide-react";
-
 import PanelDefault from "components/ui/panel-default";
 import ButtonsMenu from "components/ui/buttons-menu";
 import LayoutPage from "components/layout-page";
@@ -28,14 +25,10 @@ function Modules() {
   return (
     <LayoutPage title={true} subTitle="Processos">
       <PanelDefault>
-        <div className="flex w-full flex-row items-center justify-between gap-2 py-2">
-          <Link
-            href="/"
-            className="flex min-h-11 flex-row items-center gap-2 rounded-md px-3 text-sm font-semibold text-blue-700 hover:bg-stone-100 hover:text-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
-          >
-            <ArrowLeftIcon className="size-5" aria-hidden="true" />
-            Início
-          </Link>
+        <div className="w-full">
+          <h3 className="text-2xl text-center font-semibold py-4">
+            Clique no que deseja fazer
+          </h3>
         </div>
         <Separator />
 
