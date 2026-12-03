@@ -5,16 +5,32 @@ import { XIcon, MenuIcon, UserRound, LogOutIcon } from "lucide-react";
 
 import ButtonsMenu from "components/ui/buttons-menu";
 
+import { runWithTempMobileDelay } from "components/ui/buttons-menu/menu-parts";
 import { useAuth } from "../../auth/auth-context";
 import { useMenu } from "hooks/menu-context";
 import { useProject } from "hooks/use-project";
 
 import logo from "../../assets/imagens/logo_icon.png";
 
+// Itens do menu já oferecidos pela própria tela, ocultos por rota
+// (mobile: removidos; desktop: invisíveis para preservar o espaço do nav).
+const MENU_KEYS_HIDDEN_BY_ROUTE = {
+  "/processes": [
+    "register",
+    "component",
+    "spool",
+    "boilermaking",
+    "coating",
+    "painting",
+    "valid",
+    "transfer",
+  ],
+};
+
 function HeaderDivider({ className = "" }) {
   return (
     <div
-      className={`shrink-0 border-l-2 border-[#7188a4] w-1 h-7 ${className}`}
+      className={`shrink-0 border-l-2 border-blue-950/50 w-1 h-7 ${className}`}
       aria-hidden="true"
     />
   );
@@ -26,6 +42,7 @@ export default function Header() {
   const { user, signOut } = useAuth();
   const [open, setOpen] = useState(false);
   const { clearProject, activeProject } = useProject();
+  const hiddenKeys = MENU_KEYS_HIDDEN_BY_ROUTE[currentRoute] ?? [];
   const isHome = currentRoute === "/";
   const showNav = currentRoute !== "/" || Boolean(activeProject?.id);
   const { itens: itensDefault } = useMenu();
@@ -143,9 +160,9 @@ export default function Header() {
             </div>
             <div
               id="header-drawer"
-              className={`pt-36 lg:pt-0 fixed lg:relative inset-0 z-40 bg-zinc-300 text-zinc-900 transform transition-all 
-              duration-300 ease-in-out h-dvh lg:h-full w-full lg:static lg:translate-x-0 lg:opacity-100 lg:bg-transparent 
-              lg:pointer-events-auto overflow-y-auto max-h-dvh min-h-0 lg:max-h-none lg:overflow-hidden pb-28 lg:pb-0 ${
+              className={`mt-40 lg:mt-0 fixed lg:relative inset-0 z-40 bg-zinc-300/95 text-zinc-900 transform transition-all 
+              duration-300 ease-in-out h-[100vh] lg:h-full w-full lg:static lg:translate-x-0 lg:opacity-100 lg:bg-transparent 
+              lg:pointer-events-auto overflow-y-auto max-h-dvh min-h-0 lg:max-h-none lg:overflow-hidden pb-44 lg:pb-0 ${
                 open
                   ? "translate-x-0 opacity-100"
                   : "translate-x-full opacity-0 pointer-events-none"
@@ -153,11 +170,11 @@ export default function Header() {
             `}
             >
               <nav
-                className={`flex flex-col lg:flex-row w-full lg:gap-2 xl:gap-3 gap-2 py-4 lg:py-0 lg:flex-nowrap lg:justify-center justify-start items-center`}
+                className={`flex flex-col lg:flex-row w-full lg:gap-2 xl:gap-3 gap-2 py-8 lg:py-0 lg:flex-nowrap lg:justify-center justify-end items-center`}
               >
                 <div className="order-2 lg:order-1 w-full lg:w-fit lg:min-w-0 flex flex-col lg:flex-row h-full items-center justify-center px-4 lg:pr-0 lg:pl-6 xl:pl-4 2xl:pl-6 2xl:pr-4">
                   <div
-                    className={`w-full lg:w-fit flex flex-col lg:flex-row gap-2 lg:gap-3 xl:gap-5 justify-center items-center ${showNav ? "" : "max-lg:hidden lg:invisible lg:pointer-events-none"}`}
+                    className={`w-full lg:w-fit flex flex-col lg:flex-row gap-0 lg:gap-3 xl:gap-5 justify-center items-center ${showNav ? "" : "max-lg:hidden lg:invisible lg:pointer-events-none"}`}
                     aria-hidden={showNav ? undefined : "true"}
                     inert={showNav ? undefined : ""}
                   >
@@ -167,13 +184,18 @@ export default function Header() {
                           key={i.key.concat(i.name)}
                           className={`${i?.key === "site-alvenius" && "lg:hidden"} 
                                 w-full lg:w-fit flex flex-col lg:flex-row justify-center items-center
+                                ${hiddenKeys.includes(i?.key) ? "max-lg:hidden lg:invisible lg:pointer-events-none" : ""}
                                 `}
+                          aria-hidden={
+                            hiddenKeys.includes(i?.key) ? "true" : undefined
+                          }
+                          inert={hiddenKeys.includes(i?.key) ? "" : undefined}
                         >
                           <ButtonsMenu
                             item={i}
                             renderType={rendeType[i.type]}
                           />
-                          <div className="lg:hidden order-2 flex flex-col border-2 border-[#7188a4] w-full" />
+                          <div className="lg:hidden order-2 flex flex-col border-2 border-blue-950/50 w-full" />
                         </div>
                       ));
                     })}
@@ -188,26 +210,26 @@ export default function Header() {
                     size={32}
                     aria-hidden="true"
                   />
-                  <p className="flex min-w-0 flex-col items-start text-lg text-left leading-tight w-full lg:w-16 xl:w-20 lg:shrink-0 lg:whitespace-nowrap lg:text-xs">
-                    <span className="block max-w-full truncate font-semibold lg:max-2xl:hidden">
+                  <p className="block lg:flex min-w-0 lg:flex-col lg:items-start text-lg text-left leading-tight w-full lg:w-16 xl:w-20 lg:shrink-0 lg:whitespace-nowrap lg:text-xs">
+                    <span className="inline lg:block max-w-full truncate font-semibold lg:max-2xl:hidden">
                       Bem vindo,
-                    </span>
+                    </span>{" "}
                     <span
                       title={user?.username}
-                      className="block truncate lowercase first-letter:uppercase max-w-full"
+                      className="inline lg:block truncate lowercase first-letter:uppercase max-w-full"
                     >
                       {user?.username}
                     </span>
                   </p>
                 </div>
-                <div className="lg:hidden order-1 flex flex-col border-2 border-[#7188a4] w-[calc(100%-2rem)]" />
+                <div className="lg:hidden order-1 flex flex-col border-2 border-blue-950/50 w-[calc(100%-2rem)]" />
                 <HeaderDivider className="hidden lg:block lg:order-2" />
 
                 <div className="order-3 lg:order-3 w-full flex flex-col lg:w-auto lg:items-end py-4 lg:py-0 lg:pr-2 lg:px-0 px-4">
                   <button
-                    className="w-full lg:w-auto m-0 p-0 text-md lg:text-sm text-red-600 font-semibold hover:underline underline-offset-2 hover:text-red-400 justify-center items-center flex flex-row gap-2 lg:border-none border-2 border-[#7188a4] py-2 min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                    className="w-full lg:w-auto m-0 p-0 text-md lg:text-sm text-red-600 font-semibold hover:underline underline-offset-2 hover:text-red-400 justify-center items-center flex flex-row gap-2 lg:border-none border-2 border-blue-950/50 py-2 lg:min-h-11 lg:focus-visible:outline-none lg:focus-visible:ring-2 lg:focus-visible:ring-blue-600"
                     type="button"
-                    onClick={handlerLogout}
+                    onClick={(e) => runWithTempMobileDelay(e, handlerLogout)}
                   >
                     <span>
                       <LogOutIcon
