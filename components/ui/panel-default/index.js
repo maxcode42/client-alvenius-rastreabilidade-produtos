@@ -15,7 +15,7 @@ export default function PanelDefault({
         className={`w-full flex flex-col lg:w-1/2 px-4 py-4 gap-2 justify-start items-start 
       border-blue-950/50 border-2 rounded-sm shadow-md shadow-stone-600/50 ${
         fit
-          ? `h-full min-h-0 ${innerScroll ? "overflow-hidden" : "overflow-y-auto"}`
+          ? `h-full min-h-0 ${innerScroll ? "overflow-hidden" : "overflow-y-auto lg:overflow-hidden"}`
           : "overflow-y-scroll md:overflow-hidden h-full min-h-[70vh] md:h-full"
       }`}
       >

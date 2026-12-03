@@ -16,7 +16,7 @@ export default function ProcessActionBar({
   const dim = (off) => (off ? "opacity-30" : "");
 
   return (
-    <section className="sticky bottom-0 z-20 mt-auto w-full min-h-16 flex gap-2 flex-row py-2">
+    <section className="sticky bottom-0 z-20 mt-auto w-full min-h-16 flex gap-2 flex-row py-2 max-lg:bg-stone-100">
       <QRCodeTriggerButton onClick={onReadQRCode} />
 
       <Button
