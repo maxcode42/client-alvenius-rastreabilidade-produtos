@@ -73,7 +73,7 @@ export default function QRCodeTransferBase({
           </label>
           <select
             className={`py-4
-            rounded-md text-lg 
+            rounded-sm text-lg 
             bg-transparent px-3 py-4 outline-none 
             border-2 border-stone-300/50 placeholder:text-gray-400 
             focus:border-blue-600/50 focus:ring-0 focus:ring-blue-200 
@@ -108,7 +108,7 @@ export default function QRCodeTransferBase({
           <label>Destino Fornecedor:</label>
           <select
             className="py-4
-            rounded-md text-lg 
+            rounded-sm text-lg 
             bg-transparent px-3 py-4 outline-none 
             border-2 border-stone-300/50 placeholder:text-gray-400 
             focus:border-blue-600/50 focus:ring-0 focus:ring-blue-200 

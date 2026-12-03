@@ -22,7 +22,7 @@ export default function MenuSelect({
           }
           `}
       >
-        <div className="w-full max-w-md bg-stone-100 border-2 border-950/50 rounded-md flex flex-col justify-center items-center p-4">
+        <div className="w-full max-w-md bg-stone-100 border-2 border-950/50 rounded-sm flex flex-col justify-center items-center p-4">
           {/* header */}
           <div
             className={`w-full
@@ -79,7 +79,7 @@ export default function MenuSelect({
                 onClick={(e) => {
                   actionClose(e);
                 }}
-                className="w-full flex flex-row justify-center items-center gap-2 text-sm bg-red-600 px-3 py-1 rounded-md text-stone-100 h-16"
+                className="w-full flex flex-row justify-center items-center gap-2 text-sm bg-red-600 px-3 py-1 rounded-sm text-stone-100 h-16"
               >
                 <XCircleIcon className="size-4" />
                 Fechar

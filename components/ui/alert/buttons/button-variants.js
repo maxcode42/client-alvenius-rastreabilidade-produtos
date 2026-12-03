@@ -27,7 +27,7 @@ export const ALERT_BUTTON_VARIANTS = {
 };
 
 export const ALERT_BUTTON_BASE_CLASS =
-  "flex flex-row justify-center items-center gap-2 text-sm px-3 py-1 rounded-md text-stone-100 h-16 transition-colors";
+  "flex flex-row justify-center items-center gap-2 text-sm px-3 py-1 rounded-sm text-stone-100 h-16 transition-colors";
 
 export function getAlertButtonClasses(variant) {
   if (!ALERT_BUTTON_VARIANTS[variant]) {

@@ -25,7 +25,7 @@ export default function ProjectsModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="projects-modal-title"
-        className="relative flex max-h-[min(calc(100dvh-2rem),40rem)] w-full max-w-md flex-col rounded-lg border border-stone-200 bg-white p-4 shadow-xl"
+        className="relative flex max-h-[min(calc(100dvh-2rem),40rem)] w-full max-w-md flex-col rounded-sm border border-stone-200 bg-white p-4 shadow-xl"
       >
         <button
           type="button"
@@ -57,14 +57,14 @@ export default function ProjectsModal({
           {status === "error" ? (
             <p
               role="alert"
-              className="rounded-md border border-red-200 bg-red-100 px-3 py-4 text-center text-red-900"
+              className="rounded-sm border border-red-200 bg-red-100 px-3 py-4 text-center text-red-900"
             >
               {error || "Não foi possível carregar os projetos."}
             </p>
           ) : null}
 
           {status === "empty" ? (
-            <p className="rounded-md border border-dashed border-stone-300 px-3 py-8 text-center text-stone-700">
+            <p className="rounded-sm border border-dashed border-stone-300 px-3 py-8 text-center text-stone-700">
               Nenhum projeto disponível. Procure o responsável pelo cadastro.
             </p>
           ) : null}
@@ -92,7 +92,7 @@ export default function ProjectsModal({
           <Button
             type="button"
             onClick={() => onClose?.()}
-            className="mt-0 h-16 w-full gap-2 rounded-md bg-blue-700 px-3 py-1 text-sm text-blue-100 transition-colors hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+            className="mt-0 h-16 w-full gap-2 rounded-sm bg-blue-700 px-3 py-1 text-sm text-blue-100 transition-colors hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
           >
             <XCircleIcon className="size-4" aria-hidden="true" />
             Fechar

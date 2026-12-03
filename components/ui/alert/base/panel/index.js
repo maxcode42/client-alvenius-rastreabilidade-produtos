@@ -12,7 +12,7 @@ export function AlertPanel({ openAlert, children }) {
           }
           `}
     >
-      <div className="w-full max-w-md bg-stone-100 border-2 border-950/50 rounded-md flex flex-col justify-center items-center p-4">
+      <div className="w-full max-w-md bg-stone-100 border-2 border-950/50 rounded-sm flex flex-col justify-center items-center p-4">
         {children}
       </div>
     </div>
