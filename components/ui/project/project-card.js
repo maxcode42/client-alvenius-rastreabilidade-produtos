@@ -44,28 +44,30 @@ export default function ProjectCard({
       aria-disabled={isSelected ? "true" : undefined}
       onClick={isSelected ? undefined : () => onSelect?.(project)}
       onKeyDown={isSelected ? undefined : handleKeyDown}
-      className={`relative w-full min-h-11 list-none overflow-visible rounded-md ${
+      className={`w-full min-h-11 list-none rounded-md ${
         isSelected
-          ? "mt-2 cursor-not-allowed border-blue-600 bg-blue-50 text-stone-700 opacity-90 shadow-none hover:bg-blue-50 hover:shadow-none"
+          ? "cursor-not-allowed border-blue-600 bg-blue-50 text-stone-700 opacity-90 shadow-none hover:bg-blue-50 hover:shadow-none"
           : "cursor-pointer bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
       }`}
     >
-      {isSelected ? (
-        <Badge
-          variant="solid"
-          icon={CheckIcon}
-          iconClassName="size-3.5"
-          className="absolute -top-2.5 right-3 z-10 rounded-md"
-        >
-          Selecionado
-        </Badge>
-      ) : null}
-
       <CardItemsHeader
         index={index}
         text=""
         status={project?.status}
         acronym={project?.status}
+        className="flex-wrap items-center gap-y-1"
+        middle={
+          isSelected ? (
+            <Badge
+              variant="solid"
+              icon={CheckIcon}
+              iconClassName="size-3.5"
+              className="rounded-md px-2 py-1 leading-4"
+            >
+              Selecionado
+            </Badge>
+          ) : null
+        }
       />
 
       <p className="w-full px-2 py-2 text-left text-xs sm:text-sm md:text-base break-all">

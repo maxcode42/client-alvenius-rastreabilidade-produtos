@@ -10,14 +10,26 @@ export default function CardItemsHeader({
   status,
   acronym,
   bgSubStatus,
+  middle,
+  className,
 }) {
   return (
-    <div className="flex flex-row w-full justify-between px-2 order-0">
+    <div
+      className={twMerge(
+        "flex flex-row w-full justify-between px-2 order-0",
+        className,
+      )}
+    >
       <div className="flex flex-col justify-center items-center text-sm sm:text-sm md:text-base text-center text-stone-800">
         <small className="px-2 bg-stone-300/50 rounded-full w-fit">
           {formatSixDigits(index + 1)}
         </small>
       </div>
+      {middle ? (
+        <div className="flex min-w-0 flex-1 items-center justify-center px-1">
+          {middle}
+        </div>
+      ) : null}
       {!badge ? (
         <div className="capitalize text-center min-w-20 text-xs sm:text-sm md:text-base text-stone-800">
           <span

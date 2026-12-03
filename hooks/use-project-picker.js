@@ -18,8 +18,8 @@ export function useProjectPicker({ navigateOnSelect = false }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const openProjects = useCallback(() => {
-    loadProjects();
     setIsModalOpen(true);
+    loadProjects();
   }, [loadProjects]);
 
   const handleSelect = useCallback(
@@ -36,6 +36,8 @@ export function useProjectPicker({ navigateOnSelect = false }) {
     modalProps: {
       isOpen: isModalOpen,
       status,
+      isLoading: status === "loading" || status === "idle",
+      onRetry: loadProjects,
       projects,
       activeProject,
       error,
