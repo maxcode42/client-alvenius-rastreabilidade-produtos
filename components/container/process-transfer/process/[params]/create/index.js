@@ -20,7 +20,6 @@ export default function ProcessTransferCreate({
 
   const routeConfig = params ? PROCESS_FLOW.route[params] : undefined;
   const routeAcronym = routeConfig?.acronym ?? "";
-  const routeName = routeAcronym ? PROCESS_FLOW.name[routeAcronym] : "";
 
   const {
     data,
@@ -75,7 +74,7 @@ export default function ProcessTransferCreate({
 
   return (
     <ProcessTransferCreateLayout
-      subTitle={routeName}
+      subTitle="Transferência"
       title={title}
       info={info}
       data={data}

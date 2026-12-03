@@ -1,8 +1,7 @@
-import { useCallback, useMemo } from "react";
+import { useCallback } from "react";
 
 import ProcessTransferListLayout from "components/container/process-transfer/shared/list-layout";
 
-import { PROCESS_FLOW } from "types/process-flow";
 import { useProcessTransferList } from "hooks/use-process-transfer-list";
 
 import { useProject } from "hooks/use-project";
@@ -15,15 +14,6 @@ export default function ProcessTransferComponentFlow({
   route,
 }) {
   const { activeProject } = useProject();
-  const params = "boilermaking";
-
-  const routeAcronym = useMemo(() => {
-    return PROCESS_FLOW.route[params].acronym;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [route]);
-
-  const routeName = PROCESS_FLOW.name[routeAcronym];
-
   const fetchFn = useCallback(
     (projectId) => api.execute.transfer.component.read({ projectId }),
     [],
@@ -48,7 +38,7 @@ export default function ProcessTransferComponentFlow({
     <ProcessTransferListLayout
       title={title}
       info={info}
-      subTitle={routeName}
+      subTitle="Transferência"
       createHref={`/transfer/component/create`}
       searchText={searchText}
       setSearchText={setSearchText}

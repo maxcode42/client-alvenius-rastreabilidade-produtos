@@ -49,30 +49,19 @@ describe("PRJ-14 | Header/drawer com projeto ativo", () => {
     useProject.mockReturnValue(project);
   });
 
-  test("mostra o ID do projeto ativo e o botão Trocar projeto", () => {
+  test("não exibe linha de projeto nem Trocar projeto no header", () => {
     setup();
 
-    expect(screen.getByText(PROJECT_A.id)).toBeInTheDocument();
+    expect(screen.queryByText(PROJECT_A.id)).not.toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Trocar projeto" }),
-    ).toBeInTheDocument();
+      screen.queryByRole("button", { name: "Trocar projeto" }),
+    ).not.toBeInTheDocument();
   });
 
-  test("Trocar projeto carrega a lista e abre a modal de seleção", async () => {
+  test("com projeto ativo exibe Validar QRCode e os demais itens do menu", () => {
     setup();
 
-    await userEvent.click(
-      screen.getByRole("button", { name: "Trocar projeto" }),
-    );
-
-    expect(project.loadProjects).toHaveBeenCalledTimes(1);
-    expect(screen.getByRole("dialog")).toBeInTheDocument();
-  });
-
-  test("não exibe Validar QRCode no menu do projeto", () => {
-    setup();
-
-    expect(screen.queryByText("Validar QRCode")).not.toBeInTheDocument();
+    expect(screen.getByText("Validar QRCode")).toBeInTheDocument();
     expect(screen.getByText("Cadastro")).toBeInTheDocument();
   });
 

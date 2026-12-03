@@ -1,8 +1,13 @@
-export default function TableTransfer({ items, title = "Spools" }) {
-  // if (!items || items.length === 0) return null;
+import { QrCodeIcon } from "lucide-react";
 
+export default function TableTransfer({ items, title = "Spools" }) {
   return (
-    <table className="text-sm w-full min-w-full border border-stone-200 bg-white rounded-lg">
+    <table className="text-sm w-full min-w-full table-fixed border border-stone-200 bg-white rounded-lg">
+      <colgroup>
+        <col className="w-14" />
+        <col />
+        <col className="w-16" />
+      </colgroup>
       <thead>
         <tr className="bg-stone-200">
           <th
@@ -13,7 +18,7 @@ export default function TableTransfer({ items, title = "Spools" }) {
           </th>
         </tr>
         <tr className="bg-stone-200">
-          <th className="max-w-4 px-2 py-3 text-center text-xs font-bold uppercase tracking-wider text-stone-600">
+          <th className="px-2 py-3 text-center text-xs font-bold uppercase tracking-wider text-stone-600">
             Itens
           </th>
           <th className="px-2 py-3 text-center text-xs font-bold uppercase tracking-wider text-stone-600">
@@ -25,6 +30,19 @@ export default function TableTransfer({ items, title = "Spools" }) {
         </tr>
       </thead>
       <tbody className="divide-y divide-stone-200">
+        {(!items || items.length === 0) && (
+          <tr>
+            <td colSpan={3} className="px-2 py-6">
+              <p className="flex flex-col items-center gap-2 text-center text-sm text-stone-600">
+                <QrCodeIcon
+                  className="size-8 text-stone-500"
+                  aria-hidden="true"
+                />
+                {`Nenhum item lido. Leia o QRCode para adicionar ${title.toLowerCase()}.`}
+              </p>
+            </td>
+          </tr>
+        )}
         {items?.map((item, index) => (
           <tr
             key={item.concat(index)}

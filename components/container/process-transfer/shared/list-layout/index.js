@@ -52,14 +52,10 @@ export default function ProcessTransferListLayout({
                 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
               title="Criar transferência"
             >
-              <PlusCircleIcon className="size-6 sm:size-8" />
+              <PlusCircleIcon className="size-6 sm:size-8" aria-hidden="true" />
               <span className="flex flex-col">
-                <span className="text-xs sm:text-base">
-                  <small>Criar Nova</small>
-                </span>
-                <span className="text-xs sm:text-base">
-                  <small>Transferência</small>
-                </span>
+                <span className="text-sm sm:text-base">Criar Nova</span>
+                <span className="text-sm sm:text-base">Transferência</span>
               </span>
             </Link>
           </div>

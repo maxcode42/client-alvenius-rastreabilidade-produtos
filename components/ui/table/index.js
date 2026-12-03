@@ -1,3 +1,5 @@
+import { QrCodeIcon } from "lucide-react";
+
 export default function Table({ items }) {
   return (
     <table className="text-sm w-full min-w-full border border-stone-200 bg-white rounded-lg">
@@ -26,6 +28,19 @@ export default function Table({ items }) {
         </tr>
       </thead>
       <tbody className="divide-y divide-stone-200">
+        {(!items || items.length === 0) && (
+          <tr>
+            <td colSpan={4} className="px-2 py-6">
+              <p className="flex flex-col items-center gap-2 text-center text-sm text-stone-600">
+                <QrCodeIcon
+                  className="size-8 text-stone-500"
+                  aria-hidden="true"
+                />
+                Nenhum componente lido. Leia o QRCode para adicionar.
+              </p>
+            </td>
+          </tr>
+        )}
         {items?.map((item, index) => (
           <tr
             key={item?.codigo + index}

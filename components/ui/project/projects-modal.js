@@ -20,7 +20,7 @@ export default function ProjectsModal({
   }
 
   return (
-    <div className="fixed inset-0 z-40 flex items-center justify-center bg-stone-900/50 px-4">
+    <div className="fixed inset-0 z-50 flex h-dvh w-full items-center justify-center bg-stone-900/60 px-4">
       <div
         role="dialog"
         aria-modal="true"
@@ -92,7 +92,7 @@ export default function ProjectsModal({
           <Button
             type="button"
             onClick={() => onClose?.()}
-            className="mt-0 h-16 w-full gap-2 rounded-md bg-red-600 px-3 py-1 text-sm text-stone-100 transition-colors hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+            className="mt-0 h-16 w-full gap-2 rounded-md bg-blue-700 px-3 py-1 text-sm text-blue-100 transition-colors hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
           >
             <XCircleIcon className="size-4" aria-hidden="true" />
             Fechar

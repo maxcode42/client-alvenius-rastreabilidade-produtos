@@ -1,4 +1,4 @@
-import ProjectBanner from "components/ui/project/project-banner";
+import { useActiveProject } from "hooks/use-project";
 import QRCodeBody from "./qr-code-body";
 import QRCodePanel from "./qr-code-panel";
 import QRCodeHeader from "./qr-code-header";
@@ -20,9 +20,12 @@ export default function QRCode({
   project = null,
   children,
 }) {
+  const activeProject = useActiveProject();
+  const currentProject = project ?? activeProject;
+
   return (
     <QRCodePanel>
-      <QRCodeHeader title={title}>
+      <QRCodeHeader title={title} project={currentProject}>
         <QRCodeCamera
           isOpen={isOpen}
           paused={paused}
@@ -30,11 +33,6 @@ export default function QRCode({
           onError={onError}
         />
       </QRCodeHeader>
-      {project?.id && (
-        <div className="mt-4 w-full max-w-md">
-          <ProjectBanner project={project} />
-        </div>
-      )}
       <QRCodeBody>{children}</QRCodeBody>
       {showFooter && <QRCodeFooter lastResult={lastResult} />}
 

@@ -18,7 +18,6 @@ export default function ProcessTransferComponentCreate({
 
   const { params } = "CA";
   const routeAcronym = "";
-  const routeName = "";
 
   const {
     data,
@@ -75,7 +74,7 @@ export default function ProcessTransferComponentCreate({
 
   return (
     <ProcessTransferCreateLayout
-      subTitle={routeName}
+      subTitle="Transferência"
       title={title}
       info={info}
       data={data}

@@ -33,7 +33,7 @@ describe("PRJ-15 | useProjectGuard (sem projeto ativo → seleção)", () => {
     "/transfer",
     "/transfer/process/boilermaking",
     "/transfer/component/create",
-    "/validates-qrcode",
+    "/modulos",
   ])("sem projeto ativo em %s redireciona para a seleção (/)", (pathname) => {
     usePathname.mockReturnValue(pathname);
     useProject.mockReturnValue({ activeProject: null });
@@ -52,14 +52,17 @@ describe("PRJ-15 | useProjectGuard (sem projeto ativo → seleção)", () => {
     expect(replace).not.toHaveBeenCalled();
   });
 
-  test.each(["/", "/login"])("em %s não redireciona", (pathname) => {
-    usePathname.mockReturnValue(pathname);
-    useProject.mockReturnValue({ activeProject: null });
+  test.each(["/", "/login", "/validates-qrcode"])(
+    "em %s não redireciona",
+    (pathname) => {
+      usePathname.mockReturnValue(pathname);
+      useProject.mockReturnValue({ activeProject: null });
 
-    renderHook(() => useProjectGuard());
+      renderHook(() => useProjectGuard());
 
-    expect(replace).not.toHaveBeenCalled();
-  });
+      expect(replace).not.toHaveBeenCalled();
+    },
+  );
 
   test("retorna se o acesso está liberado", () => {
     usePathname.mockReturnValue("/register");

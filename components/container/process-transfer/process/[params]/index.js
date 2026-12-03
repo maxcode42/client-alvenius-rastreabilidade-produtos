@@ -24,8 +24,6 @@ export default function ProcessTransferFlow({ title = "", info = "", route }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [route]);
 
-  const routeName = PROCESS_FLOW.name[routeAcronym];
-
   const fetchFn = useCallback(
     (projectId) => api.execute[route].process.read(routeAcronym, projectId),
     [route, routeAcronym],
@@ -61,7 +59,7 @@ export default function ProcessTransferFlow({ title = "", info = "", route }) {
     <ProcessTransferListLayout
       title={title}
       info={info}
-      subTitle={routeName}
+      subTitle="Transferência"
       createHref={`/transfer/process/${params}/create`}
       searchText={searchText}
       setSearchText={setSearchText}

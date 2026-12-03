@@ -1,6 +1,6 @@
 import userEvent from "@testing-library/user-event";
 import { render, screen, within } from "@testing-library/react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 
 import { useProject } from "hooks/use-project";
 import { MenuProvider } from "hooks/menu-context";
@@ -78,6 +78,29 @@ describe("PRJ-14 | Home pós-login (Listar Projetos)", () => {
       screen.getByRole("button", { name: /Listar Projetos/i }),
     ).toBeInTheDocument();
     expect(screen.getByText("Validar QRCode")).toBeInTheDocument();
+  });
+
+  test("a Home tem só dois botões de ação: Listar projetos e Validar QRCode", () => {
+    mockProject({ activeProject: PROJECT_A });
+
+    setup();
+
+    expect(screen.queryByText("Cadastro")).not.toBeInTheDocument();
+    expect(screen.queryByText("Transferência")).not.toBeInTheDocument();
+  });
+
+  test("escolher um projeto navega para /modulos", async () => {
+    const push = jest.fn();
+    useRouter.mockReturnValue({ push });
+    mockProject({ status: "success", projects: [PROJECT_A, PROJECT_B] });
+
+    setup();
+
+    await userEvent.click(
+      within(screen.getByRole("dialog")).getByText(PROJECT_B.name),
+    );
+
+    expect(push).toHaveBeenCalledWith("/modulos");
   });
 
   test("Listar Projetos carrega os projetos e abre a modal de seleção", async () => {

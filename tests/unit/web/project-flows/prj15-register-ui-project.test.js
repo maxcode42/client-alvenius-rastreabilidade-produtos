@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 
-import { useProject } from "hooks/use-project";
+import { useProject, useActiveProject } from "hooks/use-project";
 import { useProcessRegister } from "hooks/use-process-register";
 
 import ProcessRegister from "components/container/process-register";
@@ -25,6 +25,7 @@ jest.mock("hooks/use-process-register", () => ({
 jest.mock("hooks/use-project", () => ({
   ...jest.requireActual("hooks/use-project"),
   useProject: jest.fn(),
+  useActiveProject: jest.fn(),
 }));
 jest.mock("hooks/qr-code-context", () => ({
   useQRCode: () => ({
@@ -83,9 +84,20 @@ describe("PRJ-15 | Modal QRCode com faixa do projeto", () => {
   });
 
   test("QRCode sem project não exibe a faixa", () => {
+    useActiveProject.mockReturnValue(null);
+
     render(<QRCode />);
 
     expect(screen.queryByText("Projeto ativo")).not.toBeInTheDocument();
+  });
+
+  test("QRCode sem prop usa o projeto ativo no bloco Projeto ativo do cabeçalho", () => {
+    useActiveProject.mockReturnValue(PROJECT_A);
+
+    render(<QRCode />);
+
+    expect(screen.getByRole("status")).toHaveTextContent("Projeto ativo");
+    expect(screen.getByRole("status")).toHaveTextContent(PROJECT_A.id);
   });
 });
 

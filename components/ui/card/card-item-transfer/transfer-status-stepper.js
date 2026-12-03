@@ -6,32 +6,34 @@ export default function TransferStatusStepper({ statusList, itemStatus }) {
           <strong>Status:</strong>
         </small>
       </p>
-      <div className="flex flex-row w-full gap-1 items-center">
-        {statusList.map((i, idx) => (
-          <div
-            key={i.acronym.concat(idx)}
-            className={`relative
+      <div className="w-full overflow-x-auto px-2 pb-2">
+        <div className="flex flex-row w-max md:w-full gap-1 items-center pl-4">
+          {statusList.map((i, idx) => (
+            <div
+              key={i.acronym.concat(idx)}
+              className={`relative
               ${
                 itemStatus?.includes(i.acronym)
                   ? i.color
-                  : "bg-stone-200 text-stone-400"
+                  : "bg-stone-200 text-stone-600"
               }
-              text-[0.6em] md:text-[0.8em] text-left rounded-r-full
-              min-w-18 md:min-w-20 max-w-fit w-fit
+              text-[11px] md:text-xs text-left rounded-r-full
+              min-w-[76px] md:min-w-20 md:flex-1 shrink-0 md:shrink
               flex items-center justify-center
               py-1 pr-1 md:pr-1 -ml-4 
               ${i?.style}
             `}
-          >
-            {idx !== 0 && (
-              <div className=" absolute left-0 top-0 h-full w-8 bg-stone-100 rounded-full -translate-x-1/2" />
-            )}
+            >
+              {idx !== 0 && (
+                <div className=" absolute left-0 top-0 h-full w-8 bg-stone-100 rounded-full -translate-x-1/2" />
+              )}
 
-            <small className="capitalize truncate relative">
-              {i?.text.trim()}
-            </small>
-          </div>
-        ))}
+              <small className="capitalize truncate relative">
+                {i?.text.trim()}
+              </small>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );

@@ -46,7 +46,7 @@ export function getNavItemClassName(item, currentRoute) {
 
   const activeOrHover =
     currentRoute === item?.href
-      ? "pointer-events-none opacity-40 cursor-not-allowed lg:border-zinc-500 font-extrabold lg:border-b-4 lg:inline-block"
+      ? "pointer-events-none opacity-[.45] cursor-not-allowed lg:border-zinc-500 font-extrabold lg:border-b-4 lg:inline-block"
       : "hover:text-zinc-500 cursor-pointer hover:bg-transparent hover:shadow-none";
 
   return `
@@ -85,7 +85,7 @@ export function NavItemLabel({ item }) {
         <span className="uppercase text-center">{item?.name}</span>
       </span>
       <span className="lg:hidden">
-        <MenuIcon name="ChevronRightIcon" className="size-6 text-blue-950/50" />
+        <MenuIcon name="ChevronRightIcon" className="size-6 text-stone-900" />
       </span>
     </>
   );
