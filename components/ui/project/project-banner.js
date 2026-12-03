@@ -4,14 +4,14 @@ export default function ProjectBanner({ project, onChangeProject }) {
   if (!project?.id) return null;
 
   return (
-    <div className="flex w-full flex-row items-center justify-between gap-2 rounded-sm border-l-4 border-blue-600 bg-white px-3 py-2 shadow-md shadow-stone-200">
+    <div className="flex w-full flex-row items-center justify-between gap-2 rounded-sm border-l-4 border-blue-600 bg-white min-h-14 px-3 py-2 shadow-md shadow-stone-200">
       <div className="flex min-w-0 flex-col gap-0.5 md:flex-row md:items-center md:gap-2">
         <p className="flex shrink-0 flex-row items-center gap-1 whitespace-nowrap text-xs uppercase tracking-wide text-stone-600">
           <FolderKanbanIcon
             className="size-4 text-blue-600"
             aria-hidden="true"
           />
-          Projeto ativo
+          Projeto
         </p>
         <strong className="whitespace-nowrap font-semibold text-stone-900">
           {project.id}

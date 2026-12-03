@@ -16,7 +16,6 @@ import withAuth from "../auth/auth-with";
 function Home() {
   const { itens } = useMenu();
   const { activeProject, openProjects, modalProps } = useProjectPicker({
-    autoOpen: true,
     navigateOnSelect: true,
   });
 
@@ -40,6 +39,18 @@ function Home() {
               project={activeProject}
               onChangeProject={openProjects}
             />
+          </div>
+        )}
+
+        {!activeProject?.id && (
+          <div className="w-full pb-2">
+            <p
+              role="status"
+              className="flex min-h-14 w-full items-center rounded-sm border-l-4 border-blue-600 bg-white px-3 py-2 text-sm text-stone-700 shadow-md shadow-stone-200"
+            >
+              Nenhum projeto selecionado. Clique em &quot;Listar projetos&quot;
+              para selecionar.
+            </p>
           </div>
         )}
 

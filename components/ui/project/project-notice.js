@@ -13,7 +13,7 @@ export default function ProjectNotice({ project }) {
           className="size-3.5 text-blue-600"
           aria-hidden="true"
         />
-        Projeto ativo
+        Projeto
       </p>
       <div className="flex min-w-0 flex-row items-baseline gap-2">
         <strong className="whitespace-nowrap font-bold text-stone-900">

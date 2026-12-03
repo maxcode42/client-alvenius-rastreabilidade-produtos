@@ -67,7 +67,7 @@ describe("PRJ-15 | Cadastro: faixa do projeto ativo", () => {
   test("ProcessRegister exibe a faixa Projeto ativo sem Trocar projeto", () => {
     render(<ProcessRegister title="Cadastro" info="info" route="register" />);
 
-    expect(screen.getByText("Projeto ativo")).toBeInTheDocument();
+    expect(screen.getByText("Projeto")).toBeInTheDocument();
     expect(screen.getByText(PROJECT_A.id)).toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: /Trocar/i }),
@@ -79,7 +79,7 @@ describe("PRJ-15 | Modal QRCode com faixa do projeto", () => {
   test("QRCode com project exibe a faixa Projeto ativo", () => {
     render(<QRCode project={PROJECT_A} />);
 
-    expect(screen.getByText("Projeto ativo")).toBeInTheDocument();
+    expect(screen.getByText("Projeto")).toBeInTheDocument();
     expect(screen.getByText(PROJECT_A.id)).toBeInTheDocument();
   });
 
@@ -88,7 +88,7 @@ describe("PRJ-15 | Modal QRCode com faixa do projeto", () => {
 
     render(<QRCode />);
 
-    expect(screen.queryByText("Projeto ativo")).not.toBeInTheDocument();
+    expect(screen.queryByText("Projeto")).not.toBeInTheDocument();
   });
 
   test("QRCode sem prop usa o projeto ativo no bloco Projeto ativo do cabeçalho", () => {
@@ -96,7 +96,7 @@ describe("PRJ-15 | Modal QRCode com faixa do projeto", () => {
 
     render(<QRCode />);
 
-    expect(screen.getByRole("status")).toHaveTextContent("Projeto ativo");
+    expect(screen.getByRole("status")).toHaveTextContent(/^Projeto/);
     expect(screen.getByRole("status")).toHaveTextContent(PROJECT_A.id);
   });
 });

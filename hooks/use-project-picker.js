@@ -1,14 +1,11 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { useProject } from "hooks/use-project";
 
 export const PROCESSES_ROUTE = "/processes";
 
-export function useProjectPicker({
-  autoOpen = false,
-  navigateOnSelect = false,
-}) {
+export function useProjectPicker({ navigateOnSelect = false }) {
   const router = useRouter();
   const {
     activeProject,
@@ -19,14 +16,6 @@ export function useProjectPicker({
     loadProjects,
   } = useProject();
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const hasProject = Boolean(activeProject?.id);
-
-  useEffect(() => {
-    if (autoOpen && !hasProject) {
-      loadProjects();
-      setIsModalOpen(true);
-    }
-  }, [autoOpen, hasProject, loadProjects]);
 
   const openProjects = useCallback(() => {
     loadProjects();
