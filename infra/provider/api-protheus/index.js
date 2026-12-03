@@ -4,6 +4,7 @@ import {
   NotFoundError,
   ServiceError,
   UnauthorizedError,
+  ValidationError,
 } from "infra/errors";
 import { PROCESS_FLOW } from "types/process-flow";
 import { STATUS_CODE } from "types/status-code";
@@ -12,10 +13,16 @@ import { getProtheusBaseURLs, isTestEnvironment } from "infra/config/env";
 
 const getIsTestEnvironment = isTestEnvironment();
 
+const PROJECT_PATH = "wsrastreio/project";
+const NO_RETRY = { retryOnFailure: false };
+
+function withProject(path, projectId) {
+  return projectId ? `${path}&projeto=${encodeURIComponent(projectId)}` : path;
+}
+
 function fetchWithTimeout(url, options = {}, timeout = 3000) {
   const controller = new AbortController();
   const id = setTimeout(() => controller.abort(), timeout);
-  console.log(url);
   return fetch(url, {
     ...options,
     signal: controller.signal,
@@ -26,11 +33,14 @@ function isApplicationResponseError(error) {
   return (
     error instanceof UnauthorizedError ||
     error instanceof NotFoundError ||
-    error instanceof InternalServerError
+    error instanceof InternalServerError ||
+    error instanceof ValidationError ||
+    error instanceof ServiceError
   );
 }
 
-async function handleSend(path, method, dataObject, token) {
+async function handleSend(path, method, dataObject, token, options = {}) {
+  const { retryOnFailure = true } = options;
   const baseURLs = getProtheusBaseURLs();
   const protheusStatusAPI = path === "status";
 
@@ -52,7 +62,7 @@ async function handleSend(path, method, dataObject, token) {
           return await fetchExternalAPI(baseURL, bail);
         },
         {
-          retries: getIsTestEnvironment ? 1 : 2,
+          retries: retryOnFailure ? (getIsTestEnvironment ? 1 : 2) : 0,
           minTimeout: getIsTestEnvironment ? 50 : 100,
           maxTimeout: getIsTestEnvironment ? 100 : 300,
         },
@@ -113,6 +123,25 @@ async function handleSend(path, method, dataObject, token) {
 
 async function handlerResponse(response, protheusStatusAPI) {
   try {
+    if (response.status === STATUS_CODE.SERVICE_UNAVAILABLE) {
+      throw new ServiceError({
+        message:
+          "Não foi possível conectar ao servidor Protheus. Entre em contato com suporte.",
+      });
+    }
+
+    if (response.status === STATUS_CODE.BAD_REQUEST) {
+      const body = await response.json?.().catch(() => null);
+      throw new ValidationError({
+        message: `PROTHEUS API => ${body?.message ?? "Requisição inválida."}`,
+        action: "Verifique se o projeto informado é válido.",
+      });
+    }
+
+    if (response.status === STATUS_CODE.NOT_ALLOWED) {
+      return { objects: [] };
+    }
+
     if (
       response.status !== STATUS_CODE.UNAUTHORIZED &&
       response.status !== STATUS_CODE.SUCCESS &&
@@ -139,6 +168,13 @@ async function handlerResponse(response, protheusStatusAPI) {
       throw new UnauthorizedError({
         message: `PROTHEUS API => ${responseBody?.message}`,
         action: "Verifique se os dados de login enviados estão corretos.",
+      });
+    }
+
+    if (Number(responseBody?.status_code) === STATUS_CODE.BAD_REQUEST) {
+      throw new ValidationError({
+        message: `PROTHEUS API => ${responseBody?.message}`,
+        action: "Verifique se o projeto informado é válido.",
       });
     }
 
@@ -307,6 +343,35 @@ const execute = {
       );
     },
   },
+  project: {
+    list: async ({ tokenProtheus }) => {
+      return await handleSend(
+        PROJECT_PATH,
+        "GET",
+        null,
+        tokenProtheus,
+        NO_RETRY,
+      );
+    },
+    find: async ({ tokenProtheus, params, projectId }) => {
+      return await handleSend(
+        `${PROJECT_PATH}?id=${encodeURIComponent(projectId ?? params)}`,
+        "GET",
+        null,
+        tokenProtheus,
+        NO_RETRY,
+      );
+    },
+    items: async ({ tokenProtheus, params, projectId }) => {
+      return await handleSend(
+        `${PROJECT_PATH}/items?id=${encodeURIComponent(projectId ?? params)}`,
+        "GET",
+        null,
+        tokenProtheus,
+        NO_RETRY,
+      );
+    },
+  },
   supplier: {
     read: async ({ tokenProtheus, params }) => {
       return await handleSend(
@@ -319,9 +384,9 @@ const execute = {
   },
   transfer: {
     process: {
-      read: async ({ tokenProtheus, params }) => {
+      read: async ({ tokenProtheus, params, projectId }) => {
         return await handleSend(
-          `wsrastreio/transfer?process=${params}`,
+          withProject(`wsrastreio/transfer?process=${params}`, projectId),
           "GET",
           null,
           tokenProtheus,
@@ -337,10 +402,9 @@ const execute = {
       },
     },
     component: {
-      read: async ({ tokenProtheus }) => {
+      read: async ({ tokenProtheus, projectId }) => {
         return await handleSend(
-          //`wsrastreio/transfer/component?process=CA`,
-          `wsrastreio/componente?process=CA`,
+          withProject(`wsrastreio/componente?process=CA`, projectId),
           "GET",
           null,
           tokenProtheus,
