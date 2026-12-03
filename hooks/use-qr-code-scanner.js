@@ -293,7 +293,9 @@ export function useQRCodeScanner({
         if (extraction.errorMessage) {
           setMessage(extraction.errorMessage);
         }
-        if (!extraction.hasPendingItem) {
+        if (extraction.hasPendingItem) {
+          playAudio(beepCapture);
+        } else {
           playAudio(beepError);
         }
         return;
