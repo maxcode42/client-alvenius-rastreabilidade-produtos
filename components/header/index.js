@@ -5,7 +5,10 @@ import { XIcon, MenuIcon, UserRound, LogOutIcon } from "lucide-react";
 
 import ButtonsMenu from "components/ui/buttons-menu";
 
-import { runWithTempMobileDelay } from "components/ui/buttons-menu/menu-parts";
+import {
+  runWithTempMobileDelay,
+  TEMP_MOBILE_CLICK_DELAY_MS,
+} from "components/ui/buttons-menu/menu-parts";
 import { useAuth } from "../../auth/auth-context";
 import { useMenu } from "hooks/menu-context";
 import { useProject } from "hooks/use-project";
@@ -91,6 +94,17 @@ export default function Header() {
     document.body.style.overflow = open ? "hidden" : "auto";
   }, [open]);
 
+  useEffect(() => {
+    setOpen(false);
+  }, [currentRoute]);
+
+  function handleDrawerClick(e) {
+    if (!open || !e.target.closest("a[href], button")) return;
+
+    // TEMP: acompanha o delay de teste do mobile (ver runWithTempMobileDelay)
+    setTimeout(() => setOpen(false), TEMP_MOBILE_CLICK_DELAY_MS);
+  }
+
   return (
     <header
       className={`flex flex-col w-full h-36 shadow-blue-600/50 shadow-md lg:overflow-hidden inset-0 ${open ? "z-50" : "z-10"} relative lg:fixed`}
@@ -160,6 +174,7 @@ export default function Header() {
             </div>
             <div
               id="header-drawer"
+              onClick={handleDrawerClick}
               className={`mt-40 lg:mt-0 fixed lg:relative inset-0 z-40 bg-zinc-300/95 text-zinc-900 transform transition-all 
               duration-300 ease-in-out h-[100vh] lg:h-full w-full lg:static lg:translate-x-0 lg:opacity-100 lg:bg-transparent 
               lg:pointer-events-auto overflow-y-auto max-h-dvh min-h-0 lg:max-h-none lg:overflow-hidden pb-44 lg:pb-0 ${
