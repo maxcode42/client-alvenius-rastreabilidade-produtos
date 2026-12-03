@@ -3,6 +3,7 @@ import { useRouter } from "next/router";
 import ProcessTransferCreateLayout from "components/container/process-transfer/shared/create-layout";
 import QRCodeTransfer from "components/ui/modal/qr-code-modal/qr-code-transfer";
 
+import { formatSpoolTransferTitle } from "util/formatters/transfer";
 import { QRCODE_TYPES } from "types/qr-code-reading";
 import { PROCESS_FLOW } from "types/process-flow";
 
@@ -75,7 +76,7 @@ export default function ProcessTransferCreate({
   return (
     <ProcessTransferCreateLayout
       subTitle="Transferência"
-      title={title}
+      title={formatSpoolTransferTitle(params, title)}
       info={info}
       data={data}
       project={activeProject}

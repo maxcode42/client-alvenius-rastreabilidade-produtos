@@ -4,6 +4,7 @@ import { useCallback, useMemo } from "react";
 import ProcessTransferListLayout from "components/container/process-transfer/shared/list-layout";
 
 import { formatToPtBR } from "util/formatters/date";
+import { formatSpoolTransferTitle } from "util/formatters/transfer";
 import { PROCESS_FLOW } from "types/process-flow";
 import { useProcessTransferList } from "hooks/use-process-transfer-list";
 
@@ -57,7 +58,7 @@ export default function ProcessTransferFlow({ title = "", info = "", route }) {
 
   return (
     <ProcessTransferListLayout
-      title={title}
+      title={formatSpoolTransferTitle(params, title)}
       info={info}
       subTitle="Transferência"
       createHref={`/transfer/process/${params}/create`}
