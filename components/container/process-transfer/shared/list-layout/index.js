@@ -40,7 +40,10 @@ export default function ProcessTransferListLayout({
           {project?.id && <ProjectCounters counters={counters} />}
         </div>
 
-        <HeaderPageButtons searchText={searchText} setSearchText={setSearchText}>
+        <HeaderPageButtons
+          searchText={searchText}
+          setSearchText={setSearchText}
+        >
           <Link
             alt="criar transfêrencia"
             href={createHref}

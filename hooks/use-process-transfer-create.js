@@ -16,7 +16,9 @@ export function isTransferSaveAllowed(data, items) {
   if (!items?.length) return false;
   if (data?.third) return true;
 
-  return Boolean(data?.supplier_origin?.code && data?.supplier_destination?.code);
+  return Boolean(
+    data?.supplier_origin?.code && data?.supplier_destination?.code,
+  );
 }
 
 export function getTransferSuppliers(data) {

@@ -2,6 +2,7 @@ import ModalShell, {
   ModalFooterCloseButton,
 } from "components/ui/modal/modal-shell";
 import { useEffect, useMemo, useState } from "react";
+import { FolderXIcon } from "lucide-react";
 
 import Badge from "components/ui/badge";
 import InfoText from "components/ui/info-text";
@@ -38,6 +39,7 @@ export default function ProjectsModal({
   if (!isOpen) return null;
 
   const loaded = status === "success";
+  const isEmpty = status === "empty";
   const hasList = loaded && filtered.length > 0;
 
   function handleSelect(project) {
@@ -61,9 +63,9 @@ export default function ProjectsModal({
               <Badge
                 variant="tag"
                 className="shrink-0 min-w-[4ch] justify-center rounded-full border-blue-700 bg-blue-700 px-2.5 py-0.5 text-sm leading-5 text-white tabular-nums box-content"
-                aria-label={`Total de projetos: ${loaded ? projects.length : "indisponível"}`}
+                aria-label={`Total de projetos: ${loaded || isEmpty ? projects.length : "indisponível"}`}
               >
-                {loaded ? formatSixDigits(projects.length) : "—"}
+                {loaded || isEmpty ? formatSixDigits(projects.length) : "—"}
               </Badge>
             }
           >
@@ -115,10 +117,20 @@ export default function ProjectsModal({
             </p>
           ) : null}
 
-          {status === "empty" ? (
-            <p className="w-full rounded-sm border border-dashed border-stone-300 px-3 py-8 text-center text-stone-700">
-              Nenhum projeto disponível. Procure o responsável pelo cadastro.
-            </p>
+          {isEmpty ? (
+            <div
+              role="status"
+              className="flex w-full flex-col items-center gap-3 rounded-sm border border-dashed border-stone-300 px-3 py-8 text-center text-stone-700"
+            >
+              <i className="rounded-full border-[.1rem] border-blue-400/50 bg-stone-100 p-4 shadow-lg shadow-blue-300/50">
+                <FolderXIcon
+                  className="size-8 text-blue-950/50"
+                  aria-hidden="true"
+                />
+              </i>
+              <p className="font-semibold">Nenhum projeto cadastrado.</p>
+              <p className="text-sm">Procure o responsável pelo cadastro.</p>
+            </div>
           ) : null}
         </div>
       )}

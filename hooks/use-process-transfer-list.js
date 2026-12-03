@@ -19,8 +19,8 @@ export function useProcessTransferList({ route, fetchFn, filterFn }) {
   const fetchData = useCallback(async () => {
     const response = await fetchFn(projectId);
 
-    setItens(response?.results);
-    setStatus(response?.status_list);
+    setItens(response?.results ?? []);
+    setStatus(response?.status_list ?? []);
     setCounters(response?.counters ?? null);
     setQuantities(response?.quantities ?? null);
     setTotal(response?.total ?? 0);

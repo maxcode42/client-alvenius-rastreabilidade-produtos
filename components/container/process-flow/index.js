@@ -78,7 +78,9 @@ export default function ProcessFlow({ info = "", route }) {
                 </i>
               </div>
               <p className="font-semibold text-blue-950/50 px-4">
-                Nenhum registro cadastrado ou encontrado no sistema!
+                {activeProject?.id && itens?.length === 0
+                  ? "Nenhum item neste projeto."
+                  : "Nenhum registro cadastrado ou encontrado no sistema!"}
               </p>
             </div>
           )}

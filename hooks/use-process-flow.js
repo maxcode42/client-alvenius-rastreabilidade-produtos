@@ -107,11 +107,10 @@ export function useProcessFlow({ route }) {
   const fetchData = useCallback(async () => {
     const results = await api.execute[route].read({ projectId });
 
-    setItens([]);
-    setItens(results.data);
+    setItens(results?.data ?? []);
     setQuantities({
-      items: results?.quantities,
-      total: results?.total,
+      items: results?.quantities ?? [],
+      total: results?.total ?? 0,
     });
   }, [route, projectId]);
 
