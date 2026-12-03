@@ -116,6 +116,25 @@ const execute = {
       );
     },
   },
+  project: {
+    read: async () => {
+      return await handleSend("project", "GET", null);
+    },
+    find: async ({ params }) => {
+      return await handleSend(
+        `project/${encodeURIComponent(params)}`,
+        "GET",
+        null,
+      );
+    },
+    items: async ({ params }) => {
+      return await handleSend(
+        `project/${encodeURIComponent(params)}/items`,
+        "GET",
+        null,
+      );
+    },
+  },
   supplier: {
     read: async (params) => {
       // return await handleSend(`${PROCESS_FLOW.route.supplier.name}/${params}`, "GET", null);

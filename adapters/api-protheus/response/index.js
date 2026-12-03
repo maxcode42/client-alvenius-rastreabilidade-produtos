@@ -3,7 +3,55 @@ import { PROCESS_FLOW } from "types/process-flow";
 
 import { normalizeAlphanumeric } from "../../../util/formatters/text";
 
+function parseProjectRef(raw) {
+  if (!raw) return null;
+
+  const isText = typeof raw === "string";
+  const id = String((isText ? raw : raw?.id) ?? "").trim();
+
+  if (!id) return null;
+
+  return { id, name: isText ? "" : String(raw?.nome ?? "").trim() };
+}
+
 const execute = {
+  parseProjectRef,
+  parseProject: async (data) => {
+    const objects = data?.objects ?? [];
+
+    return objects.map((item) => {
+      const total = Number(item?.QTDSPOOL) || 0;
+      const done = Number(item?.QTDSPOOLOK) || 0;
+
+      return {
+        id: String(item?.ID ?? "").trim(),
+        number: item?.NUMERO?.trim() ?? "",
+        status: item?.STATUS?.trim() ?? "",
+        code: item?.CODIGO?.trim() ?? "",
+        name: item?.NOME?.trim() ?? "",
+        client: item?.CLIENTE?.trim() ?? "",
+        dateStart: item?.DTINIC?.trim() ?? "",
+        dateForecast: item?.DTPREV?.trim() ?? "",
+        description: item?.DESCRI?.trim() ?? "",
+        spools: {
+          total,
+          done,
+          percent: total > 0 ? Math.round((done / total) * 100) : 0,
+        },
+      };
+    });
+  },
+  parseProjectItems: async (data) => {
+    const objects = data?.objects ?? [];
+
+    return objects.map((item) => ({
+      code: item?.CODIGO?.trim() ?? "",
+      description: item?.DESCRI?.trim() ?? "",
+      dateStart: item?.DTINI?.trim() ?? "",
+      dateEnd: item?.DTFIM?.trim() ?? "",
+      project: parseProjectRef(item?.PROJETO),
+    }));
+  },
   parse: async (data) => {
     //DEV HISTORY
     /*
@@ -62,6 +110,7 @@ const execute = {
           process: PROCESS_FLOW.name[item?.PROCES?.trim()] ?? "",
           process_acronym: item?.PROCES?.trim() ?? "",
           description: item?.DESCRI ?? "",
+          project: parseProjectRef(item?.PROJETO),
           history: item?.HISTORICO
             ? item?.HISTORICO.map((h) => {
                 return {
@@ -279,6 +328,7 @@ const execute = {
           timeStart: item?.HRINI?.trim() ?? "",
           dateEnd: item?.DTFIM?.trim() ?? "",
           timeEnd: item?.HRFIM?.trim() ?? "",
+          project: parseProjectRef(item?.PROJETO),
           status: formatStatus(item.SIGLA, status_list),
           //status: getRandomProgressive(formatStatusRandom(status_list)), //formatStatus
           //status: formatStatusRandom(item.STATUS), //formatStatus(item.STATUS), //getRandomProgressive(), //"Aguardando SC",
