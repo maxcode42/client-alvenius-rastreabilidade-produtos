@@ -1,3 +1,4 @@
+import ProjectBanner from "components/ui/project/project-banner";
 import QRCodeBody from "./qr-code-body";
 import QRCodePanel from "./qr-code-panel";
 import QRCodeHeader from "./qr-code-header";
@@ -16,6 +17,7 @@ export default function QRCode({
   showFooter = true,
   actions = null,
   closeButtonClassName,
+  project = null,
   children,
 }) {
   return (
@@ -28,6 +30,11 @@ export default function QRCode({
           onError={onError}
         />
       </QRCodeHeader>
+      {project?.id && (
+        <div className="mt-4 w-full max-w-md">
+          <ProjectBanner project={project} />
+        </div>
+      )}
       <QRCodeBody>{children}</QRCodeBody>
       {showFooter && <QRCodeFooter lastResult={lastResult} />}
 

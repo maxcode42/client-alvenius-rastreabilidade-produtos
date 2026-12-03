@@ -6,6 +6,7 @@ import PanelDefault from "components/ui/panel-default";
 import PanelPrimary from "components/ui/panel-primary";
 import HeaderPageTitle from "components/header-page-title";
 import HeaderPageText from "components/header-page-text";
+import ProjectBanner from "components/ui/project/project-banner";
 import ProcessActionBar from "components/ui/process-action-bar";
 import QRCodeRegister from "components/ui/modal/qr-code-modal/qr-code-register";
 
@@ -17,6 +18,7 @@ export default function ProcessRegister({ title = "", info = "", route }) {
     itens,
     spool,
     loading,
+    activeProject,
     openQRCode,
     openModalQRCode,
     handleConfirmClear,
@@ -29,6 +31,10 @@ export default function ProcessRegister({ title = "", info = "", route }) {
         <HeaderPageTitle title={"SPOOL"} text={info} />
 
         <Separator />
+
+        <div className="w-full pb-2">
+          <ProjectBanner project={activeProject} />
+        </div>
 
         <HeaderPageText>
           <TextSpool spool={currentSpool} />
@@ -48,7 +54,7 @@ export default function ProcessRegister({ title = "", info = "", route }) {
         />
       </PanelDefault>
 
-      {openQRCode && <QRCodeRegister />}
+      {openQRCode && <QRCodeRegister project={activeProject} />}
     </LayoutPage>
   );
 }

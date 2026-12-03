@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback } from "react";
 import { QRCODE_TYPES } from "types/qr-code-reading";
 import { STATUS_CODE } from "types/status-code";
 
+import { useProject } from "hooks/use-project";
 import { useQRCode } from "hooks/qr-code-context";
 import { useAlert } from "hooks/alert-context";
 
@@ -32,6 +33,7 @@ export function useProcessRegister({ route }) {
 
   const { showAlert, setIsOpen: setOpenAlert } = useAlert();
 
+  const { activeProject } = useProject();
   const [loading, setLoading] = useState(false);
   const currentRoute = usePathname();
 
@@ -83,10 +85,16 @@ export function useProcessRegister({ route }) {
 
     try {
       e.preventDefault();
+
+      if (!activeProject?.id) {
+        resultMessage = "Selecione um projeto para realizar o cadastro.";
+        return;
+      }
+
       setLoading(true);
 
       const results = await api.execute[route].create({
-        data: { spool: currentSpool, itens },
+        data: { spool: currentSpool, itens, projectId: activeProject.id },
       });
 
       resultMessage = results?.message;
@@ -133,6 +141,7 @@ export function useProcessRegister({ route }) {
     itens,
     spool,
     loading,
+    activeProject,
     openQRCode,
     openModalQRCode,
     handleConfirmClear,
