@@ -212,6 +212,10 @@ npm run migrations:up
 
 - Certifique-se de ter configurado os arquivos `.env.development` e `.env.test` na raiz do projeto baseados no arquivo `.env.example`, com as variáveis de ambiente necessárias para execução do projeto.
 
+  ```bash
+  cp .env.example .env.development
+  ```
+
 - Caso você não tenha acesso aos valores, solicite ao responsável pelo projeto.
 
 <br/>

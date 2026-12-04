@@ -15,4 +15,7 @@ jobs:
 
       - run: npm ci
 
+      - name: Prepare environment file
+        run: cp .env.example .env.development
+
       - run: npm test
