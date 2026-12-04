@@ -15,12 +15,14 @@ function withProjectQuery(path, projectId) {
     : path;
 }
 
-async function handleSend(path, method, dataObject) {
+async function handleSend(path, method, dataObject, extraHeaders) {
+  const headers = extraHeaders
+    ? { "Content-Type": "application/json", ...extraHeaders }
+    : { "Content-Type": "application/json" };
+
   const response = await fetch(`/api/v1/${path}`, {
     method,
-    headers: {
-      "Content-Type": "application/json",
-    },
+    headers,
     body: dataObject ? JSON.stringify(dataObject) : null,
   });
 
@@ -54,13 +56,23 @@ const execute = {
     create: async ({ data }) => {
       return await handleSend("sessions", "POST", data);
     },
-    delete: async () => {
-      return await handleSend("sessions", "DELETE", null);
+    delete: async ({ silent = false } = {}) => {
+      return await handleSend(
+        "sessions",
+        "DELETE",
+        null,
+        silent ? { "x-session-check": "1" } : undefined,
+      );
     },
   },
   user: {
-    read: async () => {
-      return await handleSend("user", "GET", null);
+    read: async ({ silent = false } = {}) => {
+      return await handleSend(
+        "user",
+        "GET",
+        null,
+        silent ? { "x-session-check": "1" } : undefined,
+      );
     },
   },
   register: {

@@ -22,14 +22,12 @@ export default function SupplierInfo({ title, supplier, className }) {
   return (
     <InfoCard
       aria-label={title}
+      title={title}
       status={filled ? "filled" : "empty"}
       filledLabel="Selecionado"
       className={`h-auto min-h-28 md:h-auto md:min-h-[120px] ${className ?? ""}`}
     >
-      <div className="flex min-w-0 flex-1 flex-col justify-center gap-1 pt-5 min-[480px]:pt-4">
-        <p className="m-0 text-sm min-[480px]:text-base font-bold text-stone-900">
-          {title}
-        </p>
+      <div className="flex min-w-0 flex-1 flex-col justify-center gap-1">
         {filled ? (
           <dl className="m-0 grid grid-cols-2 gap-x-3 gap-y-1">
             <Item label="Código" value={supplier?.code} />

@@ -16,7 +16,7 @@ export const ALERT_BUTTON_VARIANTS = {
   },
   cancel: {
     label: "Cancelar",
-    color: "bg-white text-stone-900 border-stone-300 hover:bg-stone-100",
+    color: "bg-gray-200 text-gray-900 hover:bg-gray-300",
     icon: "XCircleIcon",
   },
   close: {

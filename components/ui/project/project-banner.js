@@ -43,7 +43,8 @@ export default function ProjectBanner({
           aria-label="Trocar projeto"
           title="Trocar projeto"
           onClick={onChangeProject}
-          className="w-auto min-h-11 shrink-0 gap-1.5 px-3 text-sm border-stone-300 bg-white text-stone-900 hover:bg-stone-100 hover:text-stone-900"
+          variant="secondary"
+          className="w-auto min-h-11 shrink-0 gap-1.5 px-3 text-sm"
         >
           <ArrowLeftRightIcon className="size-4" aria-hidden="true" />
           Trocar

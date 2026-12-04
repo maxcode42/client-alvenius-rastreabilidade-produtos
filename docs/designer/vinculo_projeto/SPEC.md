@@ -79,7 +79,8 @@ Base: `w-full min-h-12 px-4 py-2 rounded-sm border-2 border-transparent text-bas
 | Variante | Classes | Uso |
 |---|---|---|
 | primary | `bg-blue-700 text-white hover:bg-blue-800` | Fechar do modal, Ler QRCode, Criar Nova Transferência |
-| secondary | `bg-white border-stone-300 text-stone-900 hover:bg-stone-100` | Trocar, Fechar do leitor |
+| secondary | `bg-gray-200 text-gray-900 hover:bg-gray-300` | Trocar, Cancelar, Fechar do leitor |
+| secondary-dark | `bg-gray-600 text-white hover:bg-gray-700` | (variante escura) |
 | card | `min-h-28 p-3 flex-col border-blue-950/50 bg-white uppercase text-lg` (+ descrição `text-xs sm:text-sm`) | Home/Processos |
 | danger | `bg-red-600 text-white hover:bg-red-700` | Limpar |
 | success | `bg-green-700 text-white hover:bg-green-800` | Gravar |

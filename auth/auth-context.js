@@ -2,28 +2,24 @@
 
 import useSWR from "swr";
 import { usePathname, useRouter } from "next/navigation";
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 
 import { STATUS_CODE } from "types/status-code";
-import { AUTH_EVENTS } from "./auth-events";
+import { AUTH_EVENTS, dispatchUnauthorized } from "./auth-events";
 
 import { useAlert } from "hooks/alert-context";
 
 import api from "infra/provider/api-web";
 
 const AuthContext = createContext(null);
-
-const fetchUser = async () => {
-  const result = await api?.execute?.user?.read();
-
-  if (result.status_code === STATUS_CODE.UNAUTHORIZED) {
-    const error = new Error(result.message || "Unauthorized");
-    error.status = result.status_code;
-    throw error;
-  }
-
-  return result;
-};
 
 export function AuthProvider({ children }) {
   const currentRoute = usePathname();
@@ -32,6 +28,47 @@ export function AuthProvider({ children }) {
 
   const [refreshInterval, setRefreshInterval] = useState(0);
   const [hasAuthenticated, setHasAuthenticated] = useState(false);
+  const [sessionExpired, setSessionExpired] = useState(false);
+
+  const hasAuthenticatedRef = useRef(false);
+  const sessionExpiredRef = useRef(false);
+  const redirectingToLoginRef = useRef(false);
+  const signingOutRef = useRef(false);
+
+  useEffect(() => {
+    if (currentRoute === "/login") {
+      redirectingToLoginRef.current = false;
+    }
+  }, [currentRoute]);
+
+  const redirectToLogin = useCallback(() => {
+    if (currentRoute === "/login" || redirectingToLoginRef.current) {
+      return;
+    }
+    redirectingToLoginRef.current = true;
+    router.replace("/login");
+  }, [currentRoute, router]);
+
+  const fetchUser = useCallback(async () => {
+    const result = await api?.execute?.user?.read({ silent: true });
+
+    if (
+      !result ||
+      result.authenticated === false ||
+      result.status_code === STATUS_CODE.UNAUTHORIZED
+    ) {
+      if (hasAuthenticatedRef.current && !signingOutRef.current) {
+        dispatchUnauthorized();
+      }
+      return null;
+    }
+
+    if (result.id) {
+      hasAuthenticatedRef.current = true;
+    }
+
+    return result;
+  }, []);
 
   const pagesPublic = useMemo(() => ["/login", "/status"], []);
 
@@ -49,6 +86,15 @@ export function AuthProvider({ children }) {
 
   const user = data?.id ? { id: data.id, username: data.username } : null;
   const loading = shouldFetch ? isLoading : false;
+
+  useEffect(() => {
+    if (data?.id) {
+      hasAuthenticatedRef.current = true;
+      setHasAuthenticated(true);
+      sessionExpiredRef.current = false;
+      setSessionExpired(false);
+    }
+  }, [data?.id]);
 
   function getRefreshInterval(expiresAt) {
     if (!expiresAt) return 0;
@@ -88,6 +134,10 @@ export function AuthProvider({ children }) {
       const interval = getRefreshInterval(result?.expires_at);
 
       setRefreshInterval(interval);
+      hasAuthenticatedRef.current = true;
+      sessionExpiredRef.current = false;
+      setSessionExpired(false);
+      redirectingToLoginRef.current = false;
       setHasAuthenticated(true);
 
       await mutate(
@@ -106,29 +156,48 @@ export function AuthProvider({ children }) {
 
   async function clearLogout() {
     setRefreshInterval(0);
+    hasAuthenticatedRef.current = false;
     setHasAuthenticated(false);
+    sessionExpiredRef.current = false;
+    setSessionExpired(false);
     await mutate(null, false);
 
-    router.replace("/login");
+    redirectToLogin();
   }
 
   async function signOut() {
-    await api.execute.session.delete();
-    await clearLogout();
+    signingOutRef.current = true;
+    try {
+      await api.execute.session.delete({ silent: true });
+      await clearLogout();
+    } finally {
+      signingOutRef.current = false;
+    }
   }
 
   useEffect(() => {
     function handleUnauthorized() {
       if (
-        (!shouldFetch && !hasAuthenticated) ||
-        (!hasAuthenticated && currentRoute === "/")
+        signingOutRef.current ||
+        sessionExpiredRef.current ||
+        currentRoute === "/login"
       ) {
         return;
       }
 
+      const wasAuthenticated = hasAuthenticated || hasAuthenticatedRef.current;
+
+      if ((!shouldFetch && !wasAuthenticated) || !wasAuthenticated) {
+        return;
+      }
+
+      sessionExpiredRef.current = true;
+      setSessionExpired(true);
+      setRefreshInterval(0);
+
       showAlert({
         title: "Informação",
-        message: "Sessão expirou. Faça login novamente.",
+        message: "Sessão expirou.\nFaça login novamente.",
         type: "info",
         actionClose: () => {
           clearLogout();
@@ -174,8 +243,10 @@ export function AuthProvider({ children }) {
       value={{
         user,
         loading,
+        sessionExpired,
         signIn,
         signOut,
+        redirectToLogin,
       }}
     >
       {children}

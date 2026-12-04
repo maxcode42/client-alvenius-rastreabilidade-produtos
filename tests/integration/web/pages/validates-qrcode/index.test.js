@@ -117,15 +117,16 @@ describe("QRCode page rendering and functionalities (Page)", () => {
 
       render(<ValidatesQrcode />);
 
-      // a página abre a câmera sozinha ao montar
-      expect(setOpenQRCodeMock).toHaveBeenCalledTimes(1);
-      expect(setOpenQRCodeMock).toHaveBeenLastCalledWith(true);
+      // a câmera inicia parada: não abre sozinha ao montar
+      expect(setOpenQRCodeMock).not.toHaveBeenCalledWith(true);
+
+      const callsOnMount = setOpenQRCodeMock.mock.calls.length;
 
       const button = screen.getByRole("button", { name: /ler qrcode/i });
 
       await user.click(button);
 
-      expect(setOpenQRCodeMock).toHaveBeenCalledTimes(2);
+      expect(setOpenQRCodeMock).toHaveBeenCalledTimes(callsOnMount + 1);
       expect(setOpenQRCodeMock).toHaveBeenLastCalledWith(true);
 
       mockQRCodeBase({

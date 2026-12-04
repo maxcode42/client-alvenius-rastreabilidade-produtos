@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 
+import { useAuth } from "auth/auth-context";
 import {
   PROJECT_SELECTION_ROUTE,
   getProjectRedirect,
@@ -13,10 +14,18 @@ export function useProjectGuard() {
   const router = useRouter();
   const { activeProject, hydrated } = useProject();
 
+  const auth = useAuth();
+  const isUnauthenticated = auth ? auth.loading || !auth.user : false;
+
   const ready = hydrated !== false;
-  const redirect = ready ? getProjectRedirect(pathname, activeProject) : null;
+  const redirect =
+    ready && !isUnauthenticated
+      ? getProjectRedirect(pathname, activeProject)
+      : null;
   const allowed =
-    !requiresActiveProject(pathname) || (ready && Boolean(activeProject?.id));
+    isUnauthenticated ||
+    !requiresActiveProject(pathname) ||
+    (ready && Boolean(activeProject?.id));
 
   useEffect(() => {
     if (redirect) router.replace(PROJECT_SELECTION_ROUTE);

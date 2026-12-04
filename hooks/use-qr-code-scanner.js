@@ -21,11 +21,13 @@ export function useQRCodeScanner({
   onExtract,
   onAlertClose,
   enableProductTypePrompt = true,
+  stopOnAlertClose = false,
 } = {}) {
   const {
     setQrCodeReadingType,
     qrCodeReadingType,
     setScannerLocked,
+    setOpenQRCode,
     scannerLocked,
     checkCodeExists,
     setCurrentSpool,
@@ -62,11 +64,16 @@ export function useQRCodeScanner({
 
     if (prevOpenAlertRef.current && !openAlert) {
       processingRef.current = false;
-      setScannerLocked(false);
+      if (stopOnAlertClose) {
+        setScannerLocked(true);
+        setOpenQRCode(false);
+      } else {
+        setScannerLocked(false);
+      }
     }
 
     prevOpenAlertRef.current = openAlert;
-  }, [openAlert, setScannerLocked]);
+  }, [openAlert, setScannerLocked, setOpenQRCode, stopOnAlertClose]);
 
   const playAudio = useCallback((src) => {
     audioRef.current = new Audio(src);
@@ -78,9 +85,14 @@ export function useQRCodeScanner({
 
   const closeAlertQRCodeBase = useCallback(() => {
     processingRef.current = false;
-    setScannerLocked(false);
+    if (stopOnAlertClose) {
+      setScannerLocked(true);
+      setOpenQRCode(false);
+    } else {
+      setScannerLocked(false);
+    }
     onAlertClose?.();
-  }, [onAlertClose, setScannerLocked]);
+  }, [onAlertClose, setScannerLocked, setOpenQRCode, stopOnAlertClose]);
 
   const checkIfCodeExists = useCallback(
     async (code) => {
