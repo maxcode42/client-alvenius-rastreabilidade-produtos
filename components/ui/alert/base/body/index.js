@@ -11,7 +11,7 @@ export default function AlertBody({ message, compact = false, children }) {
             `}
     >
       <p
-        className={`${message?.length === 0 ?? "hidden"} text-lg whitespace-pre-line truncate`}
+        className={`${!message ? "hidden" : ""} text-lg text-center whitespace-pre-line break-words`}
       >
         {message}
       </p>

@@ -122,9 +122,9 @@ export default function Header() {
   const { clearProject, activeProject } = useProject();
   const hiddenKeys = MENU_KEYS_HIDDEN_BY_ROUTE[currentRoute] ?? [];
   const isHome = currentRoute === "/";
-  const showNav = currentRoute !== "/" || Boolean(activeProject?.id);
+  const showNav = Boolean(activeProject?.id);
   const { itens: itensDefault } = useMenu();
-  const navEffects = useNavEffects();
+  const navEffects = useNavEffects() && currentRoute !== "/validates-qrcode";
   const rendeType = {
     button: "header",
   };
@@ -241,7 +241,9 @@ export default function Header() {
   useEffect(() => {
     if (navEffects) return;
     setNavDone(true);
-    newKeys.forEach((k) => revealedNavKeys.add(k));
+    if (user && showNav) {
+      newKeys.forEach((k) => revealedNavKeys.add(k));
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [navEffects]);
 

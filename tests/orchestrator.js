@@ -48,7 +48,8 @@ async function fetchToExecute({
   method = "GET",
   object,
   token,
-}) {
+  headers = {},
+} = {}) {
   const baseURL = getBaseURL();
 
   const response = await fetch(`${baseURL}${path}${params}`, {
@@ -56,6 +57,7 @@ async function fetchToExecute({
     headers: {
       "Content-Type": "application/json",
       Cookie: !token ? null : `${COOKIE_NAME}=${token}`,
+      ...headers,
     },
     body: !object ? null : JSON.stringify(object),
   });
@@ -133,6 +135,37 @@ async function createSession(userId) {
   return result;
 }
 
+async function createExpiredSession(userId) {
+  jest.useFakeTimers({
+    now: new Date(Date.now() - session.EXPIRATION_IN_MILLISECONDS),
+  });
+
+  try {
+    return await createSession(userId);
+  } finally {
+    jest.useRealTimers();
+  }
+}
+
+function parseSessionCookie(response) {
+  const parsedSetCookie = setCookieParser(response, { map: true });
+
+  return parsedSetCookie[COOKIE_NAME];
+}
+
+function createProcessObject(overrides = {}) {
+  return { codigo: "SP041500345003", status: "EX", ...overrides };
+}
+
+function createTransferObject(overrides = {}) {
+  return {
+    codigo: "SP041500345003",
+    fornecedor: "005436",
+    status: "EX",
+    ...overrides,
+  };
+}
+
 async function createAuth(username, password) {
   const response = await fetchToExecute({
     path: "/api/v1/sessions",
@@ -207,6 +240,10 @@ const orchestrator = {
   findRegister,
   createUser,
   createAuth,
+  createExpiredSession,
+  parseSessionCookie,
+  createProcessObject,
+  createTransferObject,
 };
 
 export default orchestrator;

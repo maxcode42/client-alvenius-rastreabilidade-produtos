@@ -5,6 +5,7 @@ import { useProject } from "hooks/use-project";
 import { MenuProvider } from "hooks/menu-context";
 
 import Modules from "pages/processes";
+import { PROJECT_A } from "tests/helpers/domain-fixtures";
 
 jest.mock("auth/auth-with", () => ({
   __esModule: true,
@@ -23,8 +24,6 @@ jest.mock("infra/provider/api-web", () => ({
   default: { execute: { project: { read: jest.fn() } } },
 }));
 jest.mock("auth/auth-context", () => ({ useAuth: jest.fn() }));
-
-const PROJECT_A = { id: "PRJ-2026-0414", name: "Adutora Norte" };
 
 describe("PRJ-14 | página /processes", () => {
   beforeEach(() => {

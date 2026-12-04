@@ -1,11 +1,10 @@
-import { v4 as uuidv4 } from "uuid";
-
 import apiProtheus from "infra/provider/api-protheus";
 import { STATUS_CODE } from "types/status-code";
 
 import { setupTest } from "tests/mocks/jest/setup-test";
 import { createRequest } from "tests/mocks/api-web/helpers/http/create-request";
 import { createHttpMock } from "tests/mocks/api-web/helpers/http/create-http-mock";
+import { buildSession, buildRawTransfer } from "tests/helpers/domain-fixtures";
 
 jest.mock("infra/provider/api-protheus", () => ({
   __esModule: true,
@@ -33,17 +32,7 @@ const { session } = setupTest({
   spy: ["controller.setSessionCookie"],
 });
 
-const mockSession = { id: uuidv4(), token: uuidv4(), token_protheus: uuidv4() };
-
-function raw(code, projectId, sigla = "SC") {
-  return {
-    CODIGO: code,
-    SIGLA: sigla,
-    SPOOLS: ["SP1"],
-    DTFIM: "",
-    PROJETO: projectId ? { id: projectId, nome: "Nome" } : undefined,
-  };
-}
+const mockSession = buildSession();
 
 async function call(handlerPath, { method = "GET", query, body } = {}) {
   const handler = require(handlerPath).default;
@@ -74,10 +63,10 @@ describe("PRJ-12 | GET transfer/process/[params] por projeto", () => {
     apiProtheus.execute.transfer.process.read.mockResolvedValue({
       STATUS_LIST,
       objects: [
-        raw("T1", PROJECT_ID),
-        raw("T2", PROJECT_ID, "NF"),
-        raw("T3", OTHER_ID),
-        raw("T4", null),
+        buildRawTransfer("T1", PROJECT_ID),
+        buildRawTransfer("T2", PROJECT_ID, "NF"),
+        buildRawTransfer("T3", OTHER_ID),
+        buildRawTransfer("T4", null),
       ],
     });
 
@@ -151,7 +140,10 @@ describe("PRJ-12 | transfer/component por projeto", () => {
   test("GET repassa projectId e retorna só itens do projeto com counters", async () => {
     apiProtheus.execute.transfer.component.read.mockResolvedValue({
       STATUS_LIST,
-      objects: [raw("C1", PROJECT_ID), raw("C2", OTHER_ID)],
+      objects: [
+        buildRawTransfer("C1", PROJECT_ID),
+        buildRawTransfer("C2", OTHER_ID),
+      ],
     });
 
     const { body } = await call(COMPONENT, {

@@ -23,7 +23,46 @@ const COMPONENT_INVALID_MISSING_DESC_RAW =
 
 const INVALID_QR_RAW = "QRCODE-INVALIDO-FORA-DO-PADRAO";
 
+// Respostas padrão (item de `data`) devolvidas pelas APIs mockadas.
+const SPOOL_VALID = {
+  codigo: SPOOL_VALID_CODE,
+  descricao: "TUBO ACO CARBONO 100MM",
+  process_acronym: "CA",
+  status_acronym: "RE",
+  status: "reservado",
+};
+
+const SPOOL_VALID_ROMANEIO = {
+  ...SPOOL_VALID,
+  status_acronym: "RO",
+  status: "romaneio",
+};
+
+const SPOOL_OTHER_PROCESS = {
+  codigo: SPOOL_OTHER_PROCESS_CODE,
+  descricao: "SPOOL EM REVESTIMENTO",
+  process_acronym: "RR",
+  status_acronym: "RE",
+  status: "reservado",
+};
+
+const COMPONENT_COMMON = {
+  codigo: COMPONENT_COMMON_CODE,
+  descricao: "FLANGE ACO CARBONO",
+};
+
+const SUPPLIER_DEFAULT = {
+  code: "FORN01",
+  store: "01",
+  name: "FORNECEDOR E2E",
+};
+
 module.exports = {
+  SPOOL_VALID,
+  SPOOL_VALID_ROMANEIO,
+  SPOOL_OTHER_PROCESS,
+  COMPONENT_COMMON,
+  SUPPLIER_DEFAULT,
   SPOOL_VALID_CODE,
   SPOOL_VALID_RAW,
   SPOOL_SECOND_CODE,

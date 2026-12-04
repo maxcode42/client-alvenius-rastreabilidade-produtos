@@ -86,6 +86,7 @@ module.exports = async () => {
           "<rootDir>/tests/unit/models/**/*.test.js",
           "<rootDir>/tests/unit/models/**/*.test.ts",
           "<rootDir>/tests/unit/util/**/*.test.js",
+          "<rootDir>/tests/unit/config/**/*.test.js",
         ],
       },
       {

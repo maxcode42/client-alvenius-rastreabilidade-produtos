@@ -1,5 +1,6 @@
 import { ValidationError } from "infra/errors";
 import apiProtheus from "infra/provider/api-protheus";
+import { buildRawTransfer } from "tests/helpers/domain-fixtures";
 
 jest.mock("infra/provider/api-protheus", () => ({
   __esModule: true,
@@ -22,16 +23,6 @@ const STATUS_LIST = [
   { SIGLA: "SC", ORDEM: 1, STATUS: "Aguardando SC" },
   { SIGLA: "NF", ORDEM: 2, STATUS: "Aguardando NF" },
 ];
-
-function rawTransfer(code, projectId, sigla = "SC") {
-  return {
-    CODIGO: code,
-    SIGLA: sigla,
-    SPOOLS: ["SP1"],
-    DTFIM: "",
-    ...(projectId ? { PROJETO: { id: projectId, nome: "Nome" } } : {}),
-  };
-}
 
 const registerInput = {
   spool: { codigo: "SP041500345003", descricao: "Carretel" },
@@ -97,10 +88,10 @@ describe("projeto nos models existentes", () => {
       apiProtheus.execute.transfer.process.read.mockResolvedValue({
         STATUS_LIST,
         objects: [
-          rawTransfer("T1", PROJECT_ID),
-          rawTransfer("T2", PROJECT_ID, "NF"),
-          rawTransfer("T3", OTHER_ID),
-          rawTransfer("T4", null),
+          buildRawTransfer("T1", PROJECT_ID),
+          buildRawTransfer("T2", PROJECT_ID, "NF"),
+          buildRawTransfer("T3", OTHER_ID),
+          buildRawTransfer("T4", null),
         ],
       });
 
@@ -158,7 +149,10 @@ describe("projeto nos models existentes", () => {
     test("findAll repassa projectId e filtra pelo projeto", async () => {
       apiProtheus.execute.transfer.component.read.mockResolvedValue({
         STATUS_LIST,
-        objects: [rawTransfer("C1", PROJECT_ID), rawTransfer("C2", OTHER_ID)],
+        objects: [
+          buildRawTransfer("C1", PROJECT_ID),
+          buildRawTransfer("C2", OTHER_ID),
+        ],
       });
 
       const result = await transferComponent.findAll(TOKEN, PROJECT_ID);

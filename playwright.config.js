@@ -12,7 +12,7 @@ module.exports = defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   workers: process.env.CI ? 1 : undefined,
-  reporter: [["list"]],
+  reporter: [["./tests/e2e/helpers/tree-reporter.js"]],
   use: {
     baseURL: BASE_URL,
     trace: "on-first-retry",

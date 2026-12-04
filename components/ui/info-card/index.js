@@ -33,6 +33,7 @@ export const INFO_CARD_STATE = {
 };
 
 export default function InfoCard({
+  title,
   status = "empty",
   flash = false,
   filledLabel,
@@ -47,6 +48,8 @@ export default function InfoCard({
       : status === "error"
         ? TriangleAlertIcon
         : null;
+  const badgeLabel =
+    status === "filled" && filledLabel ? filledLabel : style.label;
 
   return (
     <section
@@ -56,22 +59,41 @@ export default function InfoCard({
       aria-live={status === "error" ? undefined : "polite"}
       className={twMerge(
         "relative h-28 md:h-[120px] w-full shrink-0 flex items-center px-2 py-1.5 min-[480px]:p-3 md:p-4 rounded-lg border border-l-4 shadow-sm overflow-hidden",
+        title && "flex-col items-stretch gap-1.5",
         "transition-colors duration-[2200ms] motion-reduce:transition-none",
         style.box,
         status === "success" && flash && "bg-emerald-200 duration-0",
         className,
       )}
     >
-      <Badge
-        icon={ChipIcon}
-        iconClassName="size-3"
-        className={twMerge(
-          "absolute right-2 top-1.5 whitespace-nowrap leading-4 min-[480px]:right-3 min-[480px]:top-2 min-[480px]:leading-5 md:right-4 md:top-3",
-          style.chip,
-        )}
-      >
-        {status === "filled" && filledLabel ? filledLabel : style.label}
-      </Badge>
+      {title ? (
+        <div className="flex w-full items-center justify-between gap-2">
+          <p className="m-0 truncate text-sm min-[480px]:text-base font-bold text-stone-900">
+            {title}
+          </p>
+          <Badge
+            icon={ChipIcon}
+            iconClassName="size-3"
+            className={twMerge(
+              "shrink-0 whitespace-nowrap leading-4 min-[480px]:leading-5",
+              style.chip,
+            )}
+          >
+            {badgeLabel}
+          </Badge>
+        </div>
+      ) : (
+        <Badge
+          icon={ChipIcon}
+          iconClassName="size-3"
+          className={twMerge(
+            "absolute right-2 top-1.5 whitespace-nowrap leading-4 min-[480px]:right-3 min-[480px]:top-2 min-[480px]:leading-5 md:right-4 md:top-3",
+            style.chip,
+          )}
+        >
+          {badgeLabel}
+        </Badge>
+      )}
 
       {children}
     </section>

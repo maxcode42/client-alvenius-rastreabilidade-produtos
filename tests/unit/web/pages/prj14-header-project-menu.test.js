@@ -8,6 +8,7 @@ import { MenuProvider } from "hooks/menu-context";
 
 import Header from "components/header";
 import { mockMatchMedia } from "tests/helpers/match-media";
+import { PROJECT_A } from "tests/helpers/domain-fixtures";
 
 jest.mock("auth/auth-context", () => ({ useAuth: jest.fn() }));
 jest.mock("hooks/use-project", () => ({
@@ -18,8 +19,6 @@ jest.mock("infra/provider/api-web", () => ({
   __esModule: true,
   default: { execute: { project: { read: jest.fn() } } },
 }));
-
-const PROJECT_A = { id: "PRJ-2026-0414", name: "Adutora Norte" };
 
 let signOut;
 let project;

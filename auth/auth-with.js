@@ -4,11 +4,11 @@ import { useAuth } from "./auth-context";
 
 export default function withAuth(Page) {
   return function ProtectedPage(props) {
-    const { user, loading } = useAuth();
+    const { user, loading, sessionExpired, redirectToLogin } = useAuth();
     const router = useRouter();
 
     useEffect(() => {
-      if (loading) return;
+      if (loading || sessionExpired) return;
 
       if (process.env.NEXT_PUBLIC_APP_ENVIRONMENT?.toLowerCase() === "true") {
         router.replace("/maintenance");
@@ -16,9 +16,10 @@ export default function withAuth(Page) {
       }
 
       if (!user) {
-        router.replace("/login");
+        if (redirectToLogin) redirectToLogin();
+        else if (router.pathname !== "/login") router.replace("/login");
       }
-    }, [loading, user, router]);
+    }, [loading, sessionExpired, user, router, redirectToLogin]);
 
     if (loading || !user) {
       return null;

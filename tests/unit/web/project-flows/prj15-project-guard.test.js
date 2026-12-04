@@ -5,6 +5,7 @@ import { useRouter, usePathname } from "next/navigation";
 import { useProject } from "hooks/use-project";
 
 import { useProjectGuard } from "hooks/use-project-guard";
+import { PROJECT_A } from "tests/helpers/domain-fixtures";
 
 jest.mock("hooks/use-project", () => ({
   ...jest.requireActual("hooks/use-project"),
@@ -15,8 +16,6 @@ jest.mock("infra/provider/api-web", () => ({
   default: { execute: { project: { read: jest.fn() } } },
 }));
 jest.mock("auth/auth-context", () => ({ useAuth: jest.fn() }));
-
-const PROJECT_A = { id: "PRJ-2026-0414", name: "Adutora Norte" };
 
 let replace;
 

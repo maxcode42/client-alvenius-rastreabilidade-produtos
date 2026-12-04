@@ -333,6 +333,23 @@ export default function QRCodeCamera({
       <div className="absolute rounded-bl-md bottom-[25%] left-[21.4%] aspect-square w-[7.1%] min-w-5 border-b-4 border-l-4 border-blue-500"></div>
       <div className="absolute rounded-br-md bottom-[25%] right-[21.4%] aspect-square w-[7.1%] min-w-5 border-b-4 border-r-4 border-blue-500"></div>
 
+      {!isOpen && cameraStatus === "idle" && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="pointer-events-none absolute inset-2 flex flex-col items-center justify-center gap-2 px-[23%] text-center"
+        >
+          <CameraOffIcon className="size-8 text-stone-400" aria-hidden="true" />
+          <p className="text-sm text-stone-700">
+            Clique no botão{" "}
+            <strong className="font-semibold text-stone-900">
+              &ldquo;Ler QRCode&rdquo;
+            </strong>{" "}
+            para ativar a câmera
+          </p>
+        </div>
+      )}
+
       {cameraStatus === "requesting" && (
         <p
           role="status"

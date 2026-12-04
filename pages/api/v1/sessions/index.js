@@ -3,6 +3,7 @@ import { createRouter } from "next-connect";
 import { STATUS_CODE } from "types/status-code";
 
 import controller from "infra/controller";
+import { UnauthorizedError } from "infra/errors";
 
 import authentication from "models/authentication";
 import session from "models/session";
@@ -34,7 +35,24 @@ async function postHandler(req, res) {
 async function deleteHandler(req, res) {
   const token = req.cookies[process.env.COOKIE_NAME];
 
-  const sessionObject = await session.findOneValidByToken(token);
+  const isSilentCheck = req.headers?.["x-session-check"] === "1";
+
+  if (isSilentCheck && !token) {
+    await controller.clearSessionCookie(res);
+    return res.status(STATUS_CODE.SUCCESS).json({ authenticated: false });
+  }
+
+  let sessionObject;
+  try {
+    sessionObject = await session.findOneValidByToken(token);
+  } catch (error) {
+    if (isSilentCheck && error instanceof UnauthorizedError) {
+      await controller.clearSessionCookie(res);
+      return res.status(STATUS_CODE.SUCCESS).json({ authenticated: false });
+    }
+    throw error;
+  }
+
   const expiredSession = await session.expireById(sessionObject.id);
 
   await controller.clearSessionCookie(res);

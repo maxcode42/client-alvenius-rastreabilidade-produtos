@@ -6,6 +6,7 @@ import { useProcessRegister } from "hooks/use-process-register";
 import ProcessRegister from "components/container/process-register";
 import QRCode from "components/ui/qr-code";
 import CardItems from "components/ui/card/card-items";
+import { PROJECT_A } from "tests/helpers/domain-fixtures";
 
 jest.mock("components/layout-page", () => ({
   __esModule: true,
@@ -44,8 +45,6 @@ jest.mock("infra/provider/api-web", () => ({
   default: { execute: { project: { read: jest.fn() } } },
 }));
 jest.mock("auth/auth-context", () => ({ useAuth: jest.fn() }));
-
-const PROJECT_A = { id: "PRJ-2026-0414", name: "Adutora Norte" };
 
 describe("PRJ-15 | Cadastro: faixa do projeto ativo", () => {
   beforeEach(() => {
