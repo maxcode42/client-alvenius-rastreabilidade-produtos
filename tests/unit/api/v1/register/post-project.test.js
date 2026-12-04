@@ -1,11 +1,10 @@
-import { v4 as uuidv4 } from "uuid";
-
 import apiProtheus from "infra/provider/api-protheus";
 import { STATUS_CODE } from "types/status-code";
 
 import { setupTest } from "tests/mocks/jest/setup-test";
 import { createHttpMock } from "tests/mocks/api-web/helpers/http/create-http-mock";
 import { createRequest } from "tests/mocks/api-web/helpers/http/create-request";
+import { buildSession } from "tests/helpers/domain-fixtures";
 
 jest.mock("infra/provider/api-protheus", () => ({
   __esModule: true,
@@ -22,7 +21,7 @@ const { session } = setupTest({
   spy: ["controller.setSessionCookie"],
 });
 
-const mockSession = { token: uuidv4(), token_protheus: uuidv4() };
+const mockSession = buildSession();
 
 const registerBody = {
   spool: { codigo: "SP041500345003", descricao: "Carretel" },

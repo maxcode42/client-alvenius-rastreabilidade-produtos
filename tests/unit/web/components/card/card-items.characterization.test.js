@@ -2,15 +2,13 @@ import userEvent from "@testing-library/user-event";
 import { render, screen, within } from "@testing-library/react";
 
 import CardItems from "components/ui/card/card-items";
+import {
+  buildAlertContextMock,
+  buildQRCodeContextMock,
+} from "tests/helpers/domain-fixtures";
 
-const mockQRCode = {
-  setScannerLocked: jest.fn(),
-  setCurrentSpool: jest.fn(),
-  setOpenQRCode: jest.fn(),
-  setResult: jest.fn(),
-  setSpool: jest.fn(),
-};
-const mockAlert = { setMessage: jest.fn(), setIsOpen: jest.fn() };
+const mockQRCode = buildQRCodeContextMock();
+const mockAlert = buildAlertContextMock();
 
 jest.mock("hooks/qr-code-context", () => ({ useQRCode: () => mockQRCode }));
 jest.mock("hooks/alert-context", () => ({ useAlert: () => mockAlert }));

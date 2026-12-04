@@ -1,5 +1,3 @@
-import { v4 as uuidv4 } from "uuid";
-
 import { NotFoundError, ServiceError, UnauthorizedError } from "infra/errors";
 import apiProtheus from "infra/provider/api-protheus";
 import { STATUS_CODE } from "types/status-code";
@@ -7,6 +5,7 @@ import { STATUS_CODE } from "types/status-code";
 import { setupTest } from "tests/mocks/jest/setup-test";
 import { createRequest } from "tests/mocks/api-web/helpers/http/create-request";
 import { createHttpMock } from "tests/mocks/api-web/helpers/http/create-http-mock";
+import { buildSession } from "tests/helpers/domain-fixtures";
 
 jest.mock("infra/provider/api-protheus", () => ({
   __esModule: true,
@@ -27,7 +26,7 @@ const { session } = setupTest({
   spy: ["controller.setSessionCookie"],
 });
 
-const mockSession = { id: uuidv4(), token: uuidv4(), token_protheus: uuidv4() };
+const mockSession = buildSession();
 
 async function callRoute(handlerPath, { path, query } = {}) {
   const handler = require(handlerPath).default;

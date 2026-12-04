@@ -78,7 +78,7 @@ export default function CardItemTransfer({
       <CardItemsHeader
         index={index}
         text=""
-        status={isFinished ? "Finalizado" : "Em trânsito"}
+        status={isFinished ? "Concluído" : "Em trânsito"}
         acronym={isFinished ? "FI" : "RE"}
         className="flex-wrap"
         middleClassName="order-last basis-full pt-1"

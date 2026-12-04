@@ -4,23 +4,15 @@ import { useProject } from "hooks/use-project";
 
 import { useProcessTransferList } from "hooks/use-process-transfer-list";
 import { useProcessTransferCreate } from "hooks/use-process-transfer-create";
+import {
+  PROJECT_A,
+  PROJECT_B,
+  buildAlertContextMock,
+  buildQRCodeContextMock,
+} from "tests/helpers/domain-fixtures";
 
-const mockQRCode = {
-  setQrCodeReadingType: jest.fn(),
-  setCheckCodeExists: jest.fn(),
-  setCurrentProcess: jest.fn(),
-  setScannerLocked: jest.fn(),
-  setCurrentSpool: jest.fn(),
-  setOpenQRCode: jest.fn(),
-  setNewStatus: jest.fn(),
-  setOnClose: jest.fn(),
-  setAction: jest.fn(),
-  setResult: jest.fn(),
-  setSpool: jest.fn(),
-  currentSpool: null,
-  openQRCode: false,
-};
-const mockAlert = { showAlert: jest.fn(), setIsOpen: jest.fn() };
+const mockQRCode = buildQRCodeContextMock();
+const mockAlert = buildAlertContextMock();
 
 jest.mock("hooks/qr-code-context", () => ({ useQRCode: () => mockQRCode }));
 jest.mock("hooks/alert-context", () => ({ useAlert: () => mockAlert }));
@@ -33,9 +25,6 @@ jest.mock("infra/provider/api-web", () => ({
   default: { execute: { supplier: { read: jest.fn() } } },
 }));
 jest.mock("auth/auth-context", () => ({ useAuth: jest.fn() }));
-
-const PROJECT_A = { id: "PRJ-2026-0414", name: "Adutora Norte" };
-const PROJECT_B = { id: "PRJ-2026-0427", name: "Estação Sul" };
 
 const RESPONSE = {
   status_list: [{ acronym: "NF", text: "Aguardando NF" }],

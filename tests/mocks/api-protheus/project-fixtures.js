@@ -120,16 +120,23 @@ const PROJECT_ITEMS = {
     buildItem("SP041400049030 ", "PRJ-2026-0414"),
     buildItem("SP041400049031 ", "PRJ-2026-0414", "2026-09-10"),
     buildItem("SP041400049032 ", "PRJ-2026-0414", "2026-09-12"),
+    buildItem("SP041400049033 ", "PRJ-2026-0414"),
+    buildItem("SP041400049034 ", "PRJ-2026-0414", "2026-09-14"),
+    buildItem("SP041400049035 ", "PRJ-2026-0414", "2026-09-15"),
   ],
   "PRJ-2026-0427": [
     buildItem("SP042700000001 ", "PRJ-2026-0427", "2026-05-02"),
     buildItem("SP042700000002 ", "PRJ-2026-0427", "2026-05-03"),
+    buildItem("SP042700000003 ", "PRJ-2026-0427"),
+    buildItem("SP042700000004 ", "PRJ-2026-0427", "2026-05-04"),
   ],
   "PRJ-2026-0450": [],
   "PRJ-VAZIO": [],
   "PRJ-2026-0501": [
     buildItem("SP050100000001 ", "PRJ-2026-0501"),
     buildItem("SP050100000002 ", "PRJ-2026-0501"),
+    buildItem("SP050100000003 ", "PRJ-2026-0501", "2026-09-20"),
+    buildItem("SP050100000004 ", "PRJ-2026-0501", "2026-09-21"),
   ],
 };
 
@@ -166,9 +173,18 @@ function applyProjectToTransfer(data, projectId) {
 
   const objects = (data?.objects ?? []).map((item) => {
     const link = TRANSFER_PROJECT_BY_CODE[String(item.CODIGO).trim()];
-    const project = link ? findProject(link.id) : null;
+    const project = link
+      ? findProject(link.id)
+      : findProject(item?.PROJETO?.id);
 
     if (!project) return item;
+
+    if (!link) {
+      return {
+        ...item,
+        PROJETO: { id: project.ID, nome: project.NOME.trim() },
+      };
+    }
 
     return {
       ...item,

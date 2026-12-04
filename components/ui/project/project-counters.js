@@ -6,6 +6,12 @@ function formatCounter(value) {
 
 const ITEMS = [
   {
+    key: "total",
+    label: "Total",
+    color: "bg-blue-600",
+    borderColor: "border-blue-600",
+  },
+  {
     key: "inTransit",
     label: "Em Trânsito",
     color: "bg-amber-400",
@@ -16,12 +22,6 @@ const ITEMS = [
     label: "Concluído",
     color: "bg-green-500",
     borderColor: "border-green-500",
-  },
-  {
-    key: "total",
-    label: "Total",
-    color: "bg-blue-600",
-    borderColor: "border-blue-600",
   },
 ];
 

@@ -44,11 +44,11 @@ Só em `(min-width:1024px) and (prefers-reduced-motion:no-preference)`; fora dis
 ## ProjectBanner / ProjectTag / Contadores
 - **ProjectBanner**: `min-h-14`, `border-l-4 border-blue-600 bg-blue-50`, rótulo `FolderKanban` + "Projeto ativo", ID (`font-bold`, nunca truncado) · nome (`truncate`, `title`). **Trocar** (`ArrowLeftRight size-4`, `min-h-11`, secondary) só se houver `onChangeProject` (Home e Processos). `compact` (max-w-md, borda blue-200) no leitor de QR. Sem projeto: não renderiza.
 - **ProjectTag** (`Badge`): pill blue-100/blue-900, `text-xs`, ícone `FolderKanban`, `max-w-full sm:max-w-[20rem]`; ID completo + "·" + nome truncado. Aparece nos cards de transferência.
-- **ProjectCounters**: 3 colunas — Em Trânsito (ponto amber-400), Concluído (green-500), Total (blue-600); valor 6 dígitos `text-lg semibold`; rótulo `text-[11px] sm:text-xs` sem quebra.
+- **ProjectCounters**: 3 colunas — Total (blue-600), Em Trânsito (ponto amber-400), Concluído (green-500); valor 6 dígitos `text-lg semibold`; rótulo `text-[11px] sm:text-xs` sem quebra.
 
 ## Transferência (`process-transfer/shared`)
 - **Lista**: badge "Transferência"; `ProjectBanner` (sem Trocar) + `ProjectCounters`; busca + **Criar Nova Transferência** (`Link`, primary, `min-h-16`, ícone `PlusCircle size-6` acima <sm e ao lado ≥sm); separador; cards; painel "Status" (quantidades, oculto se vazio). Tudo filtrado por `projectId`.
-- **Card** (`CardItemTransfer`): índice · status ("Em trânsito" `RE` / "Finalizado" `FI") · ProjectTag em linha própria · Código · datas · fornecedores · códigos expansíveis · stepper de 5 etapas (ver "Status stepper").
+- **Card** (`CardItemTransfer`): índice · status ("Em trânsito" `RE` / "Concluído" `FI") · ProjectTag em linha própria · Código · datas · fornecedores · códigos expansíveis · stepper de 5 etapas (ver "Status stepper").
 
 ## Status stepper (`card-item-transfer/transfer-status-stepper.js`)
 - Rótulo "Status:" em `<small><strong>` (`text-xs sm:text-sm md:text-base`, `px-2 py-2`, alinhado à esquerda) acima da barra (`px-2 pb-2`).

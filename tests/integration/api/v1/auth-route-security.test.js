@@ -67,24 +67,56 @@ const BUSINESS_ROUTES = [
     path: "/api/v1/users",
     body: { username: "attacker", password: "Password123!" },
   },
-  { method: "GET", path: "/api/v1/users/admin" },
+  {
+    method: "GET",
+    path: "/api/v1/users/admin",
+    label: "/api/v1/users/[username]",
+  },
   { method: "GET", path: "/api/v1/migrations" },
   { method: "POST", path: "/api/v1/migrations" },
   { method: "GET", path: "/api/v1/project" },
-  { method: "GET", path: "/api/v1/project/PRJ-001" },
-  { method: "GET", path: "/api/v1/project/PRJ-001/items" },
+  {
+    method: "GET",
+    path: "/api/v1/project/PRJ-001",
+    label: "/api/v1/project/[id]",
+  },
+  {
+    method: "GET",
+    path: "/api/v1/project/PRJ-001/items",
+    label: "/api/v1/project/[id]/items",
+  },
   { method: "POST", path: "/api/v1/register", body: REGISTER_PAYLOAD },
-  { method: "GET", path: "/api/v1/component/FLW21224113Z211" },
-  { method: "GET", path: "/api/v1/supplier/boilermaking" },
+  {
+    method: "GET",
+    path: "/api/v1/component/FLW21224113Z211",
+    label: "/api/v1/component/[code]",
+  },
+  {
+    method: "GET",
+    path: "/api/v1/supplier/boilermaking",
+    label: "/api/v1/supplier/[process]",
+  },
   { method: "GET", path: "/api/v1/boilermaking" },
   { method: "POST", path: "/api/v1/boilermaking", body: PROCESS_PAYLOAD },
-  { method: "GET", path: `/api/v1/boilermaking/${SPOOL_CODE}` },
+  {
+    method: "GET",
+    path: `/api/v1/boilermaking/${SPOOL_CODE}`,
+    label: "/api/v1/boilermaking/[code]",
+  },
   { method: "GET", path: "/api/v1/coating" },
   { method: "POST", path: "/api/v1/coating", body: PROCESS_PAYLOAD },
-  { method: "GET", path: `/api/v1/coating/${SPOOL_CODE}` },
+  {
+    method: "GET",
+    path: `/api/v1/coating/${SPOOL_CODE}`,
+    label: "/api/v1/coating/[code]",
+  },
   { method: "GET", path: "/api/v1/painting" },
   { method: "POST", path: "/api/v1/painting", body: PROCESS_PAYLOAD },
-  { method: "GET", path: `/api/v1/painting/${SPOOL_CODE}` },
+  {
+    method: "GET",
+    path: `/api/v1/painting/${SPOOL_CODE}`,
+    label: "/api/v1/painting/[code]",
+  },
   { method: "GET", path: "/api/v1/transfer/component" },
   {
     method: "POST",
@@ -114,10 +146,11 @@ const SESSION_ROUTES = [
   { method: "DELETE", path: "/api/v1/sessions" },
 ];
 
-const ALL_ROUTES = [...SESSION_ROUTES, ...BUSINESS_ROUTES];
-
 const toCases = (routes) =>
-  routes.map((route) => [`${route.method} ${route.path}`, route]);
+  routes.map((route) => [
+    `${route.method} '${route.label || route.path}'`,
+    route,
+  ]);
 
 let expiredToken;
 
@@ -160,11 +193,69 @@ async function readResponse(response) {
   };
 }
 
-const ATTACK_VECTORS = [
-  ["without cookie", () => undefined],
-  ["with forged cookie", () => FORGED_TOKEN],
-  ["with expired session", () => expiredToken],
-];
+const EXPECTED_UNAUTHORIZED_RESPONSE = {
+  status: STATUS_CODE.UNAUTHORIZED,
+  body: UNAUTHORIZED_BODY,
+  leakedFields: [],
+  cookie: CLEARED_SESSION_COOKIE,
+};
+
+const EXPECTED_SILENT_RESPONSE = {
+  status: STATUS_CODE.SUCCESS,
+  body: { authenticated: false },
+  leakedFields: [],
+  cookie: CLEARED_SESSION_COOKIE,
+};
+
+function defineAnonymousTests(route, expectedSilentResponse) {
+  describe("Anonymous user", () => {
+    test("Without session", async () => {
+      const result = await readResponse(await request(route));
+
+      expect(result).toEqual(EXPECTED_UNAUTHORIZED_RESPONSE);
+    });
+
+    test("With nonexistent session", async () => {
+      const result = await readResponse(
+        await request(route, { token: FORGED_TOKEN }),
+      );
+
+      expect(result).toEqual(EXPECTED_UNAUTHORIZED_RESPONSE);
+    });
+
+    test("With expired session", async () => {
+      const result = await readResponse(
+        await request(route, { token: expiredToken }),
+      );
+
+      expect(result).toEqual(EXPECTED_UNAUTHORIZED_RESPONSE);
+    });
+
+    test("Without session and silent check", async () => {
+      const result = await readResponse(
+        await request(route, { silentCheck: true }),
+      );
+
+      expect(result).toEqual(expectedSilentResponse);
+    });
+
+    test("With nonexistent session and silent check", async () => {
+      const result = await readResponse(
+        await request(route, { token: FORGED_TOKEN, silentCheck: true }),
+      );
+
+      expect(result).toEqual(expectedSilentResponse);
+    });
+
+    test("With expired session and silent check", async () => {
+      const result = await readResponse(
+        await request(route, { token: expiredToken, silentCheck: true }),
+      );
+
+      expect(result).toEqual(expectedSilentResponse);
+    });
+  });
+}
 
 beforeAll(async () => {
   await orchestrator.waitForAllServices();
@@ -175,73 +266,36 @@ beforeAll(async () => {
     username: "security_expired_user",
     password: "senhaTest123",
   });
-  const createdSession = await orchestrator.createSession(createdUser.id);
-  await session.expireById(createdSession.id);
-
-  expiredToken = createdSession.token;
-});
-
-describe("Protected '/api/v1/**' routes without valid login", () => {
-  test("Expired session fixture is rejected by the database", async () => {
-    await expect(
-      session.findOneValidByToken(expiredToken),
-    ).rejects.toBeInstanceOf(UnauthorizedError);
-  });
-
-  describe.each(ATTACK_VECTORS)("Direct access %s", (_, getToken) => {
-    test.each(toCases(ALL_ROUTES))("%s returns 401", async (_, route) => {
-      const result = await readResponse(
-        await request(route, { token: getToken() }),
-      );
-
-      expect(result.status).toBe(STATUS_CODE.UNAUTHORIZED);
-      expect(result.body).toEqual(UNAUTHORIZED_BODY);
-      expect(result.leakedFields).toEqual([]);
-      expect(result.cookie).toEqual(CLEARED_SESSION_COOKIE);
-    });
-  });
-
-  describe.each(ATTACK_VECTORS)(
-    "Bypass attempt with 'x-session-check: 1' %s",
-    (_, getToken) => {
-      test.each(toCases(BUSINESS_ROUTES))(
-        "%s still returns 401",
-        async (_, route) => {
-          const result = await readResponse(
-            await request(route, { token: getToken(), silentCheck: true }),
-          );
-
-          expect(result.status).toBe(STATUS_CODE.UNAUTHORIZED);
-          expect(result.body).toEqual(UNAUTHORIZED_BODY);
-          expect(result.leakedFields).toEqual([]);
-          expect(result.cookie).toEqual(CLEARED_SESSION_COOKIE);
-        },
-      );
-
-      test.each(toCases(SESSION_ROUTES))(
-        "%s returns only { authenticated: false }",
-        async (_, route) => {
-          const result = await readResponse(
-            await request(route, { token: getToken(), silentCheck: true }),
-          );
-
-          expect(result.status).toBe(STATUS_CODE.SUCCESS);
-          expect(result.body).toEqual({ authenticated: false });
-          expect(Object.keys(result.body)).toEqual(["authenticated"]);
-          expect(result.cookie).toEqual(CLEARED_SESSION_COOKIE);
-        },
-      );
-    },
+  const expiredSession = await orchestrator.createExpiredSession(
+    createdUser.id,
   );
 
-  describe("Side effects", () => {
-    test("Unauthenticated 'POST /api/v1/users' never persists the attacker user", async () => {
+  expiredToken = expiredSession.token;
+});
+
+describe.each(toCases(SESSION_ROUTES))("%s", (_, route) => {
+  defineAnonymousTests(route, EXPECTED_SILENT_RESPONSE);
+});
+
+describe.each(toCases(BUSINESS_ROUTES))("%s", (_, route) => {
+  defineAnonymousTests(route, EXPECTED_UNAUTHORIZED_RESPONSE);
+});
+
+describe("Session and user persistence", () => {
+  describe("Anonymous user", () => {
+    test("With expired session in database", async () => {
+      await expect(
+        session.findOneValidByToken(expiredToken),
+      ).rejects.toBeInstanceOf(UnauthorizedError);
+    });
+
+    test("Without creating user on unauthorized POST", async () => {
       await expect(user.findOnByUsername("attacker")).rejects.toBeInstanceOf(
         NotFoundError,
       );
     });
 
-    test("Expired session stays invalid after all attempts", async () => {
+    test("With expired session remaining invalid", async () => {
       await expect(
         session.findOneValidByToken(expiredToken),
       ).rejects.toBeInstanceOf(UnauthorizedError);

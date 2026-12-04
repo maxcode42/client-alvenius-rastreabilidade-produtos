@@ -544,13 +544,19 @@ async function mockAuthenticatedUser(
 async function openQrReader(page) {
   const { expect } = require("playwright/test");
   const reader = page.getByTestId("qr-reader");
-  const opened = await reader
-    .waitFor({ state: "visible", timeout: 3000 })
+  const video = reader.locator("video");
+
+  const alreadyStreaming = await video
+    .waitFor({ state: "visible", timeout: 1000 })
     .then(() => true)
     .catch(() => false);
 
-  if (!opened) {
-    await page.getByRole("button", { name: /ler qrcode/i }).click();
+  if (!alreadyStreaming) {
+    const trigger = page.getByRole("button", { name: /ler qrcode/i });
+    await expect(trigger).toBeVisible();
+    if (await trigger.isEnabled()) {
+      await trigger.click();
+    }
   }
 
   await expect(reader).toBeVisible();

@@ -5,27 +5,17 @@ import api from "infra/provider/api-web";
 import { useProject } from "hooks/use-project";
 
 import { useProcessRegister } from "hooks/use-process-register";
+import {
+  PROJECT_A,
+  buildAlertContextMock,
+  buildQRCodeContextMock,
+} from "tests/helpers/domain-fixtures";
 
-const mockQRCode = {
-  setQrCodeReadingType: jest.fn(),
-  setCheckCodeExists: jest.fn(),
-  setCurrentProcess: jest.fn(),
-  setScannerLocked: jest.fn(),
-  setCurrentSpool: jest.fn(),
-  setOpenQRCode: jest.fn(),
-  setNewStatus: jest.fn(),
-  setOnClose: jest.fn(),
-  setAction: jest.fn(),
-  setResult: jest.fn(),
-  setSpool: jest.fn(),
-  setItens: jest.fn(),
-  setData: jest.fn(),
+const mockQRCode = buildQRCodeContextMock({
   currentSpool: { codigo: "SP041500345003", descricao: "Carretel" },
-  openQRCode: false,
-  spool: null,
   itens: [{ codigo: "FLW1", descricao: "Flange" }],
-};
-const mockAlert = { showAlert: jest.fn(), setIsOpen: jest.fn() };
+});
+const mockAlert = buildAlertContextMock();
 
 jest.mock("hooks/qr-code-context", () => ({ useQRCode: () => mockQRCode }));
 jest.mock("hooks/alert-context", () => ({ useAlert: () => mockAlert }));
@@ -38,8 +28,6 @@ jest.mock("infra/provider/api-web", () => ({
   default: { execute: { register: { create: jest.fn() } } },
 }));
 jest.mock("auth/auth-context", () => ({ useAuth: jest.fn() }));
-
-const PROJECT_A = { id: "PRJ-2026-0414", name: "Adutora Norte" };
 
 function setup() {
   return renderHook(() => useProcessRegister({ route: "register" }));

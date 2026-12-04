@@ -9,6 +9,153 @@ const {
   validateWriteProject,
 } = require("./project-fixtures");
 
+/*
+ * Itens extras (determinísticos) por processo/projeto. Os itens originais de
+ * cada rota permanecem; os extras completam as quantidades por projeto.
+ * PRJ-2026-0450 e PRJ-VAZIO nunca recebem itens.
+ */
+const EXTRA_PROJECT_NAMES = {
+  "PRJ-2026-0414": "Adutora Industrial Usina Paraná",
+  "PRJ-2026-0427": "Estação Elevatória Norte",
+  "PRJ-2026-0501": "Linha de Recalque Leste",
+};
+
+const TRANSFER_STATUS_TEXT = {
+  SC: "Aguardando SC",
+  PV: "Aguardando PV",
+  RO: "Aguardando ROM",
+  NF: "Aguardando NF",
+  EM: "Nota Emitida",
+};
+
+/* Siglas extras por [rota][processo][projeto] (EM = concluído, com DTFIM) */
+const EXTRA_TRANSFER = {
+  process: {
+    CA: {
+      "PRJ-2026-0414": ["SC", "RO", "EM"],
+      "PRJ-2026-0427": ["EM", "EM"],
+      "PRJ-2026-0501": ["PV", "NF", "EM"],
+    },
+    RR: {
+      "PRJ-2026-0414": ["SC", "RO", "NF", "EM"],
+      "PRJ-2026-0427": ["PV", "EM", "EM"],
+      "PRJ-2026-0501": ["SC", "EM"],
+    },
+    PI: {
+      "PRJ-2026-0414": ["PV", "NF", "EM", "EM"],
+      "PRJ-2026-0427": ["RO", "EM", "EM"],
+      "PRJ-2026-0501": ["NF", "EM"],
+    },
+  },
+  component: {
+    CA: {
+      "PRJ-2026-0414": ["NF", "EM"],
+      "PRJ-2026-0427": ["EM", "EM"],
+      "PRJ-2026-0501": ["SC", "PV", "EM"],
+    },
+    RR: {
+      "PRJ-2026-0414": ["SC", "PV", "NF", "EM", "EM"],
+      "PRJ-2026-0427": ["RO", "NF", "EM", "EM"],
+      "PRJ-2026-0501": ["SC", "PV", "EM"],
+    },
+    PI: {
+      "PRJ-2026-0414": ["SC", "PV", "NF", "EM", "EM"],
+      "PRJ-2026-0427": ["RO", "NF", "EM", "EM"],
+      "PRJ-2026-0501": ["SC", "PV", "EM"],
+    },
+  },
+};
+
+function buildExtraTransferItems(kind, process) {
+  const byProject = EXTRA_TRANSFER[kind]?.[process] || {};
+  const items = [];
+
+  Object.entries(byProject).forEach(([projectId, siglas]) => {
+    const suffix = projectId.slice(-4);
+
+    siglas.forEach((sigla, index) => {
+      const done = sigla === "EM";
+      const day = String(10 + index).padStart(2, "0");
+
+      items.push({
+        SIGLA: sigla,
+        STATUS: TRANSFER_STATUS_TEXT[sigla],
+        DTINI: `2026-08-${day}`,
+        HRINI: "00:00",
+        DTFIM: done ? `2026-09-${day}` : "",
+        HRFIM: done ? "10:00" : "",
+        SPOOLS: [`${kind === "process" ? "SP" : "TJ"}${suffix}${index + 1} `],
+        CODIGO: `X${kind === "process" ? "P" : "C"}${process}${suffix}${index + 1}`,
+        COD_FORNEC1: "005436",
+        LOJA_FORNEC1: "01",
+        NOME_FORNEC1: "GRUPO – FLANJACO    ",
+        COD_FORNEC2: "003295",
+        LOJA_FORNEC2: "01",
+        NOME_FORNEC2: "SO JATO",
+        NUM_SC: "      ",
+        PEDIDO: "      ",
+        ROMANEIO: "      ",
+        REVISAO: "  ",
+        AET: "S",
+        PROCESSO: process,
+        PROJETO: {
+          id: projectId,
+          nome: EXTRA_PROJECT_NAMES[projectId],
+        },
+      });
+    });
+  });
+
+  return items;
+}
+
+function withExtraTransfer(data, kind, process) {
+  if (!data?.objects) return data;
+
+  return {
+    ...data,
+    objects: [...data.objects, ...buildExtraTransferItems(kind, process)],
+  };
+}
+
+/* Spools extras de /wsrastreio/lista: status variados; FI concluído com saída */
+const EXTRA_SPOOLS = {
+  "PRJ-2026-0414": ["RE", "PU", "FI", "FI", "RO"],
+  "PRJ-2026-0427": ["EX", "FI", "RO"],
+  "PRJ-2026-0501": ["EX", "PU", "FI"],
+};
+const SPOOL_PROCESS_INDEX = { CA: "01", RR: "02", PI: "03" };
+
+function buildExtraSpools(process) {
+  const items = [];
+
+  Object.entries(EXTRA_SPOOLS).forEach(([projectId, statuses]) => {
+    const suffix = projectId.slice(-4);
+
+    statuses.forEach((status, index) => {
+      const done = status === "FI";
+      const seq = String(900001 + index).padStart(6, "0");
+
+      items.push({
+        COD: `SP${suffix}${SPOOL_PROCESS_INDEX[process]}${seq} `,
+        SEQ: "    ",
+        DTENTR: "20260820",
+        DTINIC: "20260820",
+        HRINIC: `0${8 + index}:00`,
+        DTSAID: done ? "20260825" : "        ",
+        HRSAID: done ? "14:30" : "     ",
+        USER: "lucas.penha                   ",
+        PROCES: process,
+        STATUS: status,
+        DESCRI: "Carretel FS+FF 14pol x 6,35 x 3000mm 150 PSI",
+        PROJETO: { id: projectId, nome: EXTRA_PROJECT_NAMES[projectId] },
+      });
+    });
+  });
+
+  return items;
+}
+
 function addHead(_, res, status) {
   res.writeHead(status, {
     "Content-Type": "application/json",
@@ -315,6 +462,10 @@ function httpSetup({ on }) {
     };
 
     const response = result[sigla] || result["default"];
+
+    if (response.data?.objects && SPOOL_PROCESS_INDEX[sigla]) {
+      response.data.objects.push(...buildExtraSpools(sigla));
+    }
 
     if (rotatingSpool.enabled() && response.data?.objects) {
       response.data.objects.push(rotatingSpool.tick(sigla));
@@ -670,7 +821,10 @@ function httpSetup({ on }) {
     res.end(
       JSON.stringify(
         response.data?.objects
-          ? applyProjectToTransfer(response.data, query.projeto)
+          ? applyProjectToTransfer(
+              withExtraTransfer(response.data, "process", process),
+              query.projeto,
+            )
           : response.data,
       ),
     );
@@ -892,7 +1046,10 @@ function httpSetup({ on }) {
     res.end(
       JSON.stringify(
         response.data?.objects
-          ? applyProjectToTransfer(response.data, query?.projeto)
+          ? applyProjectToTransfer(
+              withExtraTransfer(response.data, "component", process),
+              query?.projeto,
+            )
           : response.data,
       ),
     );

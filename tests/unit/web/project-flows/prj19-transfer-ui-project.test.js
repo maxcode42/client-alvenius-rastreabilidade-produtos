@@ -3,6 +3,7 @@ import { render, screen, within } from "@testing-library/react";
 import ProcessTransferListLayout from "components/container/process-transfer/shared/list-layout";
 import ProcessTransferCreateLayout from "components/container/process-transfer/shared/create-layout";
 import CardItemTransfer from "components/ui/card/card-item-transfer";
+import { PROJECT_A } from "tests/helpers/domain-fixtures";
 
 jest.mock("components/layout-page", () => ({
   __esModule: true,
@@ -14,8 +15,6 @@ jest.mock("components/ui/process-action-bar", () => ({
 }));
 jest.mock("hooks/qr-code-context", () => ({ useQRCode: () => ({}) }));
 jest.mock("hooks/alert-context", () => ({ useAlert: () => ({}) }));
-
-const PROJECT_A = { id: "PRJ-2026-0414", name: "Adutora Norte" };
 
 const STATUS = [
   { text: "Aguardando NF", acronym: "NF" },
