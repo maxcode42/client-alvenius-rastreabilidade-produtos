@@ -210,7 +210,8 @@ describe("projeto nos models existentes", () => {
         "CA",
       );
 
-      const call = apiProtheus.execute.transfer.component.create.mock.calls[0][0];
+      const call =
+        apiProtheus.execute.transfer.component.create.mock.calls[0][0];
       expect(call.projectId).toBe(PROJECT_ID);
       expect(call.data).not.toHaveProperty("projeto");
 

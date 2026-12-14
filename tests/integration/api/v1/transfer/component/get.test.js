@@ -4,7 +4,6 @@ import orchestrator from "tests/orchestrator";
 import session from "models/session";
 
 import { STATUS_CODE } from "types/status-code";
-import { PROCESS_FLOW } from "types/process-flow";
 
 let responseSessionBody;
 let PATH_URL;

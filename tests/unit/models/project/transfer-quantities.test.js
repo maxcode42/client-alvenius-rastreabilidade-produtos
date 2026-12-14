@@ -1,8 +1,6 @@
 import responseProtheus from "adapters/api-protheus/response";
 import { InternalServerError } from "infra/errors";
-import {
-  buildTransferResult,
-} from "models/transfer/project-scope";
+import { buildTransferResult } from "models/transfer/project-scope";
 
 const { buildTransferQuantities } = responseProtheus.execute;
 

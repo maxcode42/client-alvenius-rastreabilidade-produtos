@@ -91,11 +91,12 @@ describe("adapters/api-protheus/response (projeto)", () => {
     });
 
     test("project é null sem PROJECT no topo e sem PROJECT_COD", async () => {
-      const { results, project } =
-        await responseProtheus.execute.parseTransfer({
+      const { results, project } = await responseProtheus.execute.parseTransfer(
+        {
           STATUS_LIST,
           OBJECTS: [rawTransfer({})],
-        });
+        },
+      );
 
       expect(project).toBeNull();
       expect(results[0].project).toBeNull();

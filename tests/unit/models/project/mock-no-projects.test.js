@@ -36,9 +36,13 @@ describe("mock Protheus | modo sem projetos", () => {
 
   describe("POST '/wsrastreio'", () => {
     test("Without QrCode.PROJECT_COD returns 400 in the body", async () => {
-      const { httpStatus, body } = await callRoute(handlers, "POST /wsrastreio", {
-        body: { QrCode: { COD: "SP1" } },
-      });
+      const { httpStatus, body } = await callRoute(
+        handlers,
+        "POST /wsrastreio",
+        {
+          body: { QrCode: { COD: "SP1" } },
+        },
+      );
 
       expect(httpStatus).toBe(200);
       expect(body).toEqual({
