@@ -67,6 +67,7 @@ async function fetchToExecute({
 
 async function createRegisterObject() {
   const objectDefaultRegister = {
+    projectId: projectFixtures.PROJECT_IDS.EXECUTION,
     spool: {
       codigo: "SP041500345003",
       descricao: "CARRETEL FS+FF 20POL X 6,35 X 2961MM 150 PSI",
@@ -107,12 +108,14 @@ async function createRegister({ token, data }) {
   return responseBody;
 }
 
-async function findRegister({ route, token, params }) {
-  // console.log(">>FIND REGISTER");
-  // console.log({ path: `/${route}/${params}`, params, token });
-
+async function findRegister({
+  route,
+  token,
+  params,
+  projectId = projectFixtures.PROJECT_IDS.EXECUTION,
+}) {
   const response = await fetchToExecute({
-    params: `/[${params}]`,
+    params: `/[${params}]?projectId=${encodeURIComponent(projectId)}`,
     path: `/api/v1/${route}`,
     method: "GET",
     token,
@@ -209,27 +212,11 @@ async function fetchProjects({ token } = {}) {
   return await fetchToExecute({ path: "/api/v1/project", token });
 }
 
-async function fetchProject({ token, id } = {}) {
-  return await fetchToExecute({
-    path: `/api/v1/project/${encodeURIComponent(id)}`,
-    token,
-  });
-}
-
-async function fetchProjectItems({ token, id } = {}) {
-  return await fetchToExecute({
-    path: `/api/v1/project/${encodeURIComponent(id)}/items`,
-    token,
-  });
-}
-
 const orchestrator = {
   projectFixtures,
   createProjectObject,
   createRegisterObjectWithProject,
   fetchProjects,
-  fetchProject,
-  fetchProjectItems,
   createRegisterObject,
   runPendingMigrations,
   waitForAllServices,

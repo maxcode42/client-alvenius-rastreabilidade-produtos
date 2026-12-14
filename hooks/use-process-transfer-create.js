@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { STATUS_CODE } from "types/status-code";
 import { PROCESS_FLOW } from "types/process-flow";
@@ -60,6 +60,9 @@ export function useProcessTransferCreate({
   const { showAlert, setIsOpen: setOpenAlert } = useAlert();
 
   const { activeProject } = useProject();
+  // Ref evita closure obsoleta em findOnByCode (registrado via setAction).
+  const projectIdRef = useRef(activeProject?.id);
+  projectIdRef.current = activeProject?.id;
   const [loading, setLoading] = useState(false);
   const [suppliers, setSuppliers] = useState(null);
   const [data, setData] = useState(initialData);
@@ -108,6 +111,7 @@ export function useProcessTransferCreate({
   async function findOnByCode({ code }) {
     const results = await api.execute[params].find({
       params: code,
+      projectId: projectIdRef.current,
     });
 
     return results?.data?.[0] ?? {};

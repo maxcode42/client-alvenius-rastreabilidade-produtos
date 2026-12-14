@@ -83,16 +83,19 @@ async function checkMockHasData(baseUrl) {
       return false;
     }
 
-    const dataResponse = await fetch(`${baseUrl}/wsrastreio/lista?sigla=CA`, {
-      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-    });
+    const dataResponse = await fetch(
+      `${baseUrl}/wsrastreio/lista?sigla=CA&project=PRJ-2026-0414`,
+      {
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      },
+    );
 
     if (!dataResponse.ok) {
       return false;
     }
 
     const payload = await dataResponse.json();
-    return Array.isArray(payload?.objects) && payload.objects.length > 0;
+    return Array.isArray(payload?.OBJECTS) && payload.OBJECTS.length > 0;
   } catch {
     return false;
   }

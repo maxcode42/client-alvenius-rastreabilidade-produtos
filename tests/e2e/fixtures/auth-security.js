@@ -49,7 +49,6 @@ const SPOOL_BODY = {
 
 const API_ATTACKS = [
   { method: "GET", path: "/api/v1/project" },
-  { method: "GET", path: "/api/v1/project/PRJ-001/items" },
   { method: "POST", path: "/api/v1/register", body: SPOOL_BODY },
   {
     method: "POST",

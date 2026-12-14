@@ -6,6 +6,7 @@
  * containers protheus-mock-1/2 (mesmo start-mock.js) e pelos testes Jest (orchestrator).
  */
 
+const { STATUS_CODE } = require("../../../types/status-code");
 const noProjects = require("./no-projects");
 
 const PROJECT_ID_PATTERN = /^[A-Za-z0-9._-]{1,30}$/;
@@ -20,17 +21,13 @@ const PROJECT_IDS = {
   COMPLETED: "PRJ-2026-0427",
   WITHOUT_SPOOLS: "PRJ-2026-0450",
   PLANNING: "PRJ-2026-0501",
-  /* find/items respondem HTTP 503 (Protheus indisponível) */
+  /* leituras por projeto respondem HTTP 503 (Protheus indisponível) */
   UNAVAILABLE: "PRJ-UNAVAILABLE",
 };
-
-/* Quando true, escrita sem `projeto` também falha com 400 (R1 estrita) */
-const REQUIRE_PROJECT_ON_WRITE = false;
 
 const PROJECTS = [
   {
     ID: "PRJ-2026-0414",
-    NUMERO: "0001",
     STATUS: "Execução",
     CODIGO: "PRJ-2026-0414",
     NOME: "Adutora Industrial Usina Paraná   ",
@@ -44,7 +41,6 @@ const PROJECTS = [
   },
   {
     ID: "PRJ-2026-0427",
-    NUMERO: "0002",
     STATUS: "Concluído",
     CODIGO: "PRJ-2026-0427",
     NOME: "Estação Elevatória Norte",
@@ -57,7 +53,6 @@ const PROJECTS = [
   },
   {
     ID: "PRJ-2026-0450",
-    NUMERO: "0003",
     STATUS: "Planejamento",
     CODIGO: "PRJ-2026-0450",
     NOME: "Reservatório Elevado Sul",
@@ -70,7 +65,6 @@ const PROJECTS = [
   },
   {
     ID: "PRJ-2026-0501",
-    NUMERO: "0004",
     STATUS: "Execução",
     CODIGO: "PRJ-2026-0501",
     NOME: "Linha de Recalque Leste",
@@ -88,7 +82,6 @@ const PROJECTS = [
    */
   {
     ID: "PRJ-VAZIO",
-    NUMERO: "0005",
     STATUS: "Planejamento",
     CODIGO: "PRJ-VAZIO",
     NOME: "Projeto Vazio",
@@ -101,146 +94,76 @@ const PROJECTS = [
   },
 ];
 
-/* Itens vinculados (project/items): PROJETO = ID (string); DTFIM vazio = em trânsito */
-function buildItem(code, projectId, dateEnd = "") {
-  return {
-    CODIGO: code,
-    DESCRI: `Spool ${code.trim()}`,
-    STATUS: dateEnd ? "FI" : "EX",
-    DTINI: "2026-08-21",
-    DTFIM: dateEnd,
-    PROJETO: projectId,
-  };
-}
-
-const PROJECT_ITEMS = {
-  "PRJ-2026-0414": [
-    buildItem("SP041400049028 ", "PRJ-2026-0414"),
-    buildItem("SP041400049029 ", "PRJ-2026-0414"),
-    buildItem("SP041400049030 ", "PRJ-2026-0414"),
-    buildItem("SP041400049031 ", "PRJ-2026-0414", "2026-09-10"),
-    buildItem("SP041400049032 ", "PRJ-2026-0414", "2026-09-12"),
-    buildItem("SP041400049033 ", "PRJ-2026-0414"),
-    buildItem("SP041400049034 ", "PRJ-2026-0414", "2026-09-14"),
-    buildItem("SP041400049035 ", "PRJ-2026-0414", "2026-09-15"),
-  ],
-  "PRJ-2026-0427": [
-    buildItem("SP042700000001 ", "PRJ-2026-0427", "2026-05-02"),
-    buildItem("SP042700000002 ", "PRJ-2026-0427", "2026-05-03"),
-    buildItem("SP042700000003 ", "PRJ-2026-0427"),
-    buildItem("SP042700000004 ", "PRJ-2026-0427", "2026-05-04"),
-  ],
-  "PRJ-2026-0450": [],
-  "PRJ-VAZIO": [],
-  "PRJ-2026-0501": [
-    buildItem("SP050100000001 ", "PRJ-2026-0501"),
-    buildItem("SP050100000002 ", "PRJ-2026-0501"),
-    buildItem("SP050100000003 ", "PRJ-2026-0501", "2026-09-20"),
-    buildItem("SP050100000004 ", "PRJ-2026-0501", "2026-09-21"),
-  ],
-};
-
-/* Mesma regra do domínio: concluído = DTFIM preenchido (contrato 4.3) */
-function countItems(objects = []) {
-  const completed = objects.filter((o) => String(o?.DTFIM ?? "").trim()).length;
-
-  return {
-    inTransit: objects.length - completed,
-    completed,
-    total: objects.length,
-  };
-}
-
-/* Transferência: vínculo dos itens do mock existente (CODIGO) a projetos */
-const TRANSFER_PROJECT_BY_CODE = {
-  "000001": { id: "PRJ-2026-0414", dateEnd: "" },
-  "000002": { id: "PRJ-2026-0414", dateEnd: "2026-09-10" },
-  "000003": { id: "PRJ-2026-0427", dateEnd: "" },
-  "000004": { id: "PRJ-2026-0414", dateEnd: "2026-08-20" },
-  "000005": { id: "PRJ-2026-0427", dateEnd: "" },
-};
-
 function findProject(id) {
   return PROJECTS.find((project) => project.ID === id) || null;
 }
 
-/*
- * Anexa PROJETO {id,nome} aos itens de transferência (sempre) e, quando
- * `projeto` é informado, filtra por ele (R4) e aplica o DTFIM do cenário.
- */
-function applyProjectToTransfer(data, projectId) {
-  if (projectId && noProjects.enabled()) return { ...data, objects: [] };
+/* PROJECT { COD, NOME } do topo das respostas de leitura (ADR 011) */
+function buildProjectHeader(project) {
+  return { COD: project.ID, NOME: project.NOME.trim() };
+}
 
-  const objects = (data?.objects ?? []).map((item) => {
-    const link = TRANSFER_PROJECT_BY_CODE[String(item.CODIGO).trim()];
-    const project = link
-      ? findProject(link.id)
-      : findProject(item?.PROJETO?.id);
-
-    if (!project) return item;
-
-    if (!link) {
-      return {
-        ...item,
-        PROJETO: { id: project.ID, nome: project.NOME.trim() },
-      };
-    }
-
-    return {
-      ...item,
-      ...(projectId ? { DTFIM: link.dateEnd } : {}),
-      PROJETO: { id: project.ID, nome: project.NOME.trim() },
-    };
-  });
-
+function projectError(status, message) {
   return {
-    ...data,
-    objects: projectId
-      ? objects.filter((item) => item?.PROJETO?.id === projectId)
-      : objects,
+    httpStatus: STATUS_CODE.SUCCESS,
+    body: { STATUS_CODE: status, MESSAGE: message },
   };
 }
 
-/* Validação do `projeto` em escrita: retorna corpo de erro ou null */
-function validateWriteProject(projectId, hasKey) {
-  if (!hasKey && !REQUIRE_PROJECT_ON_WRITE) return null;
-
+/*
+ * Valida o `project` (query/body) de uma rota que o exige. Retorna
+ * { httpStatus, body } de erro ou null quando válido. O Protheus responde
+ * erros de projeto em HTTP 200 com STATUS_CODE no corpo (contrato v2).
+ * `readMode` aplica os modos de preview (sem projetos / indisponível).
+ */
+function checkProject(projectId, { readMode = false } = {}) {
   if (projectId === undefined || projectId === null || projectId === "") {
-    return {
-      status: "BadRequest",
-      status_code: 400,
-      message: "Projeto ativo não informado",
-    };
+    return projectError(400, "Projeto ativo não informado");
   }
 
   if (!isValidProjectId(projectId)) {
+    return projectError(400, "Projeto inválido");
+  }
+
+  if (readMode && projectId === PROJECT_IDS.UNAVAILABLE) {
     return {
-      status: "BadRequest",
-      status_code: 400,
-      message: "Projeto inválido",
+      httpStatus: STATUS_CODE.SERVICE_UNAVAILABLE,
+      body: {
+        STATUS_CODE: STATUS_CODE.SERVICE_UNAVAILABLE,
+        MESSAGE: "Serviço indisponível",
+      },
     };
   }
 
-  if (!findProject(projectId)) {
-    return {
-      status: "NotFound",
-      status_code: 404,
-      message: "Projeto não encontrado",
-    };
+  if ((readMode && noProjects.enabled()) || !findProject(projectId)) {
+    return projectError(404, "Projeto não encontrado");
   }
 
   return null;
 }
 
+/*
+ * Resposta de leitura por projeto: PROJECT no topo e somente os itens cujo
+ * PROJECT_COD é o projeto pedido (o filtro é do Protheus, não da aplicação).
+ */
+function buildProjectResponse(data, projectId) {
+  const project = findProject(projectId);
+
+  return {
+    PROJECT: buildProjectHeader(project),
+    ...data,
+    OBJECTS: (data?.OBJECTS ?? []).filter(
+      (item) => item?.PROJECT_COD === projectId,
+    ),
+  };
+}
+
 module.exports = {
   PROJECT_IDS,
   PROJECTS,
-  PROJECT_ITEMS,
-  REQUIRE_PROJECT_ON_WRITE,
-  TRANSFER_PROJECT_BY_CODE,
-  applyProjectToTransfer,
-  countItems,
+  buildProjectHeader,
+  buildProjectResponse,
+  checkProject,
   findProject,
   isValidProjectId,
-  validateWriteProject,
 };

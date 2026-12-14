@@ -35,7 +35,7 @@ describe("GET '/api/v1/coating'", () => {
         map: true,
       })[process.env.COOKIE_NAME]?.value;
 
-      PATH_URL = "/api/v1/coating";
+      PATH_URL = "/api/v1/coating?projectId=PRJ-2026-0414";
 
       const response = await orchestrator.fetchToExecute({
         path: PATH_URL,

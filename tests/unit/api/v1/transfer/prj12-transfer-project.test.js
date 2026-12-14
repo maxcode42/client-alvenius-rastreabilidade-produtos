@@ -59,14 +59,13 @@ beforeEach(() => {
 });
 
 describe("PRJ-12 | GET transfer/process/[params] por projeto", () => {
-  test("repassa projectId ao Protheus e retorna só itens do projeto com counters", async () => {
+  test("repassa projectId ao Protheus e retorna os itens do projeto sem filtrar, com counters", async () => {
     apiProtheus.execute.transfer.process.read.mockResolvedValue({
       STATUS_LIST,
-      objects: [
+      PROJECT: { COD: PROJECT_ID, NOME: "Nome" },
+      OBJECTS: [
         buildRawTransfer("T1", PROJECT_ID),
         buildRawTransfer("T2", PROJECT_ID, "NF"),
-        buildRawTransfer("T3", OTHER_ID),
-        buildRawTransfer("T4", null),
       ],
     });
 
@@ -92,7 +91,32 @@ describe("PRJ-12 | GET transfer/process/[params] por projeto", () => {
 
     expect(response.status).toBe(400);
     expect(body.name).toBe("ValidationError");
+    expect(body.message).toBe("Identificador de projeto inválido.");
     expect(apiProtheus.execute.transfer.process.read).not.toHaveBeenCalled();
+  });
+
+  test("sem projectId retorna 400 'Projeto ativo não informado'", async () => {
+    const { response, body } = await call(PROCESS, {
+      query: { params: "CA" },
+    });
+
+    expect(response.status).toBe(400);
+    expect(body.message).toBe("Projeto ativo não informado");
+    expect(apiProtheus.execute.transfer.process.read).not.toHaveBeenCalled();
+  });
+
+  test("PROJECT divergente do solicitado retorna 500", async () => {
+    apiProtheus.execute.transfer.process.read.mockResolvedValue({
+      STATUS_LIST,
+      PROJECT: { COD: OTHER_ID, NOME: "Outro" },
+      OBJECTS: [],
+    });
+
+    const { response } = await call(PROCESS, {
+      query: { params: "CA", projectId: PROJECT_ID },
+    });
+
+    expect(response.status).toBe(STATUS_CODE.SERVER_ERROR);
   });
 });
 
@@ -105,22 +129,27 @@ describe("PRJ-12 | POST transfer/process/[params] por projeto", () => {
     third: "S",
   };
 
-  test("envia projeto no corpo do Protheus", async () => {
+  test("repassa projectId ao provider (que envia project no corpo)", async () => {
     apiProtheus.execute.transfer.process.create.mockResolvedValue({
-      status_code: 201,
+      STATUS_CODE: 201,
+      MESSAGE: "Registro importado com sucesso",
     });
 
-    const { response } = await call(PROCESS, {
+    const { response, body } = await call(PROCESS, {
       method: "POST",
       query: { params: "CA" },
       body: { ...input, projectId: PROJECT_ID },
     });
 
-    const { data } =
-      apiProtheus.execute.transfer.process.create.mock.calls[0][0];
+    const call0 = apiProtheus.execute.transfer.process.create.mock.calls[0][0];
 
-    expect(data.projeto).toBe(PROJECT_ID);
+    expect(call0.projectId).toBe(PROJECT_ID);
+    expect(call0.data).not.toHaveProperty("projeto");
     expect(response.status).toBe(STATUS_CODE.CREATE);
+    expect(body).toEqual({
+      status_code: 201,
+      message: "Registro importado com sucesso",
+    });
   });
 
   test("sem projectId retorna 400 sem chamar o Protheus (R1)", async () => {
@@ -137,13 +166,11 @@ describe("PRJ-12 | POST transfer/process/[params] por projeto", () => {
 });
 
 describe("PRJ-12 | transfer/component por projeto", () => {
-  test("GET repassa projectId e retorna só itens do projeto com counters", async () => {
+  test("GET repassa projectId e retorna os itens do projeto com counters", async () => {
     apiProtheus.execute.transfer.component.read.mockResolvedValue({
       STATUS_LIST,
-      objects: [
-        buildRawTransfer("C1", PROJECT_ID),
-        buildRawTransfer("C2", OTHER_ID),
-      ],
+      PROJECT: { COD: PROJECT_ID, NOME: "Nome" },
+      OBJECTS: [buildRawTransfer("C1", PROJECT_ID)],
     });
 
     const { body } = await call(COMPONENT, {
@@ -170,9 +197,10 @@ describe("PRJ-12 | transfer/component por projeto", () => {
     ).not.toHaveBeenCalled();
   });
 
-  test("POST com projectId envia projeto no corpo", async () => {
+  test("POST com projectId repassa projectId e não envia projeto no data", async () => {
     apiProtheus.execute.transfer.component.create.mockResolvedValue({
-      status_code: 201,
+      STATUS_CODE: 201,
+      MESSAGE: "ok",
     });
 
     await call(COMPONENT, {
@@ -180,9 +208,10 @@ describe("PRJ-12 | transfer/component por projeto", () => {
       body: { itens: [], projectId: PROJECT_ID },
     });
 
-    const { data } =
+    const call0 =
       apiProtheus.execute.transfer.component.create.mock.calls[0][0];
 
-    expect(data.projeto).toBe(PROJECT_ID);
+    expect(call0.projectId).toBe(PROJECT_ID);
+    expect(call0.data).not.toHaveProperty("projeto");
   });
 });

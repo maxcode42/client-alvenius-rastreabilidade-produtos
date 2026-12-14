@@ -14,14 +14,14 @@ export function buildSession(overrides = {}) {
   };
 }
 
-/* Transferência crua no formato Protheus; projectId falsy omite PROJETO */
+/* Transferência crua no formato Protheus v2; projectId falsy omite PROJECT_COD */
 export function buildRawTransfer(code, projectId, sigla = "SC") {
   return {
     CODIGO: code,
     SIGLA: sigla,
     SPOOLS: ["SP1"],
     DTFIM: "",
-    ...(projectId ? { PROJETO: { id: projectId, nome: "Nome" } } : {}),
+    ...(projectId ? { PROJECT_COD: projectId } : {}),
   };
 }
 

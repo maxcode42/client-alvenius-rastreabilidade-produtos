@@ -3,10 +3,22 @@ import { InternalServerError, ValidationError } from "infra/errors";
 import { isValidProjectId } from "util/project";
 
 export function assertValidProjectId(projectId) {
+  if (
+    projectId === undefined ||
+    projectId === null ||
+    String(projectId).trim() === ""
+  ) {
+    throw new ValidationError({
+      message: "Projeto ativo não informado",
+      action: "Selecione um projeto e tente novamente.",
+    });
+  }
+
   if (!isValidProjectId(projectId)) {
     throw new ValidationError({
-      message: "Projeto ativo não informado ou inválido.",
-      action: "Selecione um projeto válido e tente novamente.",
+      message: "Identificador de projeto inválido.",
+      action:
+        "Informe um id com até 30 caracteres usando letras, números, ponto, hífen ou sublinhado.",
     });
   }
 }

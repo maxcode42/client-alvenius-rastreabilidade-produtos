@@ -35,6 +35,7 @@ describe("POST '/api/v1/coating'", () => {
       const objectRegister = {
         codigo: findRegister.codigo,
         status: PROCESS_STATUS.acronym.executando,
+        projectId: "PRJ-2026-0414",
         processo: PROCESS_FLOW.route.coating.acronym,
         conformidade: "N",
         reversivel: "N",
@@ -94,6 +95,7 @@ describe("POST '/api/v1/coating'", () => {
       const objectRegister = {
         codigo: findRegister.codigo,
         status: PROCESS_STATUS.acronym.executando,
+        projectId: "PRJ-2026-0414",
         processo: "IV", // INVALID PROCESS
         conformidade: "N",
         reversivel: "N",
@@ -112,10 +114,9 @@ describe("POST '/api/v1/coating'", () => {
 
       expect(responseBody).toEqual({
         name: "NotFoundError",
-        action: "Contate suporte tecnico.",
+        action: "Verifique se os dados enviados estão corretos ou cadastrado.",
         status_code: STATUS_CODE.NOT_FOUND,
-        message:
-          "Ocorreu error interno na API Protheus. Entre em contato com suporte.",
+        message: "PROTHEUS API => ERROR ao criar registro",
       });
     });
   });

@@ -35,7 +35,7 @@ describe("GET '/api/v1/boilermaking'", () => {
         map: true,
       })[process.env.COOKIE_NAME]?.value;
 
-      PATH_URL = "/api/v1/boilermaking";
+      PATH_URL = "/api/v1/boilermaking?projectId=PRJ-2026-0414";
 
       const response = await orchestrator.fetchToExecute({
         path: PATH_URL,

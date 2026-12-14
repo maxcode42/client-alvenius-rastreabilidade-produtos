@@ -50,10 +50,12 @@ describe("GET '/api/v1/supplier'", () => {
 
       expect(typeof responseBody).toBe("object");
       expect(Array.isArray(responseBody)).toBe(true);
-      expect(
-        responseBody.length === 0 ||
-          responseBody.some((i) => i.boolikings === "S"),
-      ).toBe(true);
+      expect(responseBody.length).toBeGreaterThan(0);
+      expect(Object.keys(responseBody[0]).sort()).toEqual([
+        "code",
+        "name",
+        "store",
+      ]);
 
       // VALIDA CACHE NAVEGADOR ESTÁ DESATIVADO
       const cacheControl = response.headers.get("Cache-control");
@@ -111,10 +113,12 @@ describe("GET '/api/v1/supplier'", () => {
 
       expect(typeof responseBody).toBe("object");
       expect(Array.isArray(responseBody)).toBe(true);
-      expect(
-        responseBody.length === 0 ||
-          responseBody.some((i) => i.coating === "S"),
-      ).toBe(true);
+      expect(responseBody.length).toBeGreaterThan(0);
+      expect(Object.keys(responseBody[0]).sort()).toEqual([
+        "code",
+        "name",
+        "store",
+      ]);
 
       // VALIDA CACHE NAVEGADOR ESTÁ DESATIVADO
       const cacheControl = response.headers.get("Cache-control");
@@ -172,10 +176,12 @@ describe("GET '/api/v1/supplier'", () => {
 
       expect(typeof responseBody).toBe("object");
       expect(Array.isArray(responseBody)).toBe(true);
-      expect(
-        responseBody.length === 0 ||
-          responseBody.some((i) => i.painting === "S"),
-      ).toBe(true);
+      expect(responseBody.length).toBeGreaterThan(0);
+      expect(Object.keys(responseBody[0]).sort()).toEqual([
+        "code",
+        "name",
+        "store",
+      ]);
 
       // VALIDA CACHE NAVEGADOR ESTÁ DESATIVADO
       const cacheControl = response.headers.get("Cache-control");

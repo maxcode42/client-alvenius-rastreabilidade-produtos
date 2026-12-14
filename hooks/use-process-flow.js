@@ -38,6 +38,9 @@ export function useProcessFlow({ route }) {
   const { activeProject, hydrated } = useProject();
   const projectId = activeProject?.id;
   const lastProjectId = useRef(projectId);
+  // Ref evita closure obsoleta em findOnByCode (registrado via setAction com deps []).
+  const projectIdRef = useRef(projectId);
+  projectIdRef.current = projectId;
 
   const [itensFiltered, setItensFiltered] = useState(null);
   const [quantities, setQuantities] = useState(null);
@@ -77,7 +80,10 @@ export function useProcessFlow({ route }) {
   }
 
   async function findOnByCode({ code }) {
-    const results = await api.execute[route].find({ params: code });
+    const results = await api.execute[route].find({
+      params: code,
+      projectId: projectIdRef.current,
+    });
 
     return results?.data?.[0] ?? {};
   }
@@ -99,6 +105,7 @@ export function useProcessFlow({ route }) {
 
     await api.execute[route].create({
       data: objectData,
+      projectId: projectIdRef.current,
     });
 
     resetDataDefault();

@@ -18,10 +18,18 @@ const PROJECT_PATH = "wsrastreio/project";
 const NO_RETRY = { retryOnFailure: false };
 
 function requireProject(projectId) {
+  if (projectId === undefined || projectId === null || projectId === "") {
+    throw new ValidationError({
+      message: "Projeto ativo não informado",
+      action: "Selecione um projeto e tente novamente.",
+    });
+  }
+
   if (!isValidProjectId(projectId)) {
     throw new ValidationError({
-      message: "Projeto ativo não informado ou inválido.",
-      action: "Selecione um projeto válido e tente novamente.",
+      message: "Identificador de projeto inválido.",
+      action:
+        "Informe um id com até 30 caracteres usando letras, números, ponto, hífen ou sublinhado.",
     });
   }
 
@@ -37,7 +45,7 @@ function withProject(path, projectId) {
 }
 
 function withProjectBody(data, projectId) {
-  return { ...data, projeto: requireProject(projectId) };
+  return { ...data, project: requireProject(projectId) };
 }
 
 function buildProcessStage(acronym) {
@@ -185,13 +193,21 @@ async function handlerResponse(response, protheusStatusAPI) {
     if (response.status === STATUS_CODE.BAD_REQUEST) {
       const body = await response.json?.().catch(() => null);
       throw new ValidationError({
-        message: `PROTHEUS API => ${body?.message ?? "Requisição inválida."}`,
+        message: `PROTHEUS API => ${body?.MESSAGE ?? "Requisição inválida."}`,
         action: "Verifique se o projeto informado é válido.",
       });
     }
 
     if (response.status === STATUS_CODE.NOT_ALLOWED) {
-      return { objects: [] };
+      return { OBJECTS: [] };
+    }
+
+    if (response.status === STATUS_CODE.NOT_FOUND) {
+      const body = await response.json?.().catch(() => null);
+      throw new NotFoundError({
+        message: `PROTHEUS API => ${body?.MESSAGE ?? "Registro não encontrado."}`,
+        action: "Verifique se os dados enviados estão corretos ou cadastrado.",
+      });
     }
 
     if (
@@ -216,33 +232,33 @@ async function handlerResponse(response, protheusStatusAPI) {
 
     const responseBody = await response?.json();
 
-    if (Number(responseBody?.status_code) === STATUS_CODE.UNAUTHORIZED) {
+    if (Number(responseBody?.STATUS_CODE) === STATUS_CODE.UNAUTHORIZED) {
       throw new UnauthorizedError({
-        message: `PROTHEUS API => ${responseBody?.message}`,
+        message: `PROTHEUS API => ${responseBody?.MESSAGE}`,
         action: "Verifique se os dados de login enviados estão corretos.",
       });
     }
 
-    if (Number(responseBody?.status_code) === STATUS_CODE.BAD_REQUEST) {
+    if (Number(responseBody?.STATUS_CODE) === STATUS_CODE.BAD_REQUEST) {
       throw new ValidationError({
-        message: `PROTHEUS API => ${responseBody?.message}`,
+        message: `PROTHEUS API => ${responseBody?.MESSAGE}`,
         action: "Verifique se o projeto informado é válido.",
       });
     }
 
-    if (Number(responseBody?.status_code) === STATUS_CODE.NOT_FOUND) {
+    if (Number(responseBody?.STATUS_CODE) === STATUS_CODE.NOT_FOUND) {
       throw new NotFoundError({
-        message: `PROTHEUS API => ${responseBody?.message}`,
+        message: `PROTHEUS API => ${responseBody?.MESSAGE}`,
         action: "Verifique se os dados enviados estão corretos ou cadastrado.",
       });
     }
 
     if (
-      Number(responseBody?.status_code) === STATUS_CODE.SERVER_ERROR ||
-      Number(responseBody?.code) === STATUS_CODE.SERVER_ERROR
+      Number(responseBody?.STATUS_CODE) === STATUS_CODE.SERVER_ERROR ||
+      Number(responseBody?.CODE) === STATUS_CODE.SERVER_ERROR
     ) {
       throw new InternalServerError({
-        message: `PROTHEUS API => ${responseBody?.message}`,
+        message: `PROTHEUS API => ${responseBody?.MESSAGE}`,
         action:
           "Ocorreu erro no servidor de API do Protheus, entre contato suporte.",
       });
@@ -250,21 +266,8 @@ async function handlerResponse(response, protheusStatusAPI) {
 
     //FOI RECOMENDADO RETORNO DE UM ARRAY VAZIO,
     //mas equipe interna definiu esse retorno JSON de ERROR
-    if (Number(responseBody?.status_code) === STATUS_CODE.NOT_ALLOWED) {
-      return { objects: [] };
-    }
-
-    if (Number(responseBody?.status_code) === STATUS_CODE.CREATE) {
-      const responseBodyDefault = {
-        status_code: Number(responseBody?.status_code),
-        message: responseBody?.message,
-      };
-
-      if (responseBody?.PROJECT !== undefined) {
-        responseBodyDefault.PROJECT = responseBody.PROJECT;
-      }
-
-      return responseBodyDefault;
+    if (Number(responseBody?.STATUS_CODE) === STATUS_CODE.NOT_ALLOWED) {
+      return { OBJECTS: [] };
     }
 
     return responseBody;
@@ -343,24 +346,6 @@ const execute = {
     list: async ({ tokenProtheus }) => {
       return await handleSend(
         PROJECT_PATH,
-        "GET",
-        null,
-        tokenProtheus,
-        NO_RETRY,
-      );
-    },
-    find: async ({ tokenProtheus, params, projectId }) => {
-      return await handleSend(
-        `${PROJECT_PATH}?id=${encodeURIComponent(projectId ?? params)}`,
-        "GET",
-        null,
-        tokenProtheus,
-        NO_RETRY,
-      );
-    },
-    items: async ({ tokenProtheus, params, projectId }) => {
-      return await handleSend(
-        `${PROJECT_PATH}/items?id=${encodeURIComponent(projectId ?? params)}`,
         "GET",
         null,
         tokenProtheus,

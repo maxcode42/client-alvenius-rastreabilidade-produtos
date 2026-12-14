@@ -56,8 +56,8 @@ describe("PRJ-15 | use-process-register com projeto ativo (R1)", () => {
       data: {
         spool: mockQRCode.currentSpool,
         itens: mockQRCode.itens,
-        projectId: PROJECT_A.id,
       },
+      projectId: PROJECT_A.id,
     });
   });
 
