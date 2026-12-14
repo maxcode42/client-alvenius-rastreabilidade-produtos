@@ -1,4 +1,4 @@
-import { ValidationError } from "infra/errors";
+import { InternalServerError, ValidationError } from "infra/errors";
 import apiProtheus from "infra/provider/api-protheus";
 import { buildRawTransfer } from "tests/helpers/domain-fixtures";
 
@@ -45,15 +45,24 @@ describe("projeto nos models existentes", () => {
   });
 
   describe("register.create (R1)", () => {
-    test("envia o projectId como QrCode.PROJETO", async () => {
+    test("envia o projectId como QrCode.PROJECT_COD", async () => {
       apiProtheus.execute.register.create.mockResolvedValue({
-        status_code: 201,
+        STATUS_CODE: 201,
+        MESSAGE: "Registro importado com sucesso",
       });
 
-      await register.create({ ...registerInput, projectId: PROJECT_ID }, TOKEN);
+      const result = await register.create(
+        { ...registerInput, projectId: PROJECT_ID },
+        TOKEN,
+      );
 
       const { data } = apiProtheus.execute.register.create.mock.calls[0][0];
-      expect(data.QrCode.PROJETO).toBe(PROJECT_ID);
+      expect(data.QrCode.PROJECT_COD).toBe(PROJECT_ID);
+      expect(data.QrCode).not.toHaveProperty("PROJETO");
+      expect(result).toEqual({
+        status_code: 201,
+        message: "Registro importado com sucesso",
+      });
     });
 
     test.each([undefined, null, "", "  ", "a b", "x".repeat(31)])(
@@ -72,7 +81,7 @@ describe("projeto nos models existentes", () => {
     test("findAll repassa projectId ao provider", async () => {
       apiProtheus.execute.transfer.process.read.mockResolvedValue({
         STATUS_LIST,
-        objects: [],
+        OBJECTS: [],
       });
 
       await transferProcess.findAll(TOKEN, "CA", PROJECT_ID);
@@ -84,19 +93,19 @@ describe("projeto nos models existentes", () => {
       });
     });
 
-    test("findAll não retorna itens de outro projeto e calcula contadores", async () => {
+    test("findAll não filtra no Next e calcula contadores sobre o retorno do Protheus", async () => {
       apiProtheus.execute.transfer.process.read.mockResolvedValue({
         STATUS_LIST,
-        objects: [
+        PROJECT: { COD: PROJECT_ID, NOME: "Adutora" },
+        OBJECTS: [
           buildRawTransfer("T1", PROJECT_ID),
           buildRawTransfer("T2", PROJECT_ID, "NF"),
-          buildRawTransfer("T3", OTHER_ID),
-          buildRawTransfer("T4", null),
         ],
       });
 
       const result = await transferProcess.findAll(TOKEN, "CA", PROJECT_ID);
 
+      expect(result.project).toEqual({ id: PROJECT_ID, name: "Adutora" });
       expect(result.results.map((item) => item.code)).toEqual(["T1", "T2"]);
       expect(result.counters).toEqual({
         inTransit: 1,
@@ -105,18 +114,43 @@ describe("projeto nos models existentes", () => {
       });
     });
 
-    test("findAll com id inválido lança ValidationError sem chamar o Protheus", async () => {
-      await expect(
-        transferProcess.findAll(TOKEN, "CA", "a b"),
-      ).rejects.toBeInstanceOf(ValidationError);
+    test("findAll com PROJECT diferente do solicitado lança InternalServerError", async () => {
+      apiProtheus.execute.transfer.process.read.mockResolvedValue({
+        STATUS_LIST,
+        PROJECT: { COD: OTHER_ID, NOME: "Outro" },
+        OBJECTS: [],
+      });
 
-      expect(apiProtheus.execute.transfer.process.read).not.toHaveBeenCalled();
+      await expect(
+        transferProcess.findAll(TOKEN, "CA", PROJECT_ID),
+      ).rejects.toBeInstanceOf(InternalServerError);
     });
 
-    test("create envia projeto no corpo", async () => {
-      apiProtheus.execute.transfer.process.create.mockResolvedValue({});
+    test.each([
+      [undefined, "Projeto ativo não informado"],
+      ["a b", "Identificador de projeto inválido."],
+    ])(
+      "findAll com projectId %p lança ValidationError sem chamar o Protheus",
+      async (projectId, message) => {
+        const error = await transferProcess
+          .findAll(TOKEN, "CA", projectId)
+          .catch((e) => e);
 
-      await transferProcess.create(
+        expect(error).toBeInstanceOf(ValidationError);
+        expect(error.message).toBe(message);
+        expect(
+          apiProtheus.execute.transfer.process.read,
+        ).not.toHaveBeenCalled();
+      },
+    );
+
+    test("create repassa projectId ao provider fora do corpo", async () => {
+      apiProtheus.execute.transfer.process.create.mockResolvedValue({
+        STATUS_CODE: 201,
+        MESSAGE: "ok",
+      });
+
+      const result = await transferProcess.create(
         TOKEN,
         {
           spools: ["SP1"],
@@ -129,9 +163,10 @@ describe("projeto nos models existentes", () => {
         "CA",
       );
 
-      const { data } =
-        apiProtheus.execute.transfer.process.create.mock.calls[0][0];
-      expect(data.projeto).toBe(PROJECT_ID);
+      const call = apiProtheus.execute.transfer.process.create.mock.calls[0][0];
+      expect(call.projectId).toBe(PROJECT_ID);
+      expect(call.data).not.toHaveProperty("projeto");
+      expect(result).toEqual({ status_code: 201, message: "ok" });
     });
 
     test("create sem projeto lança ValidationError sem chamar o Protheus", async () => {
@@ -146,13 +181,11 @@ describe("projeto nos models existentes", () => {
   });
 
   describe("transfer/component", () => {
-    test("findAll repassa projectId e filtra pelo projeto", async () => {
+    test("findAll repassa projectId e não filtra no Next", async () => {
       apiProtheus.execute.transfer.component.read.mockResolvedValue({
         STATUS_LIST,
-        objects: [
-          buildRawTransfer("C1", PROJECT_ID),
-          buildRawTransfer("C2", OTHER_ID),
-        ],
+        PROJECT: { COD: PROJECT_ID, NOME: "Adutora" },
+        OBJECTS: [buildRawTransfer("C1", PROJECT_ID)],
       });
 
       const result = await transferComponent.findAll(TOKEN, PROJECT_ID);
@@ -165,8 +198,11 @@ describe("projeto nos models existentes", () => {
       expect(result.counters.total).toBe(1);
     });
 
-    test("create envia projeto e sem projeto lança ValidationError", async () => {
-      apiProtheus.execute.transfer.component.create.mockResolvedValue({});
+    test("create repassa projectId fora do corpo e sem projeto lança ValidationError", async () => {
+      apiProtheus.execute.transfer.component.create.mockResolvedValue({
+        STATUS_CODE: 201,
+        MESSAGE: "ok",
+      });
 
       await transferComponent.create(
         TOKEN,
@@ -174,9 +210,10 @@ describe("projeto nos models existentes", () => {
         "CA",
       );
 
-      const { data } =
+      const call =
         apiProtheus.execute.transfer.component.create.mock.calls[0][0];
-      expect(data.projeto).toBe(PROJECT_ID);
+      expect(call.projectId).toBe(PROJECT_ID);
+      expect(call.data).not.toHaveProperty("projeto");
 
       apiProtheus.execute.transfer.component.create.mockClear();
 

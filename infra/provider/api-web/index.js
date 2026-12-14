@@ -92,24 +92,31 @@ const execute = {
         null,
       );
     },
-    create: async ({ data }) => {
+    create: async ({ data, projectId }) => {
       return await handleSend(
         PROCESS_FLOW.route.boilermaking.name,
         "POST",
-        data,
+        withProjectId(data, projectId),
       );
     },
-    find: async ({ params }) => {
+    find: async ({ params, projectId }) => {
       return await handleSend(
-        `${PROCESS_FLOW.route.boilermaking.name}/${params}`,
+        withProjectQuery(
+          `${PROCESS_FLOW.route.boilermaking.name}/${params}`,
+          projectId,
+        ),
         "GET",
         null,
       );
     },
   },
   component: {
-    find: async ({ params }) => {
-      return await handleSend(`${"component"}/${params}`, "GET", null);
+    find: async ({ params, projectId }) => {
+      return await handleSend(
+        withProjectQuery(`${"component"}/${params}`, projectId),
+        "GET",
+        null,
+      );
     },
   },
   coating: {
@@ -120,12 +127,19 @@ const execute = {
         null,
       );
     },
-    create: async ({ data }) => {
-      return await handleSend(PROCESS_FLOW.route.coating.name, "POST", data);
-    },
-    find: async ({ params }) => {
+    create: async ({ data, projectId }) => {
       return await handleSend(
-        `${PROCESS_FLOW.route.coating.name}/${params}`,
+        PROCESS_FLOW.route.coating.name,
+        "POST",
+        withProjectId(data, projectId),
+      );
+    },
+    find: async ({ params, projectId }) => {
+      return await handleSend(
+        withProjectQuery(
+          `${PROCESS_FLOW.route.coating.name}/${params}`,
+          projectId,
+        ),
         "GET",
         null,
       );
@@ -139,12 +153,19 @@ const execute = {
         null,
       );
     },
-    create: async ({ data }) => {
-      return await handleSend(PROCESS_FLOW.route.painting.name, "POST", data);
-    },
-    find: async ({ params }) => {
+    create: async ({ data, projectId }) => {
       return await handleSend(
-        `${PROCESS_FLOW.route.painting.name}/${params}`,
+        PROCESS_FLOW.route.painting.name,
+        "POST",
+        withProjectId(data, projectId),
+      );
+    },
+    find: async ({ params, projectId }) => {
+      return await handleSend(
+        withProjectQuery(
+          `${PROCESS_FLOW.route.painting.name}/${params}`,
+          projectId,
+        ),
         "GET",
         null,
       );
@@ -153,20 +174,6 @@ const execute = {
   project: {
     read: async () => {
       return await handleSend("project", "GET", null);
-    },
-    find: async ({ params }) => {
-      return await handleSend(
-        `project/${encodeURIComponent(params)}`,
-        "GET",
-        null,
-      );
-    },
-    items: async ({ params }) => {
-      return await handleSend(
-        `project/${encodeURIComponent(params)}/items`,
-        "GET",
-        null,
-      );
     },
   },
   supplier: {

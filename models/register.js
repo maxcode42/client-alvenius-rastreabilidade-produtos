@@ -1,3 +1,4 @@
+import responseProtheus from "adapters/api-protheus/response";
 import apiProtheus from "infra/provider/api-protheus";
 import { assertValidProjectId } from "models/transfer/project-scope";
 
@@ -35,7 +36,7 @@ async function create(registerInputValues, tokenProtheus) {
 
   const registerObject = {
     QrCode: {
-      PROJETO: registerInputValues.projectId,
+      PROJECT_COD: registerInputValues.projectId,
       SPOOL: String(normalizeAlphanumeric(registerInputValues?.spool?.codigo)),
       DESC: String(normalizedText(registerInputValues?.spool?.descricao)),
       Componentes: componentes,
@@ -47,7 +48,7 @@ async function create(registerInputValues, tokenProtheus) {
     tokenProtheus,
   });
 
-  return result;
+  return responseProtheus.execute.parseEnvelope(result);
 }
 
 const register = {

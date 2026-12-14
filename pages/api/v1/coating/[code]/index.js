@@ -21,6 +21,7 @@ async function getHandler(req, res) {
   const results = await coating.findOnByCode(
     sessionObject.token_protheus,
     code,
+    req.query?.projectId,
   );
 
   await controller.setSessionCookie(res, sessionObject.token);

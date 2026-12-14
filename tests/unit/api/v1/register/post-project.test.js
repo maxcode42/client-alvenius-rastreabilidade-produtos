@@ -49,31 +49,35 @@ beforeEach(() => {
 });
 
 describe("POST '/api/v1/register' com projeto (controller unit)", () => {
-  test("com projectId envia PROJETO ao Protheus e retorna 201", async () => {
+  test("com projectId envia PROJECT_COD ao Protheus e retorna 201", async () => {
     apiProtheus.execute.register.create.mockResolvedValue({
-      status_code: STATUS_CODE.CREATE,
-      message: "Registro importado com sucesso",
+      STATUS_CODE: STATUS_CODE.CREATE,
+      MESSAGE: "Registro importado com sucesso",
     });
 
-    const { response } = await postRegister({
+    const { response, body } = await postRegister({
       ...registerBody,
       projectId: PROJECT_ID,
     });
 
     expect(response.status).toBe(STATUS_CODE.CREATE);
+    expect(body).toEqual({
+      status_code: STATUS_CODE.CREATE,
+      message: "Registro importado com sucesso",
+    });
     const { data, tokenProtheus } =
       apiProtheus.execute.register.create.mock.calls[0][0];
     expect(tokenProtheus).toBe(mockSession.token_protheus);
-    expect(data.QrCode.PROJETO).toBe(PROJECT_ID);
+    expect(data.QrCode.PROJECT_COD).toBe(PROJECT_ID);
   });
 
   test.each([
-    ["ausente", undefined],
-    ["vazio", ""],
-    ["inválido", "PRJ 2026"],
+    ["ausente", undefined, "Projeto ativo não informado"],
+    ["vazio", "", "Projeto ativo não informado"],
+    ["inválido", "PRJ 2026", "Identificador de projeto inválido."],
   ])(
     "projectId %s retorna 400 sem chamar o Protheus (R1)",
-    async (_, projectId) => {
+    async (_, projectId, message) => {
       const { response, body } = await postRegister({
         ...registerBody,
         projectId,
@@ -81,6 +85,7 @@ describe("POST '/api/v1/register' com projeto (controller unit)", () => {
 
       expect(response.status).toBe(STATUS_CODE.BAD_REQUEST);
       expect(body.name).toBe("ValidationError");
+      expect(body.message).toBe(message);
       expect(apiProtheus.execute.register.create).not.toHaveBeenCalled();
     },
   );

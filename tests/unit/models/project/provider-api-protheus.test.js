@@ -1,4 +1,4 @@
-import { NotFoundError, ServiceError, ValidationError } from "infra/errors";
+import { NotFoundError, ValidationError } from "infra/errors";
 import apiProtheus from "infra/provider/api-protheus";
 
 const BASE_URL = "http://protheus.test";
@@ -44,7 +44,7 @@ describe("infra/provider/api-protheus (grupo project e projeto)", () => {
 
   describe("project.list", () => {
     test("chama GET wsrastreio/project com o token", async () => {
-      const body = { objects: [{ ID: PROJECT_ID }] };
+      const body = { OBJECTS: [{ ID: PROJECT_ID }] };
       mockProtheusResponse(body);
 
       const result = await apiProtheus.execute.project.list({
@@ -60,152 +60,29 @@ describe("infra/provider/api-protheus (grupo project e projeto)", () => {
     });
 
     test("405 no corpo retorna lista vazia", async () => {
-      mockProtheusResponse({ status: "NotAllowed", status_code: 405 });
+      mockProtheusResponse({ STATUS_CODE: 405, MESSAGE: "Sem dados" });
 
       const result = await apiProtheus.execute.project.list({
         tokenProtheus: TOKEN,
       });
 
-      expect(result).toEqual({ objects: [] });
+      expect(result).toEqual({ OBJECTS: [] });
     });
-  });
 
-  describe("project.find", () => {
-    test("chama GET wsrastreio/project?id=<id>", async () => {
-      mockProtheusResponse({ objects: [{ ID: PROJECT_ID }] });
+    test("HTTP 405 retorna lista vazia", async () => {
+      mockProtheusResponse({}, 405);
 
-      await apiProtheus.execute.project.find({
-        params: PROJECT_ID,
+      const result = await apiProtheus.execute.project.list({
         tokenProtheus: TOKEN,
       });
 
-      expect(global.fetch.mock.calls[0][0]).toBe(
-        `${BASE_URL}/wsrastreio/project?id=${PROJECT_ID}`,
-      );
-    });
-
-    test("aplica encodeURIComponent no id", async () => {
-      mockProtheusResponse({ objects: [] });
-
-      await apiProtheus.execute.project.find({
-        params: "a b/c?d&e",
-        tokenProtheus: TOKEN,
-      });
-
-      expect(global.fetch.mock.calls[0][0]).toBe(
-        `${BASE_URL}/wsrastreio/project?id=a%20b%2Fc%3Fd%26e`,
-      );
-    });
-
-    test("404 no corpo lança NotFoundError sem retry", async () => {
-      mockProtheusResponse({
-        status: "NotFound",
-        status_code: 404,
-        message: "Projeto não encontrado",
-      });
-
-      await expect(
-        apiProtheus.execute.project.find({
-          params: PROJECT_ID,
-          tokenProtheus: TOKEN,
-        }),
-      ).rejects.toBeInstanceOf(NotFoundError);
-
-      expect(global.fetch).toHaveBeenCalledTimes(1);
-    });
-
-    test("400 no corpo lança ValidationError sem retry", async () => {
-      mockProtheusResponse({
-        status: "BadRequest",
-        status_code: 400,
-        message: "Projeto ativo não informado",
-      });
-
-      await expect(
-        apiProtheus.execute.project.find({
-          params: PROJECT_ID,
-          tokenProtheus: TOKEN,
-        }),
-      ).rejects.toBeInstanceOf(ValidationError);
-
-      expect(global.fetch).toHaveBeenCalledTimes(1);
-    });
-
-    test("HTTP 400 lança ValidationError sem retry", async () => {
-      mockProtheusResponse({ message: "Projeto inválido" }, 400);
-
-      await expect(
-        apiProtheus.execute.project.find({
-          params: PROJECT_ID,
-          tokenProtheus: TOKEN,
-        }),
-      ).rejects.toBeInstanceOf(ValidationError);
-
-      expect(global.fetch).toHaveBeenCalledTimes(1);
-    });
-
-    test("HTTP 503 lança ServiceError (503) sem retry", async () => {
-      mockProtheusResponse({}, 503);
-
-      const error = await apiProtheus.execute.project
-        .find({ params: PROJECT_ID, tokenProtheus: TOKEN })
-        .catch((e) => e);
-
-      expect(error).toBeInstanceOf(ServiceError);
-      expect(error.statusCode).toBe(503);
-      expect(global.fetch).toHaveBeenCalledTimes(1);
-    });
-
-    test("falha de conexão lança ServiceError sem retry", async () => {
-      global.fetch.mockRejectedValueOnce(new Error("ECONNREFUSED"));
-
-      await expect(
-        apiProtheus.execute.project.find({
-          params: PROJECT_ID,
-          tokenProtheus: TOKEN,
-        }),
-      ).rejects.toBeInstanceOf(ServiceError);
-
-      expect(global.fetch).toHaveBeenCalledTimes(1);
-    });
-  });
-
-  describe("project.items", () => {
-    test("chama GET wsrastreio/project/items?id=<id> com encode", async () => {
-      mockProtheusResponse({ objects: [] });
-
-      await apiProtheus.execute.project.items({
-        params: "PRJ 1/2",
-        tokenProtheus: TOKEN,
-      });
-
-      expect(global.fetch.mock.calls[0][0]).toBe(
-        `${BASE_URL}/wsrastreio/project/items?id=PRJ%201%2F2`,
-      );
-    });
-
-    test("404 lança NotFoundError e 503 lança ServiceError", async () => {
-      mockProtheusResponse({ status_code: 404, message: "Não encontrado" });
-      await expect(
-        apiProtheus.execute.project.items({
-          params: PROJECT_ID,
-          tokenProtheus: TOKEN,
-        }),
-      ).rejects.toBeInstanceOf(NotFoundError);
-
-      mockProtheusResponse({}, 503);
-      await expect(
-        apiProtheus.execute.project.items({
-          params: PROJECT_ID,
-          tokenProtheus: TOKEN,
-        }),
-      ).rejects.toBeInstanceOf(ServiceError);
+      expect(result).toEqual({ OBJECTS: [] });
     });
   });
 
   describe("transferência com projeto", () => {
-    test("transfer.process.read envia projeto codificado", async () => {
-      mockProtheusResponse({ objects: [] });
+    test("transfer.process.read envia project na query", async () => {
+      mockProtheusResponse({ OBJECTS: [] });
 
       await apiProtheus.execute.transfer.process.read({
         tokenProtheus: TOKEN,
@@ -214,47 +91,193 @@ describe("infra/provider/api-protheus (grupo project e projeto)", () => {
       });
 
       expect(global.fetch.mock.calls[0][0]).toBe(
-        `${BASE_URL}/wsrastreio/transfer?process=CA&projeto=${PROJECT_ID}`,
+        `${BASE_URL}/wsrastreio/transfer?process=CA&project=${PROJECT_ID}`,
       );
     });
 
-    test("transfer.process.read sem projeto mantém a URL atual", async () => {
-      mockProtheusResponse({ objects: [] });
+    test("transfer.process.read sem projeto lança ValidationError sem chamar o Protheus", async () => {
+      const error = await apiProtheus.execute.transfer.process
+        .read({ tokenProtheus: TOKEN, params: "CA" })
+        .catch((e) => e);
 
-      await apiProtheus.execute.transfer.process.read({
-        tokenProtheus: TOKEN,
-        params: "CA",
-      });
-
-      expect(global.fetch.mock.calls[0][0]).toBe(
-        `${BASE_URL}/wsrastreio/transfer?process=CA`,
-      );
+      expect(error).toBeInstanceOf(ValidationError);
+      expect(error.message).toBe("Projeto ativo não informado");
+      expect(global.fetch).not.toHaveBeenCalled();
     });
 
-    test("transfer.component.read envia projeto codificado", async () => {
-      mockProtheusResponse({ objects: [] });
+    test("transfer.process.read com id inválido lança ValidationError", async () => {
+      const error = await apiProtheus.execute.transfer.process
+        .read({ tokenProtheus: TOKEN, params: "CA", projectId: "a b" })
+        .catch((e) => e);
+
+      expect(error).toBeInstanceOf(ValidationError);
+      expect(error.message).toBe("Identificador de projeto inválido.");
+      expect(global.fetch).not.toHaveBeenCalled();
+    });
+
+    test("transfer.component.read envia project na query", async () => {
+      mockProtheusResponse({ OBJECTS: [] });
 
       await apiProtheus.execute.transfer.component.read({
         tokenProtheus: TOKEN,
-        projectId: "a b",
+        projectId: "PRJ.1_2-x",
       });
 
       expect(global.fetch.mock.calls[0][0]).toBe(
-        `${BASE_URL}/wsrastreio/componente?process=CA&projeto=a%20b`,
+        `${BASE_URL}/wsrastreio/componente?process=CA&project=PRJ.1_2-x`,
       );
     });
 
-    test("create de transferência com 400 lança ValidationError", async () => {
-      mockProtheusResponse({ status_code: 400, message: "Sem projeto" });
+    test("transfer.process.create envia project no corpo", async () => {
+      mockProtheusResponse({ STATUS_CODE: 201, MESSAGE: "ok" });
 
+      await apiProtheus.execute.transfer.process.create({
+        data: { spools: ["SP1"] },
+        tokenProtheus: TOKEN,
+        projectId: PROJECT_ID,
+      });
+
+      const [, options] = global.fetch.mock.calls[0];
+      expect(JSON.parse(options.body)).toEqual({
+        spools: ["SP1"],
+        project: PROJECT_ID,
+      });
+    });
+
+    test("transfer.component.create envia project no corpo", async () => {
+      mockProtheusResponse({ STATUS_CODE: 201, MESSAGE: "ok" });
+
+      await apiProtheus.execute.transfer.component.create({
+        data: { componentes: [] },
+        tokenProtheus: TOKEN,
+        projectId: PROJECT_ID,
+      });
+
+      const [, options] = global.fetch.mock.calls[0];
+      expect(JSON.parse(options.body).project).toBe(PROJECT_ID);
+    });
+
+    test("create de transferência sem projeto lança ValidationError sem chamar o Protheus", async () => {
       await expect(
         apiProtheus.execute.transfer.process.create({
-          data: { spools: ["SP1"], projeto: "" },
+          data: { spools: ["SP1"] },
           tokenProtheus: TOKEN,
         }),
       ).rejects.toBeInstanceOf(ValidationError);
 
+      expect(global.fetch).not.toHaveBeenCalled();
+    });
+
+    test("create de transferência com STATUS_CODE 400 no corpo lança ValidationError", async () => {
+      mockProtheusResponse({ STATUS_CODE: 400, MESSAGE: "Sem projeto" });
+
+      await expect(
+        apiProtheus.execute.transfer.process.create({
+          data: { spools: ["SP1"] },
+          tokenProtheus: TOKEN,
+          projectId: PROJECT_ID,
+        }),
+      ).rejects.toBeInstanceOf(ValidationError);
+
       expect(global.fetch).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe("rotas de spool e componente com projeto", () => {
+    test.each([
+      [
+        "boilermaking.read",
+        () =>
+          apiProtheus.execute.boilermaking.read({
+            tokenProtheus: TOKEN,
+            projectId: PROJECT_ID,
+          }),
+        `wsrastreio/lista?sigla=CA&project=${PROJECT_ID}`,
+      ],
+      [
+        "boilermaking.find",
+        () =>
+          apiProtheus.execute.boilermaking.find({
+            tokenProtheus: TOKEN,
+            params: "SP1",
+            projectId: PROJECT_ID,
+          }),
+        `wsrastreio/id?spool=SP1&project=${PROJECT_ID}`,
+      ],
+      [
+        "component.find",
+        () =>
+          apiProtheus.execute.component.find({
+            tokenProtheus: TOKEN,
+            params: "FLW1",
+            projectId: PROJECT_ID,
+          }),
+        `wsrastreio/product?ccodpro=FLW1&project=${PROJECT_ID}`,
+      ],
+    ])("%s envia project na query", async (_, run, path) => {
+      mockProtheusResponse({ OBJECTS: [] });
+
+      await run();
+
+      expect(global.fetch.mock.calls[0][0]).toBe(`${BASE_URL}/${path}`);
+    });
+
+    test("boilermaking.create envia project no corpo", async () => {
+      mockProtheusResponse({ STATUS_CODE: 201, MESSAGE: "ok" });
+
+      await apiProtheus.execute.boilermaking.create({
+        data: { codigo: "SP1" },
+        tokenProtheus: TOKEN,
+        projectId: PROJECT_ID,
+      });
+
+      const [, options] = global.fetch.mock.calls[0];
+      expect(JSON.parse(options.body)).toEqual({
+        codigo: "SP1",
+        project: PROJECT_ID,
+      });
+    });
+
+    test("coating.read sem projeto lança ValidationError sem chamar o Protheus", async () => {
+      await expect(
+        apiProtheus.execute.coating.read({ tokenProtheus: TOKEN }),
+      ).rejects.toBeInstanceOf(ValidationError);
+
+      expect(global.fetch).not.toHaveBeenCalled();
+    });
+
+    test("HTTP 404 lança NotFoundError com a MESSAGE do Protheus", async () => {
+      mockProtheusResponse({ MESSAGE: "ERROR ao buscar registro" }, 404);
+
+      const error = await apiProtheus.execute.painting
+        .find({ tokenProtheus: TOKEN, params: "SP1", projectId: PROJECT_ID })
+        .catch((e) => e);
+
+      expect(error).toBeInstanceOf(NotFoundError);
+      expect(error.message).toContain("ERROR ao buscar registro");
+    });
+
+    test("STATUS_CODE 405 no corpo retorna OBJECTS vazio", async () => {
+      mockProtheusResponse({ STATUS_CODE: 405, MESSAGE: "Sem dados" });
+
+      const result = await apiProtheus.execute.coating.read({
+        tokenProtheus: TOKEN,
+        projectId: PROJECT_ID,
+      });
+
+      expect(result).toEqual({ OBJECTS: [] });
+    });
+  });
+
+  describe("session.create", () => {
+    test("repassa ACCESS_TOKEN do corpo sem normalizar", async () => {
+      mockProtheusResponse({ ACCESS_TOKEN: "abc", STATUS_CODE: 200 });
+
+      const result = await apiProtheus.execute.session.create({
+        data: { username: "u", password: "p" },
+      });
+
+      expect(result).toEqual({ ACCESS_TOKEN: "abc", STATUS_CODE: 200 });
     });
   });
 });

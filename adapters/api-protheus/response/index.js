@@ -11,7 +11,30 @@ function parseProjectRef(raw) {
 
   if (!id) return null;
 
-  return { id, name: isText ? "" : String(raw?.nome ?? "").trim() };
+  return { id, name: isText ? "" : String(raw?.NOME ?? "").trim() };
+}
+
+function parseProjectHeader(raw) {
+  const id = String(raw?.COD ?? "").trim();
+
+  if (!id) return null;
+
+  return { id, name: String(raw?.NOME ?? "").trim() };
+}
+
+function parseEnvelope(data) {
+  return {
+    status_code: Number(data?.STATUS_CODE),
+    message: data?.MESSAGE ?? "",
+  };
+}
+
+function resolveItemProject(projectCode, header) {
+  const id = String(projectCode ?? "").trim() || header?.id || "";
+
+  if (!id) return null;
+
+  return { id, name: header?.id === id ? header.name : "" };
 }
 
 const TRANSFER_STATUS_DESCRIPTION = {
@@ -42,9 +65,12 @@ function buildTransferQuantities(statusList = [], results = []) {
 
 const execute = {
   parseProjectRef,
+  parseProjectHeader,
+  parseEnvelope,
+  resolveItemProject,
   buildTransferQuantities,
   parseProject: async (data) => {
-    const objects = data?.objects ?? [];
+    const objects = data?.OBJECTS ?? [];
 
     return objects.map((item) => {
       const total = Number(item?.QTDSPOOL) || 0;
@@ -52,7 +78,6 @@ const execute = {
 
       return {
         id: String(item?.ID ?? "").trim(),
-        number: item?.NUMERO?.trim() ?? "",
         status: item?.STATUS?.trim() ?? "",
         code: item?.CODIGO?.trim() ?? "",
         name: item?.NOME?.trim() ?? "",
@@ -68,16 +93,16 @@ const execute = {
       };
     });
   },
-  parseProjectItems: async (data) => {
-    const objects = data?.objects ?? [];
-
-    return objects.map((item) => ({
-      code: item?.CODIGO?.trim() ?? "",
-      description: item?.DESCRI?.trim() ?? "",
-      dateStart: item?.DTINI?.trim() ?? "",
-      dateEnd: item?.DTFIM?.trim() ?? "",
-      project: parseProjectRef(item?.PROJETO),
-    }));
+  parseComponent: async (data) => {
+    return {
+      data: [
+        {
+          codigo: data?.CODIGO,
+          descricao: data?.DESCRICAO,
+          project: parseProjectHeader(data?.PROJECT),
+        },
+      ],
+    };
   },
   parse: async (data) => {
     //DEV HISTORY
@@ -107,7 +132,8 @@ const execute = {
     */
     //END HISTORY
 
-    const objects = data?.objects ?? [];
+    const objects = data?.OBJECTS ?? [];
+    const projectHeader = parseProjectHeader(data?.PROJECT);
 
     const results = objects.reduce(
       (acc, item) => {
@@ -125,7 +151,6 @@ const execute = {
         }
 
         const formattedItem = {
-          sequence: item?.SEQ ?? "",
           codigo: normalizeAlphanumeric(item?.COD?.trim()) ?? "",
           status: PROCESS_STATUS.name[item?.STATUS?.trim()] ?? "",
           status_acronym: item?.STATUS?.trim() ?? "",
@@ -133,18 +158,17 @@ const execute = {
           timeStart: item?.HRINIC?.trim() ?? "",
           dateEnd: item?.DTSAID?.trim() ?? "",
           timeEnd: item?.HRSAID?.trim() ?? "",
-          user: item?.USER?.trim() ?? "",
           process: PROCESS_FLOW.name[item?.PROCES?.trim()] ?? "",
           process_acronym: item?.PROCES?.trim() ?? "",
           description: item?.DESCRI ?? "",
-          project: parseProjectRef(item?.PROJETO),
+          project: resolveItemProject(item?.PROJECT_COD, projectHeader),
           history: item?.HISTORICO
             ? item?.HISTORICO.map((h) => {
                 return {
-                  date: h?.date ?? "000000",
+                  date: h?.DATE ?? "000000",
                   time: item?.HRSAID ?? "",
-                  process: h?.process ?? "",
-                  status: h?.status ?? "",
+                  process: h?.PROCESS ?? "",
+                  status: h?.STATUS ?? "",
                 };
               })
             : [],
@@ -178,18 +202,15 @@ const execute = {
       },
     );
 
-    return results;
+    return { ...results, project: projectHeader };
   },
   parseSupplier: async (data) => {
     const results =
-      data?.objects?.map((item) => {
+      data?.OBJECTS?.map((item) => {
         const formattedItem = {
           code: item.CODIGO,
           store: item.LOJA,
           name: item.NOME,
-          boolikings: item.CALDERARIA,
-          coating: item.REVESTIMENTO,
-          painting: item.PINTURA,
         };
         return formattedItem;
       }) || [];
@@ -207,8 +228,11 @@ const execute = {
       return {
         status_list: [],
         results: [],
+        project: null,
       };
     }
+
+    const projectHeader = parseProjectHeader(data?.PROJECT);
     // const statusActive = ["SC", "AP", "AN", "NT"];
 
     // function getRandomProgressive() {
@@ -310,7 +334,7 @@ const execute = {
     const status_list = formatObjectStatusList(data?.STATUS_LIST ?? []);
 
     const results =
-      data?.objects?.map((item) => {
+      data?.OBJECTS?.map((item) => {
         const formattedItem = {
           code: item.CODIGO,
           //codes: item.ITENS,
@@ -344,18 +368,12 @@ const execute = {
                   : "----",
             },
           },
-          codes: item?.SPOOLS.map((item) => item.replace(/ /g, "")),
-          number_sc: item.NUM_SC,
-          order: item.PEDIDO,
-          romaneio: item.ROMANEIO,
-          revision: item.REVISAO,
-          aet: item.AET,
-          process: item.PROCESSO,
+          codes: (item?.SPOOLS ?? []).map((code) => code.replace(/ /g, "")),
           dateStart: item?.DTINI?.trim() ?? "",
           timeStart: item?.HRINI?.trim() ?? "",
           dateEnd: item?.DTFIM?.trim() ?? "",
           timeEnd: item?.HRFIM?.trim() ?? "",
-          project: parseProjectRef(item?.PROJETO),
+          project: resolveItemProject(item?.PROJECT_COD, projectHeader),
           status: formatStatus(item.SIGLA, status_list),
           //status: getRandomProgressive(formatStatusRandom(status_list)), //formatStatus
           //status: formatStatusRandom(item.STATUS), //formatStatus(item.STATUS), //getRandomProgressive(), //"Aguardando SC",
@@ -363,7 +381,7 @@ const execute = {
         return formattedItem;
       }) || [];
 
-    return { status_list, results };
+    return { status_list, results, project: projectHeader };
   },
 };
 

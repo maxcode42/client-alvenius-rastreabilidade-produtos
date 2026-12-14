@@ -35,7 +35,7 @@ describe("GET '/api/v1/component'", () => {
         map: true,
       })[process.env.COOKIE_NAME]?.value;
       const code = "FLW21224117Z211";
-      PATH_URL = `/api/v1/component/${code}`;
+      PATH_URL = `/api/v1/component/${code}?projectId=PRJ-2026-0414`;
 
       const response = await orchestrator.fetchToExecute({
         path: PATH_URL,

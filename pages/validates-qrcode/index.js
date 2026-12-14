@@ -1,4 +1,4 @@
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { AsteriskIcon } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 
@@ -23,16 +23,16 @@ import { validateFieldsComponent } from "util/validate";
 import { PROCESS_FLOW } from "types/process-flow";
 import api from "infra/provider/api-web";
 
-async function findOnByCode({ code, route }) {
-  const results = await api.execute[route].find({ params: code });
+async function findOnByCode({ code, route, projectId }) {
+  const results = await api.execute[route].find({ params: code, projectId });
 
   return results?.data?.[0] ?? {};
 }
 
-async function checkIfCodeExists(route, code) {
+async function checkIfCodeExists(route, code, projectId) {
   if (!code || code.length === 0) return true;
 
-  const response = await findOnByCode({ route, code });
+  const response = await findOnByCode({ route, code, projectId });
   const results = response?.codigo === code ? response : null;
 
   if (!results || results?.codigo?.trim().length === 0) {
@@ -61,6 +61,9 @@ function ValidatesQRcode() {
   } = useQRCode();
 
   const { setIsOpen: setOpenAlert, setMessage, setTitle, setType } = useAlert();
+  const activeProject = useActiveProject();
+  const projectIdRef = useRef(activeProject?.id);
+  projectIdRef.current = activeProject?.id;
 
   const currentRoute = usePathname();
   const router = useRouter();
@@ -87,6 +90,7 @@ function ValidatesQRcode() {
         const isEqualCode = await checkIfCodeExists(
           PROCESS_FLOW.route.boilermaking.name,
           parsedSpool?.codigo,
+          projectIdRef.current,
         );
 
         await setQrCodeReadingType([QRCODE_TYPES.component]);
@@ -141,6 +145,7 @@ function ValidatesQRcode() {
         const isEqualCode = await checkIfCodeExists(
           "component",
           parsedComponent?.COD_PRODUTO,
+          projectIdRef.current,
         );
 
         if (!isEqualCode || isEqualCode?.error) {
@@ -188,7 +193,6 @@ function ValidatesQRcode() {
     setMessage(null);
   }, [setMessage, setOpenAlert, setTitle, setType]);
 
-  const activeProject = useActiveProject();
   const { isOpen, isPaused, lastResult, handleScan, handleClose } =
     useQRCodeScanner({
       onExtract: validateQRCode,

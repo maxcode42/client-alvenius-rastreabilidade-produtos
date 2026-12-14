@@ -1,5 +1,6 @@
 import responseProtheus from "adapters/api-protheus/response";
-import { scopeToProject } from "models/transfer/project-scope";
+import { InternalServerError } from "infra/errors";
+import { buildTransferResult } from "models/transfer/project-scope";
 
 const { buildTransferQuantities } = responseProtheus.execute;
 
@@ -87,7 +88,7 @@ describe("buildTransferQuantities", () => {
   });
 });
 
-describe("parseTransfer | resposta sem objects", () => {
+describe("parseTransfer | resposta sem OBJECTS", () => {
   const PROTHEUS_STATUS_LIST = [
     { SIGLA: "SC", ORDEM: 1, STATUS: "Aguardando SC" },
     { SIGLA: "PV", ORDEM: 2, STATUS: "Aguardando PV" },
@@ -97,8 +98,8 @@ describe("parseTransfer | resposta sem objects", () => {
   ];
 
   test.each([
-    ["objects vazio", { STATUS_LIST: PROTHEUS_STATUS_LIST, objects: [] }],
-    ["objects ausente", { STATUS_LIST: PROTHEUS_STATUS_LIST }],
+    ["OBJECTS vazio", { STATUS_LIST: PROTHEUS_STATUS_LIST, OBJECTS: [] }],
+    ["OBJECTS ausente", { STATUS_LIST: PROTHEUS_STATUS_LIST }],
   ])("preserva STATUS_LIST com %s", async (_, data) => {
     const parsed = await responseProtheus.execute.parseTransfer(data);
 
@@ -114,70 +115,90 @@ describe("parseTransfer | resposta sem objects", () => {
 
   test("sem STATUS_LIST na resposta vazia retorna status_list []", async () => {
     const parsed = await responseProtheus.execute.parseTransfer({
-      objects: [],
+      OBJECTS: [],
     });
 
     expect(parsed.status_list).toEqual([]);
     expect(parsed.results).toEqual([]);
   });
 
-  test("filtrar itens de outro projeto mantém status_list e quantities zeradas", async () => {
+  test("resposta vazia do projeto mantém status_list e quantities zeradas", async () => {
     const parsed = await responseProtheus.execute.parseTransfer({
       STATUS_LIST: PROTHEUS_STATUS_LIST,
-      objects: [],
+      OBJECTS: [],
     });
-    const scoped = scopeToProject(parsed, "PRJ-A");
+    const result = buildTransferResult(parsed, "PRJ-A");
 
-    expect(scoped.quantities).toHaveLength(5);
-    expect(scoped.total).toBe(0);
+    expect(result.quantities).toHaveLength(5);
+    expect(result.total).toBe(0);
   });
 });
 
-describe("scopeToProject | quantities e total", () => {
+describe("buildTransferResult | quantities e total", () => {
   const parsed = {
+    project: { id: "PRJ-A", name: "Adutora" },
     status_list: STATUS_LIST,
     results: [
       item("1", ["SC"], "PRJ-A"),
       item("2", ["SC", "PV"], "PRJ-A"),
       item("3", ["SC", "PV", "RO", "NF", "EM"], "PRJ-A", "2026-08-20"),
-      item("4", ["SC", "PV", "RO", "NF"], "PRJ-B"),
-      item("5", ["SC"], null),
     ],
   };
 
-  test("quantities e total consideram só itens do projeto", () => {
-    const scoped = scopeToProject(parsed, "PRJ-A");
+  test("quantities, total e project vêm da resposta sem filtrar", () => {
+    const result = buildTransferResult(parsed, "PRJ-A");
 
-    expect(scoped.total).toBe(3);
-    expect(scoped.results.map((i) => i.code)).toEqual(["1", "2", "3"]);
+    expect(result.project).toEqual({ id: "PRJ-A", name: "Adutora" });
+    expect(result.total).toBe(3);
+    expect(result.results.map((i) => i.code)).toEqual(["1", "2", "3"]);
     expect(
       Object.fromEntries(
-        scoped.quantities.map((q) => [q.status_acronym, q.quantity]),
+        result.quantities.map((q) => [q.status_acronym, q.quantity]),
       ),
     ).toEqual({ SC: 1, PV: 1, RO: 0, NF: 0, EM: 1 });
-    expect(scoped.status_list).toEqual(STATUS_LIST);
-    expect(scoped.counters).toEqual({ inTransit: 2, completed: 1, total: 3 });
+    expect(result.status_list).toEqual(STATUS_LIST);
+    expect(result.counters).toEqual({ inTransit: 2, completed: 1, total: 3 });
   });
 
-  test("projeto sem itens zera quantities e total", () => {
-    const scoped = scopeToProject(parsed, "PRJ-Z");
+  test("não descarta itens de outro projeto (Protheus filtra)", () => {
+    const result = buildTransferResult(
+      { ...parsed, results: [...parsed.results, item("4", ["SC"], "PRJ-B")] },
+      "PRJ-A",
+    );
 
-    expect(scoped.total).toBe(0);
-    expect(scoped.results).toEqual([]);
-    expect(scoped.status_list).toEqual(STATUS_LIST);
-    expect(scoped.quantities).toHaveLength(5);
-    expect(scoped.quantities.every((q) => q.quantity === 0)).toBe(true);
-    expect(scoped.counters).toEqual({ inTransit: 0, completed: 0, total: 0 });
+    expect(result.total).toBe(4);
+  });
+
+  test("project do cabeçalho divergente lança InternalServerError", () => {
+    expect(() =>
+      buildTransferResult(
+        { ...parsed, project: { id: "PRJ-B", name: "Outro" } },
+        "PRJ-A",
+      ),
+    ).toThrow(InternalServerError);
+  });
+
+  test("resposta sem itens zera quantities e total", () => {
+    const result = buildTransferResult(
+      { project: parsed.project, status_list: STATUS_LIST, results: [] },
+      "PRJ-A",
+    );
+
+    expect(result.total).toBe(0);
+    expect(result.quantities).toHaveLength(5);
+    expect(result.quantities.every((q) => q.quantity === 0)).toBe(true);
+    expect(result.counters).toEqual({ inTransit: 0, completed: 0, total: 0 });
   });
 
   test("sem status_list retorna status_list e quantities vazios", () => {
-    const scoped = scopeToProject(
+    const result = buildTransferResult(
       { results: [item("1", ["SC"], "PRJ-A")] },
       "PRJ-A",
     );
 
-    expect(scoped.status_list).toEqual([]);
-    expect(scoped.quantities).toEqual([]);
-    expect(scoped.total).toBe(1);
+    expect(result.status_list).toEqual([]);
+    expect(result.quantities).toEqual([]);
+    expect(result.project).toBeNull();
+    expect(result.total).toBe(1);
   });
 });

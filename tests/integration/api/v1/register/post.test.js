@@ -82,4 +82,23 @@ describe("POST '/api/v1/register'", () => {
       });
     });
   });
+
+  describe("Without active project", () => {
+    test("Returns 400 'Projeto ativo não informado'", async () => {
+      const { projectId, ...objectWithoutProject } = objectDefaultRegister;
+      const sessionAuth = await orchestrator.createAuth();
+
+      const response = await orchestrator.fetchToExecute({
+        method: "POST",
+        path: PATH_URL,
+        token: sessionAuth?.token,
+        object: objectWithoutProject,
+      });
+      const responseBody = await response.json();
+
+      expect(projectId).toBeDefined();
+      expect(response.status).toEqual(STATUS_CODE.BAD_REQUEST);
+      expect(responseBody.message).toBe("Projeto ativo não informado");
+    });
+  });
 });

@@ -34,8 +34,8 @@ describe("POST '/api/v1/transfer/process/[params]'", () => {
       expect(typeof responseBody).toBe("object");
       expect(responseBody).toEqual({
         name: "ValidationError",
-        message: "Projeto ativo não informado ou inválido.",
-        action: "Selecione um projeto válido e tente novamente.",
+        message: "Projeto ativo não informado",
+        action: "Selecione um projeto e tente novamente.",
         status_code: 400,
       });
     });

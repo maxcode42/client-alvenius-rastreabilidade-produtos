@@ -34,11 +34,11 @@ describe("GET '/api/v1/transfer/process/[params]'", () => {
       expect(typeof responseBody).toBe("object");
       expect(Array.isArray(responseBody.status_list)).toBe(true);
       expect(Array.isArray(responseBody.results)).toBe(true);
+      expect(responseBody.results.length).toBeGreaterThan(0);
       expect(
-        responseBody.results.length === 0 ||
-          responseBody.results.some(
-            (i) => i.process === PROCESS_FLOW.route.boilermaking.acronym,
-          ),
+        responseBody.results.every(
+          (i) => i.project?.id === "PRJ-2026-0414" && Array.isArray(i.codes),
+        ),
       ).toBe(true);
 
       // VALIDA CACHE NAVEGADOR ESTÁ DESATIVADO
@@ -77,11 +77,11 @@ describe("GET '/api/v1/transfer/process/[params]'", () => {
       expect(typeof responseBody).toBe("object");
       expect(Array.isArray(responseBody.status_list)).toBe(true);
       expect(Array.isArray(responseBody.results)).toBe(true);
+      expect(responseBody.results.length).toBeGreaterThan(0);
       expect(
-        responseBody.results.length === 0 ||
-          responseBody.results.some(
-            (i) => i.process === PROCESS_FLOW.route.coating.acronym,
-          ),
+        responseBody.results.every(
+          (i) => i.project?.id === "PRJ-2026-0414" && Array.isArray(i.codes),
+        ),
       ).toBe(true);
 
       // VALIDA CACHE NAVEGADOR ESTÁ DESATIVADO
@@ -120,11 +120,11 @@ describe("GET '/api/v1/transfer/process/[params]'", () => {
       expect(typeof responseBody).toBe("object");
       expect(Array.isArray(responseBody.status_list)).toBe(true);
       expect(Array.isArray(responseBody.results)).toBe(true);
+      expect(responseBody.results.length).toBeGreaterThan(0);
       expect(
-        responseBody.results.length === 0 ||
-          responseBody.results.some(
-            (i) => i.process === PROCESS_FLOW.route.painting.acronym,
-          ),
+        responseBody.results.every(
+          (i) => i.project?.id === "PRJ-2026-0414" && Array.isArray(i.codes),
+        ),
       ).toBe(true);
 
       // VALIDA CACHE NAVEGADOR ESTÁ DESATIVADO

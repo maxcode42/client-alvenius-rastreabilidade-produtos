@@ -1,7 +1,7 @@
 import responseProtheus from "adapters/api-protheus/response";
 import apiProtheus from "infra/provider/api-protheus";
 
-import { assertValidProjectId, scopeToProject } from "./project-scope";
+import { assertValidProjectId, buildTransferResult } from "./project-scope";
 
 async function runInsertAPIProtheus(data) {
   const results = await apiProtheus.execute.transfer.process.create(data);
@@ -20,14 +20,13 @@ async function findAll(tokenProtheus, params, projectId) {
 
   const parsed = await responseProtheus.execute.parseTransfer(response);
 
-  return scopeToProject(parsed, projectId);
+  return buildTransferResult(parsed, projectId);
 }
 
 async function create(tokenProtheus, transferInputValues, params) {
   assertValidProjectId(transferInputValues?.projectId);
 
   const dataObject = {
-    projeto: transferInputValues.projectId,
     spools: transferInputValues.spools,
     fornecedor: {
       origem: String(transferInputValues?.supplier_origin),
@@ -41,9 +40,10 @@ async function create(tokenProtheus, transferInputValues, params) {
     data: dataObject,
     tokenProtheus,
     params,
+    projectId: transferInputValues.projectId,
   });
 
-  return response;
+  return responseProtheus.execute.parseEnvelope(response);
 }
 
 const transfer = {

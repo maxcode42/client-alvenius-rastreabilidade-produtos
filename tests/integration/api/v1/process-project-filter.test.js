@@ -42,15 +42,12 @@ function get(route, query = "") {
 describe.each(Object.entries(ROUTES))(
   "GET '/api/v1/%s?projectId='",
   (route, acronym) => {
-    test("sem projectId não filtra", async () => {
+    test("sem projectId retorna 400 'Projeto ativo não informado'", async () => {
       const response = await get(route);
       const body = await response.json();
 
-      expect(response.status).toBe(STATUS_CODE.SUCCESS);
-      expect(body.data.some((i) => !i.project)).toBe(true);
-      expect(body.data.some((i) => i.project?.id === "PRJ-2026-0427")).toBe(
-        true,
-      );
+      expect(response.status).toBe(STATUS_CODE.BAD_REQUEST);
+      expect(body.message).toBe("Projeto ativo não informado");
     });
 
     test("com projectId retorna só itens do projeto", async () => {

@@ -5,7 +5,7 @@
  */
 const CODE = "SP041500345003";
 const STATUSES = ["RE", "EX", "PU", "CO", "FI", "RV", "SU", "RO"];
-const PROJECT = { id: "PRJ-2026-0414", nome: "Adutora" };
+const PROJECT_COD = "PRJ-2026-0414";
 const DEFAULT_SIGLA = "CA";
 
 const state = { n: 0, sigla: DEFAULT_SIGLA, status: STATUSES[0] };
@@ -24,18 +24,16 @@ function isRotatingCode(code) {
 
 function buildItem(sigla, status) {
   return {
+    PROJECT_COD,
     COD: `${CODE} `,
-    SEQ: "    ",
-    DTENTR: "20260416",
     DTINIC: "20260416",
     HRINIC: "16:09",
     DTSAID: "        ",
     HRSAID: "     ",
-    USER: "lucas.penha                   ",
     PROCES: sigla,
     STATUS: status,
     DESCRI: "Carretel FS+FF 14pol x 6,35 x 3000mm 150 PSI",
-    PROJETO: { ...PROJECT },
+    HISTORICO: [],
   };
 }
 

@@ -10,9 +10,14 @@ function fulfillJson(route, body, status = 200) {
   });
 }
 
+// Casa pelo pathname: o frontend anexa `?projectId=` (contrato v2) às buscas.
+function matchPath(pathname) {
+  return (url) => url.pathname === pathname;
+}
+
 // GET /api/v1/boilermaking/:codigo → { data: [spool] } ou { data: [] } se spool nulo.
 async function mockBoilermakingSpoolRoute(page, code, spool = null) {
-  await page.route(`**/api/v1/boilermaking/${code}`, (route) =>
+  await page.route(matchPath(`/api/v1/boilermaking/${code}`), (route) =>
     fulfillJson(route, { data: spool ? [spool] : [] }),
   );
 }
@@ -46,8 +51,9 @@ async function mockBoilermakingListAndPostRoute(
 
 // GET /api/v1/component/:codigo → { data: [component] }.
 async function mockComponentRoute(page, component) {
-  await page.route(`**/api/v1/component/${component.codigo}`, (route) =>
-    fulfillJson(route, { data: [component] }),
+  await page.route(
+    matchPath(`/api/v1/component/${component.codigo}`),
+    (route) => fulfillJson(route, { data: [component] }),
   );
 }
 

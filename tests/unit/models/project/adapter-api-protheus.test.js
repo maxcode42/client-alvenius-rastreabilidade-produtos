@@ -2,7 +2,6 @@ import responseProtheus from "adapters/api-protheus/response";
 
 const RAW_PROJECT = {
   ID: "PRJ-2026-0414 ",
-  NUMERO: "0001",
   STATUS: "Execução",
   CODIGO: "PRJ-2026-0414",
   NOME: "Adutora Industrial Usina Paraná  ",
@@ -18,13 +17,12 @@ describe("adapters/api-protheus/response (projeto)", () => {
   describe("parseProject", () => {
     test("normaliza campos do Protheus e usa ID como chave", async () => {
       const results = await responseProtheus.execute.parseProject({
-        objects: [RAW_PROJECT],
+        OBJECTS: [RAW_PROJECT],
       });
 
       expect(results).toEqual([
         {
           id: "PRJ-2026-0414",
-          number: "0001",
           status: "Execução",
           code: "PRJ-2026-0414",
           name: "Adutora Industrial Usina Paraná",
@@ -39,7 +37,7 @@ describe("adapters/api-protheus/response (projeto)", () => {
 
     test("tolera campos ausentes mantendo o id", async () => {
       const [project] = await responseProtheus.execute.parseProject({
-        objects: [{ ID: "PRJ-1" }],
+        OBJECTS: [{ ID: "PRJ-1" }],
       });
 
       expect(project).toMatchObject({
@@ -52,7 +50,7 @@ describe("adapters/api-protheus/response (projeto)", () => {
 
     test("percentual é 0 quando QTDSPOOL é 0", async () => {
       const [project] = await responseProtheus.execute.parseProject({
-        objects: [{ ...RAW_PROJECT, QTDSPOOL: 0, QTDSPOOLOK: 0 }],
+        OBJECTS: [{ ...RAW_PROJECT, QTDSPOOL: 0, QTDSPOOLOK: 0 }],
       });
 
       expect(project.spools).toEqual({ total: 0, done: 0, percent: 0 });
@@ -63,26 +61,6 @@ describe("adapters/api-protheus/response (projeto)", () => {
       expect(await responseProtheus.execute.parseProject(undefined)).toEqual(
         [],
       );
-    });
-  });
-
-  describe("parseProjectItems", () => {
-    test("normaliza dateEnd (DTFIM) e projeto do item", async () => {
-      const results = await responseProtheus.execute.parseProjectItems({
-        objects: [
-          { CODIGO: "SP1", DTFIM: "", PROJETO: "PRJ-2026-0414" },
-          { CODIGO: "SP2", DTFIM: "20261001", PROJETO: "PRJ-2026-0414" },
-          { CODIGO: "SP3" },
-        ],
-      });
-
-      expect(results).toHaveLength(3);
-      expect(results[0]).toMatchObject({
-        dateEnd: "",
-        project: { id: "PRJ-2026-0414" },
-      });
-      expect(results[1].dateEnd).toBe("20261001");
-      expect(results[2]).toMatchObject({ dateEnd: "", project: null });
     });
   });
 
@@ -99,14 +77,11 @@ describe("adapters/api-protheus/response (projeto)", () => {
       };
     }
 
-    test("preenche project {id,name} quando PROJETO informado", async () => {
+    test("preenche project {id,name} com PROJECT_COD e PROJECT do topo", async () => {
       const { results } = await responseProtheus.execute.parseTransfer({
         STATUS_LIST,
-        objects: [
-          rawTransfer({
-            PROJETO: { id: "PRJ-2026-0414", nome: "Adutora" },
-          }),
-        ],
+        PROJECT: { COD: "PRJ-2026-0414", NOME: "Adutora" },
+        OBJECTS: [rawTransfer({ PROJECT_COD: "PRJ-2026-0414" })],
       });
 
       expect(results[0].project).toEqual({
@@ -115,26 +90,116 @@ describe("adapters/api-protheus/response (projeto)", () => {
       });
     });
 
-    test.each([
-      ["ausente", {}],
-      ["null", { PROJETO: null }],
-      ["vazio", { PROJETO: { id: "", nome: "" } }],
-    ])("project é null quando PROJETO %s", async (_, extra) => {
-      const { results } = await responseProtheus.execute.parseTransfer({
-        STATUS_LIST,
-        objects: [rawTransfer(extra)],
-      });
+    test("project é null sem PROJECT no topo e sem PROJECT_COD", async () => {
+      const { results, project } = await responseProtheus.execute.parseTransfer(
+        {
+          STATUS_LIST,
+          OBJECTS: [rawTransfer({})],
+        },
+      );
 
+      expect(project).toBeNull();
       expect(results[0].project).toBeNull();
     });
 
-    test("tolera PROJETO sem nome", async () => {
+    test("usa PROJECT_COD do item e nome do PROJECT quando coincidem", async () => {
       const { results } = await responseProtheus.execute.parseTransfer({
         STATUS_LIST,
-        objects: [rawTransfer({ PROJETO: { id: "PRJ-1" } })],
+        PROJECT: { COD: "PRJ-1", NOME: "Adutora" },
+        OBJECTS: [
+          rawTransfer({ PROJECT_COD: "PRJ-1" }),
+          rawTransfer({ PROJECT_COD: "PRJ-2" }),
+        ],
       });
 
-      expect(results[0].project).toEqual({ id: "PRJ-1", name: "" });
+      expect(results[0].project).toEqual({ id: "PRJ-1", name: "Adutora" });
+      expect(results[1].project).toEqual({ id: "PRJ-2", name: "" });
+    });
+
+    test("ignora chaves em minúsculas e PROJETO legado", async () => {
+      const { results } = await responseProtheus.execute.parseTransfer({
+        STATUS_LIST,
+        objects: [rawTransfer({ PROJETO: "PRJ-1" })],
+      });
+
+      expect(results).toEqual([]);
+    });
+  });
+
+  describe("parse (spools) com contrato v2", () => {
+    const RAW_SPOOL = {
+      PROJECT_COD: "PRJ-1",
+      COD: "SP01 ",
+      DTINIC: "20260416",
+      HRINIC: "16:09",
+      DTSAID: "        ",
+      HRSAID: "     ",
+      PROCES: "CA",
+      STATUS: "EX",
+      DESCRI: "Carretel",
+      HISTORICO: [{ DATE: "20260801", PROCESS: "CA", STATUS: "SU" }],
+    };
+
+    test("lê OBJECTS, PROJECT, PROJECT_COD e HISTORICO em maiúsculas", async () => {
+      const result = await responseProtheus.execute.parse({
+        PROJECT: { COD: "PRJ-1", NOME: "Adutora" },
+        OBJECTS: [RAW_SPOOL],
+      });
+
+      expect(result.data[0]).toMatchObject({
+        codigo: "SP01",
+        project: { id: "PRJ-1", name: "Adutora" },
+        history: [{ date: "20260801", process: "CA", status: "SU" }],
+      });
+      expect(result.data[0]).not.toHaveProperty("sequence");
+      expect(result.data[0]).not.toHaveProperty("user");
+    });
+
+    test("ignora a chave objects em minúsculas", async () => {
+      const result = await responseProtheus.execute.parse({
+        objects: [RAW_SPOOL],
+      });
+
+      expect(result.total).toBe(0);
+    });
+  });
+
+  describe("parseSupplier, parseComponent e parseEnvelope", () => {
+    test("parseSupplier lê OBJECTS sem campos podados", async () => {
+      const result = await responseProtheus.execute.parseSupplier({
+        OBJECTS: [{ CODIGO: "003385", LOJA: "01", NOME: "PETROPASY" }],
+      });
+
+      expect(result).toEqual([
+        { code: "003385", store: "01", name: "PETROPASY" },
+      ]);
+    });
+
+    test("parseComponent usa CODIGO, DESCRICAO e PROJECT", async () => {
+      const result = await responseProtheus.execute.parseComponent({
+        PROJECT: { COD: "PRJ-1", NOME: "Adutora" },
+        CODIGO: "FLW1",
+        DESCRICAO: "Flange",
+      });
+
+      expect(result).toEqual({
+        data: [
+          {
+            codigo: "FLW1",
+            descricao: "Flange",
+            project: { id: "PRJ-1", name: "Adutora" },
+          },
+        ],
+      });
+    });
+
+    test("parseEnvelope converte STATUS_CODE e MESSAGE", () => {
+      expect(
+        responseProtheus.execute.parseEnvelope({
+          STATUS_CODE: 201,
+          MESSAGE: "ok",
+        }),
+      ).toEqual({ status_code: 201, message: "ok" });
     });
   });
 });

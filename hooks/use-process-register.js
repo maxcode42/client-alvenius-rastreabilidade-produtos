@@ -94,7 +94,8 @@ export function useProcessRegister({ route }) {
       setLoading(true);
 
       const results = await api.execute[route].create({
-        data: { spool: currentSpool, itens, projectId: activeProject.id },
+        data: { spool: currentSpool, itens },
+        projectId: activeProject.id,
       });
 
       resultMessage = results?.message;

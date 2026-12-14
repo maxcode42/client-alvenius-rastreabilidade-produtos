@@ -75,16 +75,6 @@ const BUSINESS_ROUTES = [
   { method: "GET", path: "/api/v1/migrations" },
   { method: "POST", path: "/api/v1/migrations" },
   { method: "GET", path: "/api/v1/project" },
-  {
-    method: "GET",
-    path: "/api/v1/project/PRJ-001",
-    label: "/api/v1/project/[id]",
-  },
-  {
-    method: "GET",
-    path: "/api/v1/project/PRJ-001/items",
-    label: "/api/v1/project/[id]/items",
-  },
   { method: "POST", path: "/api/v1/register", body: REGISTER_PAYLOAD },
   {
     method: "GET",

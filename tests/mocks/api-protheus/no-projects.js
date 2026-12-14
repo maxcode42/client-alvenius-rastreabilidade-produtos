@@ -4,9 +4,9 @@
  * em runtime e sem recriar containers:
  *   POST /__mock/no-projects  {"enabled": true|false}
  *   GET  /__mock/no-projects  -> {"enabled": boolean}
- * Ligado: wsrastreio/project responde { objects: [] }; find/items de projeto
- * respondem como projeto inexistente; listas por projeto (caldeiraria,
- * revestimento, pintura, transferência) respondem vazias.
+ * Ligado: wsrastreio/project responde { OBJECTS: [] }; rotas de leitura por
+ * projeto (id, lista, product, transfer, componente) respondem como projeto
+ * inexistente (404 "Projeto não encontrado").
  * Desligado: comportamento normal (inclui PRJ-VAZIO). O override de runtime
  * vale até reiniciar o mock; sem override vale a env.
  */
@@ -28,12 +28,12 @@ function snapshot() {
   return { enabled: enabled() };
 }
 
-/* Remove o vínculo de projeto dos itens: o filtro por projeto não encontra nada */
+/* Remove o vínculo de projeto dos itens (PROJECT_COD): nenhum projeto os encontra */
 function stripProjects(objects = []) {
   return objects.map((item) => {
     const copy = { ...item };
 
-    delete copy.PROJETO;
+    delete copy.PROJECT_COD;
 
     return copy;
   });
