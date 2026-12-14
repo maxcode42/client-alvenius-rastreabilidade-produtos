@@ -10,14 +10,66 @@ import { PROCESS_FLOW } from "types/process-flow";
 import { STATUS_CODE } from "types/status-code";
 
 import { getProtheusBaseURLs, isTestEnvironment } from "infra/config/env";
+import { isValidProjectId } from "util/project";
 
 const getIsTestEnvironment = isTestEnvironment();
 
 const PROJECT_PATH = "wsrastreio/project";
 const NO_RETRY = { retryOnFailure: false };
 
+function requireProject(projectId) {
+  if (!isValidProjectId(projectId)) {
+    throw new ValidationError({
+      message: "Projeto ativo não informado ou inválido.",
+      action: "Selecione um projeto válido e tente novamente.",
+    });
+  }
+
+  return projectId;
+}
+
 function withProject(path, projectId) {
-  return projectId ? `${path}&projeto=${encodeURIComponent(projectId)}` : path;
+  const separator = path.includes("?") ? "&" : "?";
+
+  return `${path}${separator}project=${encodeURIComponent(
+    requireProject(projectId),
+  )}`;
+}
+
+function withProjectBody(data, projectId) {
+  return { ...data, projeto: requireProject(projectId) };
+}
+
+function buildProcessStage(acronym) {
+  return {
+    read: async ({ tokenProtheus, projectId }) => {
+      return await handleSend(
+        withProject(`wsrastreio/lista?sigla=${acronym}`, projectId),
+        "GET",
+        null,
+        tokenProtheus,
+      );
+    },
+    create: async ({ data, tokenProtheus, projectId }) => {
+      return await handleSend(
+        "wsrastreio/new",
+        "POST",
+        withProjectBody(data, projectId),
+        tokenProtheus,
+      );
+    },
+    find: async ({ params, tokenProtheus, projectId }) => {
+      return await handleSend(
+        withProject(
+          `wsrastreio/id?spool=${encodeURIComponent(params)}`,
+          projectId,
+        ),
+        "GET",
+        null,
+        tokenProtheus,
+      );
+    },
+  };
 }
 
 function fetchWithTimeout(url, options = {}, timeout = 3000) {
@@ -208,6 +260,10 @@ async function handlerResponse(response, protheusStatusAPI) {
         message: responseBody?.message,
       };
 
+      if (responseBody?.PROJECT !== undefined) {
+        responseBodyDefault.PROJECT = responseBody.PROJECT;
+      }
+
       return responseBodyDefault;
     }
 
@@ -267,82 +323,22 @@ const execute = {
       return await handleSend("wsrastreio", "POST", data, tokenProtheus);
     },
   },
-  boilermaking: {
-    read: async ({ tokenProtheus }) => {
-      return await handleSend(
-        `wsrastreio/lista?sigla=${PROCESS_FLOW.route.boilermaking.acronym}`,
-        "GET",
-        null,
-        tokenProtheus,
-      );
-    },
-    create: async ({ data, tokenProtheus }) => {
-      return await handleSend("wsrastreio/new", "POST", data, tokenProtheus);
-    },
-    find: async ({ params, tokenProtheus }) => {
-      return await handleSend(
-        `wsrastreio/id?spool=${params}`,
-        "GET",
-        null,
-        tokenProtheus,
-      );
-    },
-  },
+  boilermaking: buildProcessStage(PROCESS_FLOW.route.boilermaking.acronym),
   component: {
-    find: async ({ params, tokenProtheus }) => {
+    find: async ({ params, tokenProtheus, projectId }) => {
       return await handleSend(
-        `wsrastreio/product?ccodpro=${params}`,
+        withProject(
+          `wsrastreio/product?ccodpro=${encodeURIComponent(params)}`,
+          projectId,
+        ),
         "GET",
         null,
         tokenProtheus,
       );
     },
   },
-  coating: {
-    read: async ({ tokenProtheus }) => {
-      return await handleSend(
-        // `wsrastreio/process?${PROCESS_FLOW.route.coating.acronym}`,
-        `wsrastreio/lista?sigla=${PROCESS_FLOW.route.coating.acronym}`,
-
-        "GET",
-        null,
-        tokenProtheus,
-      );
-    },
-    create: async ({ data, tokenProtheus }) => {
-      return await handleSend("wsrastreio/new", "POST", data, tokenProtheus);
-    },
-    find: async ({ params, tokenProtheus }) => {
-      return await handleSend(
-        `wsrastreio/id?spool=${params}`,
-        "GET",
-        null,
-        tokenProtheus,
-      );
-    },
-  },
-  painting: {
-    read: async ({ tokenProtheus }) => {
-      return await handleSend(
-        // `wsrastreio/process?${PROCESS_FLOW.route.painting.acronym}`,
-        `wsrastreio/lista?sigla=${PROCESS_FLOW.route.painting.acronym}`,
-        "GET",
-        null,
-        tokenProtheus,
-      );
-    },
-    create: async ({ data, tokenProtheus }) => {
-      return await handleSend("wsrastreio/new", "POST", data, tokenProtheus);
-    },
-    find: async ({ params, tokenProtheus }) => {
-      return await handleSend(
-        `wsrastreio/id?spool=${params}`,
-        "GET",
-        null,
-        tokenProtheus,
-      );
-    },
-  },
+  coating: buildProcessStage(PROCESS_FLOW.route.coating.acronym),
+  painting: buildProcessStage(PROCESS_FLOW.route.painting.acronym),
   project: {
     list: async ({ tokenProtheus }) => {
       return await handleSend(
@@ -392,11 +388,11 @@ const execute = {
           tokenProtheus,
         );
       },
-      create: async ({ data, tokenProtheus }) => {
+      create: async ({ data, tokenProtheus, projectId }) => {
         return await handleSend(
           `wsrastreio/transfer`,
           "POST",
-          data,
+          withProjectBody(data, projectId),
           tokenProtheus,
         );
       },
@@ -410,11 +406,11 @@ const execute = {
           tokenProtheus,
         );
       },
-      create: async ({ data, tokenProtheus }) => {
+      create: async ({ data, tokenProtheus, projectId }) => {
         return await handleSend(
           `wsrastreio/componente`,
           "POST",
-          data,
+          withProjectBody(data, projectId),
           tokenProtheus,
         );
       },

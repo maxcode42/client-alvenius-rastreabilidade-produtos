@@ -14,6 +14,22 @@ function parseProjectRef(raw) {
   return { id, name: isText ? "" : String(raw?.nome ?? "").trim() };
 }
 
+function parseProjectHeader(raw) {
+  const id = String(raw?.COD ?? "").trim();
+
+  if (!id) return null;
+
+  return { id, name: String(raw?.nome ?? "").trim() };
+}
+
+function resolveItemProject(projectCode, header) {
+  const id = String(projectCode ?? "").trim() || header?.id || "";
+
+  if (!id) return null;
+
+  return { id, name: header?.id === id ? header.name : "" };
+}
+
 const TRANSFER_STATUS_DESCRIPTION = {
   SC: "(solicitação de compra)",
   PV: "(pedido de venda)",
@@ -42,6 +58,8 @@ function buildTransferQuantities(statusList = [], results = []) {
 
 const execute = {
   parseProjectRef,
+  parseProjectHeader,
+  resolveItemProject,
   buildTransferQuantities,
   parseProject: async (data) => {
     const objects = data?.objects ?? [];
@@ -108,6 +126,7 @@ const execute = {
     //END HISTORY
 
     const objects = data?.objects ?? [];
+    const projectHeader = parseProjectHeader(data?.PROJECT);
 
     const results = objects.reduce(
       (acc, item) => {
@@ -137,7 +156,7 @@ const execute = {
           process: PROCESS_FLOW.name[item?.PROCES?.trim()] ?? "",
           process_acronym: item?.PROCES?.trim() ?? "",
           description: item?.DESCRI ?? "",
-          project: parseProjectRef(item?.PROJETO),
+          project: resolveItemProject(item?.PROJECTCOD, projectHeader),
           history: item?.HISTORICO
             ? item?.HISTORICO.map((h) => {
                 return {
@@ -178,7 +197,7 @@ const execute = {
       },
     );
 
-    return results;
+    return { ...results, project: projectHeader };
   },
   parseSupplier: async (data) => {
     const results =
@@ -207,8 +226,11 @@ const execute = {
       return {
         status_list: [],
         results: [],
+        project: null,
       };
     }
+
+    const projectHeader = parseProjectHeader(data?.PROJECT);
     // const statusActive = ["SC", "AP", "AN", "NT"];
 
     // function getRandomProgressive() {
@@ -355,7 +377,7 @@ const execute = {
           timeStart: item?.HRINI?.trim() ?? "",
           dateEnd: item?.DTFIM?.trim() ?? "",
           timeEnd: item?.HRFIM?.trim() ?? "",
-          project: parseProjectRef(item?.PROJETO),
+          project: resolveItemProject(item?.PROJECTCOD, projectHeader),
           status: formatStatus(item.SIGLA, status_list),
           //status: getRandomProgressive(formatStatusRandom(status_list)), //formatStatus
           //status: formatStatusRandom(item.STATUS), //formatStatus(item.STATUS), //getRandomProgressive(), //"Aguardando SC",
@@ -363,7 +385,7 @@ const execute = {
         return formattedItem;
       }) || [];
 
-    return { status_list, results };
+    return { status_list, results, project: projectHeader };
   },
 };
 
