@@ -44,6 +44,22 @@ function withProject(path, projectId) {
   )}`;
 }
 
+function encodeQueryValue(value) {
+  return encodeURIComponent(String(value ?? "")).replace(
+    /%(40|3A|24|2C|3B)/gi,
+    decodeURIComponent,
+  );
+}
+
+function buildQueryString(params = {}) {
+  return Object.entries(params ?? {})
+    .filter(([, value]) => value !== undefined && value !== null)
+    .map(
+      ([key, value]) => `${encodeQueryValue(key)}=${encodeQueryValue(value)}`,
+    )
+    .join("&");
+}
+
 function withProjectBody(data, projectId) {
   return { ...data, project: requireProject(projectId) };
 }
@@ -153,8 +169,16 @@ async function handleSend(path, method, dataObject, token, options = {}) {
   async function fetchExternalAPI(baseURL, bail) {
     const normalizedPath = protheusStatusAPI ? "" : path;
     const requestTimeout = getIsTestEnvironment ? 1_000 : 3_000;
+    const protheusTokenAPI = normalizedPath.startsWith("api/oauth2/v1/token");
+    const loggedPath = String(normalizedPath).replace(
+      /([?&]password=)[^&]*/gi,
+      "$1***",
+    );
 
     try {
+      console.log(process.env.NODE_ENV);
+      console.log(`[FETCH] Enviando requisição para ${baseURL}/${loggedPath}`);
+
       const response = await fetchWithTimeout(
         `${baseURL}/${normalizedPath}`,
         {
@@ -168,7 +192,11 @@ async function handleSend(path, method, dataObject, token, options = {}) {
         requestTimeout,
       );
 
-      return await handlerResponse(response, protheusStatusAPI);
+      return await handlerResponse(
+        response,
+        protheusStatusAPI,
+        protheusTokenAPI,
+      );
     } catch (error) {
       if (isApplicationResponseError(error)) {
         bail(error);
@@ -181,7 +209,11 @@ async function handleSend(path, method, dataObject, token, options = {}) {
   }
 }
 
-async function handlerResponse(response, protheusStatusAPI) {
+async function handlerResponse(
+  response,
+  protheusStatusAPI,
+  protheusTokenAPI = false,
+) {
   try {
     if (response.status === STATUS_CODE.SERVICE_UNAVAILABLE) {
       throw new ServiceError({
@@ -192,6 +224,20 @@ async function handlerResponse(response, protheusStatusAPI) {
 
     if (response.status === STATUS_CODE.BAD_REQUEST) {
       const body = await response.json?.().catch(() => null);
+
+      if (protheusTokenAPI) {
+        throw new UnauthorizedError({
+          message: `PROTHEUS API => ${
+            body?.MESSAGE ??
+            body?.message ??
+            body?.error_description ??
+            body?.error ??
+            "Credenciais inválidas."
+          }`,
+          action: "Verifique se os dados de login enviados estão corretos.",
+        });
+      }
+
       throw new ValidationError({
         message: `PROTHEUS API => ${body?.MESSAGE ?? "Requisição inválida."}`,
         action: "Verifique se o projeto informado é válido.",
@@ -232,9 +278,15 @@ async function handlerResponse(response, protheusStatusAPI) {
 
     const responseBody = await response?.json();
 
-    if (Number(responseBody?.STATUS_CODE) === STATUS_CODE.UNAUTHORIZED) {
+    if (
+      Number(responseBody?.STATUS_CODE) === STATUS_CODE.UNAUTHORIZED ||
+      Number(responseBody?.CODE) === STATUS_CODE.UNAUTHORIZED ||
+      Number(responseBody?.code) === STATUS_CODE.UNAUTHORIZED
+    ) {
       throw new UnauthorizedError({
-        message: `PROTHEUS API => ${responseBody?.MESSAGE}`,
+        message: `PROTHEUS API => ${
+          responseBody?.MESSAGE ?? responseBody?.message ?? "invalid_grant"
+        }`,
         action: "Verifique se os dados de login enviados estão corretos.",
       });
     }
@@ -312,9 +364,11 @@ const execute = {
   },
   session: {
     create: async ({ data }) => {
-      const params = new URLSearchParams(data);
+      const queryString = buildQueryString(data);
       return await handleSend(
-        `api/oauth2/v1/token?${params}`,
+        queryString
+          ? `api/oauth2/v1/token?${queryString}`
+          : "api/oauth2/v1/token",
         "POST",
         null,
         null,

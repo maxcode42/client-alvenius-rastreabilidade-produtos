@@ -57,13 +57,15 @@ async function sendUserByUsernameProtheus(providedUsername, providedPassword) {
     },
   });
 
-  if (!response?.ACCESS_TOKEN) {
+  const accessToken = response?.ACCESS_TOKEN ?? response?.access_token;
+
+  if (!accessToken) {
     throw new UnauthorizedError({
       message: "Senha não confere.",
       action: "Verifique se o dado enviado está correto.",
     });
   }
-  const isAuthentication = !!response?.ACCESS_TOKEN;
+  const isAuthentication = Boolean(accessToken);
 
   let getUser = await findUserByUsername(
     providedUsername,
@@ -73,7 +75,7 @@ async function sendUserByUsernameProtheus(providedUsername, providedPassword) {
 
   const results = {
     ...getUser,
-    token_protheus: response.ACCESS_TOKEN,
+    token_protheus: accessToken,
   };
 
   return results;

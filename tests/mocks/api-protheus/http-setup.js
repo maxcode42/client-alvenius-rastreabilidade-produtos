@@ -1,6 +1,7 @@
 const crypto = require("node:crypto");
 
 const { STATUS_CODE } = require("../../../types/status-code");
+const { SPECIAL_PASSWORD_USER } = require("./special-password-user");
 const { registerProjectRoutes } = require("./project-routes");
 const rotatingSpool = require("./rotating-spool");
 const {
@@ -421,10 +422,14 @@ function httpSetup({ on }) {
   on("POST", "/api/oauth2/v1/token", async (req, res, { query }) => {
     const { username, password } = query;
 
-    if (
-      username !== process.env.USERNAME_TEST ||
-      password !== process.env.PASSWORD_TEST
-    ) {
+    const isDefaultUser =
+      username === process.env.USERNAME_TEST &&
+      password === process.env.PASSWORD_TEST;
+    const isSpecialUser =
+      username === SPECIAL_PASSWORD_USER.username &&
+      password === SPECIAL_PASSWORD_USER.password;
+
+    if (!isDefaultUser && !isSpecialUser) {
       return sendJson(res, STATUS_CODE.UNAUTHORIZED, {
         CODE: STATUS_CODE.UNAUTHORIZED,
         MESSAGE: "invalid_grant",
