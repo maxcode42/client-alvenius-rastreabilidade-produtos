@@ -1,5 +1,13 @@
-import { NotFoundError, ValidationError } from "infra/errors";
+import {
+  NotFoundError,
+  UnauthorizedError,
+  ValidationError,
+} from "infra/errors";
 import apiProtheus from "infra/provider/api-protheus";
+
+const {
+  SPECIAL_PASSWORD_USER,
+} = require("tests/mocks/api-protheus/special-password-user");
 
 const BASE_URL = "http://protheus.test";
 const TOKEN = "token-protheus";
@@ -278,6 +286,67 @@ describe("infra/provider/api-protheus (grupo project e projeto)", () => {
       });
 
       expect(result).toEqual({ ACCESS_TOKEN: "abc", STATUS_CODE: 200 });
+    });
+
+    test("Keeps safe characters literal and encodes unsafe ones", async () => {
+      mockProtheusResponse({ ACCESS_TOKEN: "abc", STATUS_CODE: 200 });
+
+      await apiProtheus.execute.session.create({
+        data: SPECIAL_PASSWORD_USER,
+      });
+
+      const [url] = global.fetch.mock.calls[0];
+      expect(url).toBe(
+        `${BASE_URL}/api/oauth2/v1/token?username=user.special-chars` +
+          "&password=S3nh@-Esp.2026%2B1%232%263%254%3D5%2F6%3F7!'()*:$_;,~%20fim",
+      );
+      expect(url).not.toContain("%40");
+      expect(url).not.toContain("+");
+    });
+
+    test("Masks password in FETCH log", async () => {
+      mockProtheusResponse({ ACCESS_TOKEN: "abc", STATUS_CODE: 200 });
+
+      await apiProtheus.execute.session.create({
+        data: SPECIAL_PASSWORD_USER,
+      });
+
+      const logged = console.log.mock.calls.flat().join("\n");
+      expect(logged).toContain("[FETCH]");
+      expect(logged).toContain("password=***");
+      expect(logged).not.toContain(SPECIAL_PASSWORD_USER.password);
+      expect(logged).not.toContain("S3nh");
+    });
+
+    test("Throws UnauthorizedError on HTTP 400 invalid_grant", async () => {
+      mockProtheusResponse(
+        { error: "invalid_grant", error_description: "Invalid credentials" },
+        400,
+      );
+
+      await expect(
+        apiProtheus.execute.session.create({
+          data: { username: "u", password: "p" },
+        }),
+      ).rejects.toBeInstanceOf(UnauthorizedError);
+    });
+
+    test("Throws UnauthorizedError on HTTP 401 invalid_grant", async () => {
+      mockProtheusResponse({ CODE: 401, MESSAGE: "invalid_grant" }, 401);
+
+      await expect(
+        apiProtheus.execute.session.create({
+          data: { username: "u", password: "p" },
+        }),
+      ).rejects.toBeInstanceOf(UnauthorizedError);
+    });
+
+    test("Keeps ValidationError on HTTP 400 in other routes", async () => {
+      mockProtheusResponse({ MESSAGE: "bad request" }, 400);
+
+      await expect(
+        apiProtheus.execute.project.list({ tokenProtheus: TOKEN }),
+      ).rejects.toBeInstanceOf(ValidationError);
     });
   });
 });

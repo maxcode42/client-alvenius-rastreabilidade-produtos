@@ -1,9 +1,16 @@
 const path = require("node:path");
 
-// garante carregamento correto do .env
-require("dotenv").config({
-  path: path.resolve(process.cwd(), ".env.development"),
-});
+const dotenv = require("dotenv");
+
+// garante carregamento correto do .env (override: recarrega valores antigos)
+function loadEnvDevelopment() {
+  dotenv.config({
+    path: path.resolve(process.cwd(), ".env.development"),
+    override: true,
+  });
+}
+
+loadEnvDevelopment();
 
 const { getProtheusBaseURL } = require("../../../infra/config/env");
 const { createRouteRegistry } = require("../server/route-registry");
@@ -93,6 +100,7 @@ function createProtheusMockServer({ port } = {}) {
   }
 
   function setup() {
+    loadEnvDevelopment();
     registry.reset();
     registerInternalRoutes();
 

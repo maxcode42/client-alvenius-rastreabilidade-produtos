@@ -39,6 +39,22 @@ describe("models/password", () => {
       ).resolves.toBe(false);
     });
 
+    test("hashes and compares password with special characters", async () => {
+      process.env.NODE_ENV = "test";
+      delete process.env.HASH_PEPPER;
+      delete process.env.HASH_ROUNDS;
+      const special = "S3nh@-Esp.2026+1#2&3%4=5/6?7!'()* fim";
+
+      const hashedPassword = await password.hash(special);
+
+      await expect(password.compare(special, hashedPassword)).resolves.toBe(
+        true,
+      );
+      await expect(
+        password.compare(special.replace(" ", "+"), hashedPassword),
+      ).resolves.toBe(false);
+    });
+
     test("hashes and compares password in development with HASH_PEPPER", async () => {
       process.env.NODE_ENV = "development";
       process.env.HASH_PEPPER = "dev-pepper-secret";
